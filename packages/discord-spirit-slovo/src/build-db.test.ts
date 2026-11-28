@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import { SCHEMA } from './build-db.ts';
+import { buildWiki, TITLES_HEADER } from './build-wiki.ts';
 import { migrate } from './vendor/migrate.cjs';
 import { db, dump, rows } from './__fixtures__/sample.ts';
 
@@ -41,4 +44,30 @@ test('a leading ! marks an unchecked translation', () => {
   const unchecked = db.prepare("SELECT word FROM label WHERE sense = 198 AND lang = 'sl'").get() as { word: string };
   assert.equal(unchecked.word, 'glasba');
   assert.equal((db.prepare("SELECT checked FROM label WHERE sense = 198 AND lang = 'sl'").get() as { checked: number }).checked, 0);
+});
+
+test('wiki tables', (t) => {
+  t.assert.snapshot({
+    wiki: dump('SELECT * FROM wiki WHERE qid IN (213, 1792) ORDER BY qid, lang'),
+    wiki_key: dump('SELECT * FROM wiki_key WHERE qid IN (213, 1792) ORDER BY qid, redirect, lang, key'),
+    lemma_wiki: dump('SELECT * FROM lemma_wiki ORDER BY lemma'),
+  });
+});
+
+test('dropped from Wikipedia: other languages, disambiguation pages, Latin redirects of sr, redirects that repeat a key of the item', () => {
+  assert.deepEqual(dump('SELECT title FROM wiki WHERE qid = 416308'), [], 'Kopernik (disambiguation)');
+  assert.deepEqual(dump("SELECT DISTINCT lang FROM wiki WHERE lang NOT IN ('isv','en','ru','be','uk','pl','cs','sk','sl','hr','sr','mk','bg')"), []);
+  assert.deepEqual(dump("SELECT key FROM wiki_key WHERE lang = 'sr' AND redirect = 1 AND key GLOB '*[a-z]*'"), []);
+  assert.deepEqual(dump('SELECT key, qid FROM wiki_key GROUP BY key, qid HAVING count(*) > 1 AND sum(redirect) > 0'), []);
+});
+
+test('a changed dataset fails the build', async () => {
+  const header = TITLES_HEADER.join('\t');
+  const fresh = () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(SCHEMA);
+    return db;
+  };
+  await assert.rejects(buildWiki(fresh(), ['qid\tisv\ten'], []), /header changed/);
+  await assert.rejects(buildWiki(fresh(), [header], ['<html>']), /not qid, lang, title/);
 });

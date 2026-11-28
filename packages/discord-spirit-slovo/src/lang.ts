@@ -44,3 +44,9 @@ export function langOfLocale(locale: string | undefined): Lang | undefined {
   const code = locale?.split('-')[0];
   return isLang(code) && code !== 'isv' ? code : undefined;
 }
+
+/** Letters and digits in a text as typed: 'Ѯ' has one, though its standard Latin (ks) has two. */
+export const letters = (text: string) => (text.match(/[\p{L}\p{N}]/gu) ?? []).length;
+
+/** A title without its trailing disambiguation bracket: 'Mars (planeta)' gives 'Mars'. */
+export const bare = (title: string) => title.replace(/\s*\([^()]*\)\s*$/, '');

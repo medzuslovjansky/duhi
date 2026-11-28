@@ -1,3 +1,227 @@
+exports[`Wikipedia messages 1`] = `
+{
+  "results Kraków": {
+    "content": "**V slovniku ničto ne je najdeno**",
+    "embeds": [
+      {
+        "title": "[isv] Krakov",
+        "color": 10660273,
+        "description": "*Vikipedija*\\n\`ru\` Краков\\n\`en\` Kraków\\n\`be\` Кракаў\\n\`uk\` Краків\\n\`pl\` Kraków\\n\`cs\` Krakov\\n\`sk\` Krakov\\n\`sl\` Krakov\\n\`hr\` Krakov\\n\`sr\` Краков\\n\`mk\` Краков\\n\`bg\` Краков",
+        "footer": {
+          "text": "Wikidata (CC0)"
+        }
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share::Kraków",
+            "label": "Pokaži vsim"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "url": "https://isv.wikipedia.org/wiki/Krakov",
+            "label": "Vikipedija: Krakov"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "results Gdańsk": {
+    "content": "**V slovniku ničto ne je najdeno**",
+    "embeds": [
+      {
+        "title": "[en] Gdańsk",
+        "color": 10660273,
+        "description": "*Vikipedija*\\n\`ru\` Гданьск\\n\`en\` Gdańsk\\n\`be\` Гданьск\\n\`uk\` Гданськ\\n\`pl\` Gdańsk\\n\`cs\` Gdaňsk\\n\`sk\` Gdansk\\n\`sl\` Gdansk\\n\`hr\` Gdanjsk\\n\`sr\` Гдањск\\n\`mk\` Гдањск\\n\`bg\` Гданск",
+        "footer": {
+          "text": "Wikidata (CC0)"
+        }
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share::Gdańsk",
+            "label": "Pokaži vsim"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "results Данциг": {
+    "content": "**V slovniku ničto ne je najdeno**",
+    "embeds": [
+      {
+        "title": "[ru] Гданьск",
+        "color": 10660273,
+        "description": "*Vikipedija*\\n\`ru\` Гданьск\\n\`en\` Gdańsk\\n\`be\` Гданьск\\n\`uk\` Гданськ\\n\`pl\` Gdańsk\\n\`cs\` Gdaňsk\\n\`sk\` Gdansk\\n\`sl\` Gdansk\\n\`hr\` Gdanjsk\\n\`sr\` Гдањск\\n\`mk\` Гдањск\\n\`bg\` Гданск",
+        "footer": {
+          "text": "Wikidata (CC0) · prěnapravjenje: Wikipedia (CC BY-SA 4.0)"
+        }
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share::Данциг",
+            "label": "Pokaži vsim"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "results Mars": {
+    "embeds": [
+      {
+        "title": "Marsian, Marsianin",
+        "url": "https://interslavic-dictionary.com/?text=id23593&lang=isv-ru",
+        "description": "*существительное, мужской род, одуш.*\\n\`ru\` марсианин\\n\`en\` Martian\\n\`be\` марсіянін\\n\`uk\` марсіанин\\n\`pl\` Marsjanin\\n\`cs\` Marťan\\n\`sk\` Marťan\\n\`sl\` *Marsovec*\\n\`hr\` Marsovac, Marsijanac\\n\`sr\` Марсовац\\n\`mk\` Марсовец\\n\`bg\` марсианец"
+      },
+      {
+        "title": "hmuriti se",
+        "url": "https://interslavic-dictionary.com/?text=id32815&lang=isv-ru",
+        "description": "*глагол, несовершенного вида*\\n\`pl\` marszczyć się\\n\`ru\` морщиться, хмуриться\\n\`en\` frown\\n\`be\` моршчыцца, хмурыцца\\n\`uk\` насуплюватися, хмуритися\\n\`cs\` mračit se, chmuřit se, kabonit se\\n\`sk\` mračiť sa, chmúriť sa\\n\`sl\` mrščiti se\\n\`hr\` mrštiti se, mrgoditi se\\n\`sr\` мрштити, тмурити\\n\`mk\` се намурти\\n\`bg\` мръщя се"
+      },
+      {
+        "title": "mrščiti brvi",
+        "url": "https://interslavic-dictionary.com/?text=id31912&lang=isv-ru",
+        "description": "*глагол, несовершенного вида*\\n\`pl\` marszczyć brwi\\n\`ru\` хмурить брови\\n\`en\` frown\\n\`be\` хмурыць бровы\\n\`uk\` насуплюватися, хмурити брови\\n\`cs\` mračit se, chmuřit se\\n\`sk\` mračiť sa, chmúriť sa\\n\`sl\` *mrščiti obrvi*\\n\`hr\` mrštiti obrve\\n\`sr\` мрштити обрве\\n\`mk\` мршти образи\\n\`bg\` мръщя"
+      },
+      {
+        "title": "[en] Mars",
+        "color": 10660273,
+        "description": "*Vikipedija*\\n\`ru\` Марс\\n\`en\` Mars\\n\`be\` Марс\\n\`uk\` Марс (планета)\\n\`pl\` Mars\\n\`cs\` Mars (planeta)\\n\`sk\` Mars\\n\`sl\` Mars\\n\`hr\` Mars\\n\`sr\` Марс\\n\`mk\` Марс (планета)\\n\`bg\` Марс",
+        "footer": {
+          "text": "Wikidata (CC0)"
+        }
+      },
+      {
+        "title": "[cs] Mars (mytologie)",
+        "color": 10660273,
+        "description": "*Vikipedija*\\n\`ru\` Марс (мифология)\\n\`en\` Mars (mythology)\\n\`be\` Марс (міфалогія)\\n\`uk\` Марс (міфологія)\\n\`pl\` Mars (mitologia)\\n\`cs\` Mars (mytologie)\\n\`sk\` Mars (boh)\\n\`sl\` Mars (mitologija)\\n\`hr\` Mars (mitologija)\\n\`sr\` Марс (бог)\\n\`mk\` Марс (митологија)\\n\`bg\` Марс (бог)",
+        "footer": {
+          "text": "Wikidata (CC0)"
+        }
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:word",
+            "options": [
+              {
+                "label": "Marsian (существительное, мужской род, одуш.)",
+                "value": "Marsian|PROPN"
+              },
+              {
+                "label": "Marsianin (существительное, мужской род, одуш.)",
+                "value": "Marsianin|PROPN"
+              },
+              {
+                "label": "hmuriti se (глагол, несовершенного вида)",
+                "value": "hmuriti sę|VERB"
+              },
+              {
+                "label": "mrščiti brvi (глагол, несовершенного вида)",
+                "value": "mrščiti brvi|VERB"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share::Mars",
+            "label": "Pokaži vsim"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "word kniga|NOUN": {
+    "embeds": [
+      {
+        "title": "kniga — rzeczownik, rodzaj żeński",
+        "url": "https://interslavic-dictionary.com/?text=id1981&lang=isv-pl",
+        "description": "[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` book · \`pl\` książka",
+        "fields": [
+          {
+            "name": "liczba pojedyncza",
+            "value": "\`\`\`\\nMian.  kniga\\nBier.  knigu\\nDop.   knigy\\nMiej.  knigě\\nCel.   knigě\\nNarz.  knigoju\\nWoł.   knigo\\n\`\`\`",
+            "inline": false
+          },
+          {
+            "name": "liczba mnoga",
+            "value": "\`\`\`\\nMian.  knigy\\nBier.  knigy\\nDop.   knig\\nMiej.  knigah\\nCel.   knigam\\nNarz.  knigami\\nWoł.   knigy\\n\`\`\`",
+            "inline": false
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "url": "https://isv.wikipedia.org/wiki/Kniga",
+            "label": "Vikipedija"
+          },
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share-word:kniga|NOUN",
+            "label": "Pokaži vsim"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  }
+}
+`;
+
 exports[`messages 1`] = `
 {
   "results вода": {

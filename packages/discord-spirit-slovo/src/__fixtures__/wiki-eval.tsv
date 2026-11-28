@@ -1,0 +1,53 @@
+query	lang	expected	note	rank
+Kraków		wiki-isv:Krakov	pl toponym; the dictionary has only fuzzy guesses
+Krakow		wiki-isv:Krakov	diacritics stripped; cs/sl/hr redirects
+Plzen		wiki-titles:Q43453	diacritics stripped, no isv article
+Gdańsk		wiki-titles:Q1792	pl title, no isv article
+Wrocław		wiki-titles:Q1799	pl title, no isv article
+Olomouc		wiki-titles:Q81137	cs title
+Košice		wiki-titles:Q25409	sk title; the dictionary has 25 fuzzy guesses
+Ostrava		wiki-titles:Q8385	cs title
+Gniezno		wiki-titles:Q51432	pl title
+Dubrovnik		wiki-titles:Q1722	hr title
+Maribor		wiki-titles:Q1010	sl title
+Vilnius		wiki-titles:Q216	cs/sk/hr title, ru/pl redirects
+Bilbao		wiki-titles:Q8692	en/pl title, ru redirect
+Hamburg		wiki-titles:Q1055	the dictionary has only the prefix hamburger
+Poznań		wiki-isv:Poznanj	the dictionary has only prefixes (poznanje)
+Пловдив		wiki-titles:Q459	bg title
+Охрид		wiki-titles:Q1223508	mk/ru title
+Нови Сад	sr	wiki-titles:Q55630	sr Cyrillic title
+Novi Sad	hr	wiki-titles:Q55630	hr Latin title
+Казань		wiki-isv:Казањ	ru title, Cyrillic isv title
+Новосибирск		wiki-isv:Новосибирск	Cyrillic isv title
+novosibirsk		wiki-isv:Новосибирск	Latin input finds a Cyrillic isv title
+fjodor dostojevskij		wiki-isv:Фјодор Достојевскиј	Latin input finds a Cyrillic isv title
+Достоевский	ru	wiki-isv:Фјодор Достојевскиј	ru redirect only
+Пушкин		wiki-titles:Q7200	redirect only (ru, sr, mk, bg)
+Пушкин	ru	wiki-titles:Q7200	redirect only, with the language
+Чешская Республика	ru	wiki-isv:Čehija	ru redirect
+Чешка Република	sr	wiki-isv:Čehija	sr redirect
+ČR		wiki-isv:Čehija	cs redirect; the dictionary has only prefixes (črtka)
+Kopernik		wiki-isv:Mikołaj Kopernik	sk/sl redirect; a ru disambiguation page has the same name
+Fryderyk Chopin		wiki-isv:Fryderyk Chopin	isv title
+Chopin		wiki-isv:Fryderyk Chopin	cs/sk/sl/hr redirect
+Lisboa		wiki-titles:Q597	redirect only
+Lodz		wiki-titles:Q580	ł is not folded to l, but cs/sk/sl/hr redirects spell it Lodz
+voda		dictionary	common word
+вода		dictionary	common word, Cyrillic
+armija		dictionary	wiki isv title is Vojsko; must stay dictionary
+astronomija		dictionary	wiki isv title is Zvězdoznavstvo
+agrikultura		dictionary	wiki isv title is Zemjedělstvo
+Zemja		dictionary	disambiguation-heavy
+Mars		dictionary	disambiguation-heavy
+Moskva		dictionary	toponym the dictionary has
+Москва		dictionary	toponym the dictionary has
+Warszawa		dictionary	toponym the dictionary has
+Київ		dictionary	toponym the dictionary has
+aritmetika		dictionary	isv article title Аритметика in Cyrillic
+Tesla		dictionary	stem match tesati; arguably Nikola Tesla is meant
+a		dictionary	single letter
+Ӓ		dictionary	single letter, Cyrillic
+x		nothing	single letter, no wiki lookup
+xqzw		nothing	gibberish
+?		nothing	folds to punctuation only

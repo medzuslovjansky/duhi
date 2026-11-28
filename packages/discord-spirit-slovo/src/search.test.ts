@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { distance } from './search.ts';
 import type { Result } from './search.types.ts';
-import { db, QUERIES, search } from './__fixtures__/sample.ts';
+import { db, QUERIES, search, WIKI_QUERIES } from './__fixtures__/sample.ts';
 
 const line = (r: Result) =>
   `${r.id} ${r.labels.find((l) => l.lang === 'isv')?.words.join(', ')} [${r.matched.map((m) => `${m.lang}:${m.word}:${m.how}`).join(' ')}]`;
@@ -32,13 +32,14 @@ test('word card data', async (t) => {
 });
 
 test('no lookup reads a whole table', async () => {
-  for (const [q, lang] of QUERIES) await search.find(q, lang as never);
+  for (const [q, lang] of [...QUERIES, ...WIKI_QUERIES]) await search.find(q, lang as never);
   await search.suggest('vod');
   await search.word('voda|NOUN');
+  assert.ok([...search.statements].some((sql) => sql.includes('wiki_key')), 'the Wikipedia lookup ran');
   for (const sql of search.statements) {
     const params = (sql.match(/\?/g) ?? []).map(() => 'x');
     const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...params) as { detail: string }[];
-    const scans = plan.map((p) => p.detail).filter((d) => /^SCAN (term|label|lemma|sense_lemma|sense)\b/.test(d));
+    const scans = plan.map((p) => p.detail).filter((d) => /^SCAN (term|label|lemma|sense_lemma|sense|wiki|wiki_key|lemma_wiki)\b/.test(d));
     assert.deepEqual(scans, [], sql);
   }
 });
@@ -46,4 +47,61 @@ test('no lookup reads a whole table', async () => {
 test('edit distance', () => {
   assert.equal(distance('muzka', 'muzika'), 1);
   assert.equal(distance('voda', 'voda'), 0);
+});
+
+const ids = async (q: string, lang?: string) => (await search.find(q, lang as never)).map((r) => r.id);
+const wiki = async (q: string, lang?: string) => (await search.find(q, lang as never)).filter((r) => r.source === 'wikipedia').map((r) => r.id);
+
+test('what Wikipedia adds', async (t) => {
+  const found: Record<string, string[]> = {};
+  for (const [q, lang] of WIKI_QUERIES) {
+    found[`${q}${lang ? ` (${lang})` : ''}`] = (await search.find(q, lang as never)).map(
+      (r) => `${r.id} ${r.source} ${r.labels.find((l) => l.lang === 'isv')?.words[0] ?? '-'} [${r.matched.map((m) => `${m.lang}:${m.word}:${m.how}`).join(' ')}]`,
+    );
+  }
+  t.assert.snapshot(found);
+});
+
+test('Wikipedia only when the dictionary has no word, form or stem of that name, and always after it', async () => {
+  assert.deepEqual(await wiki('kniga'), [], 'the dictionary has kniga');
+  assert.deepEqual(await wiki('voda'), []);
+  for (const q of ['Mars', 'ČR']) {
+    const sources = (await search.find(q)).map((r) => r.source);
+    assert.ok(sources.includes('dictionary') && sources.includes('wikipedia'), q);
+    assert.equal(sources.indexOf('wikipedia'), sources.lastIndexOf('dictionary') + 1, `${q}: dictionary first`);
+  }
+});
+
+test('a toponym through a redirect, with and without an isv article', async () => {
+  assert.deepEqual(await ids('Данциг'), ['wd:Q1792'], 'ru redirect of Gdańsk, which has no isv article');
+  const [czechia] = await search.find('Чешская Республика', 'ru');
+  assert.equal(czechia.labels[0].words[0], 'Čehija');
+  assert.equal(czechia.matched[0].how, 'redirect');
+});
+
+test('Wikipedia edge cases', async () => {
+  for (const q of ['', '   ', '?!', 'x', 'Ѯ']) assert.deepEqual(await wiki(q), [], `'${q}'`);
+  // a name that is a title of one item and a redirect to another: both, the one known in more languages first (the poet, not the town)
+  assert.deepEqual(await ids('Пушкин'), ['wd:Q7200', 'wd:Q7947']);
+  // the cup before its seasons, though the cup is found only through a redirect
+  assert.deepEqual(await wiki('Puchar UEFA', 'pl'), ['wd:Q18760', 'wd:Q164020', 'wd:Q239660']);
+  // a disambiguation page is not kept
+  assert.deepEqual(await wiki('Kopernik'), ['wd:Q619']);
+  // brackets are stripped for the key only: Mars and Mars (mitologia) stay two items
+  assert.deepEqual(await wiki('Mars'), ['wd:Q111', 'wd:Q112']);
+  assert.deepEqual(await wiki('Kraków'.normalize('NFD')), await wiki('Kraków'.normalize('NFC')));
+  // the isv title is Cyrillic (Фјодор Достојевскиј); Latin input finds it
+  const [fyodor] = await search.find('fjodor dostojevskij');
+  assert.deepEqual([fyodor.id, fyodor.matched[0]], ['wd:Q991', { lang: 'isv', word: 'Фјодор Достојевскиј', how: 'exact' }]);
+  // with a language: titles in that language only
+  assert.deepEqual(await ids('Kijów', 'pl'), ['wd:Q1899']);
+  assert.deepEqual(await wiki('Kijów', 'cs'), []);
+});
+
+test('a noun links to the isv article of its exact name only', async () => {
+  const links = db.prepare('SELECT lemma, title FROM lemma_wiki ORDER BY lemma').all().map((r) => `${r.lemma} ${r.title}`);
+  // grad 'hail' is not the article Grad (City): a common noun needs its English translation to be the article's English title
+  assert.deepEqual(links, ['kniga|NOUN Kniga', 'slovo|NOUN Slovo']);
+  assert.equal((await search.word('kniga|NOUN'))!.lemma.wiki, 'Kniga');
+  assert.equal((await search.word('kamenj|NOUN'))!.lemma.wiki, undefined);
 });

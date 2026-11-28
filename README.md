@@ -41,6 +41,8 @@ Replies are visible only to the person who asked; a button posts the reply to th
 
 Picking a word under the results opens its card: every meaning and the table of forms.
 
+When the dictionary has nothing of that name (a city, a person), the bot shows what Wikipedia calls it, marked «Vikipedija», with a link when the Interslavic Wikipedia has an article.
+
 ## More
 
 - [Contributing](CONTRIBUTING.md): run and test the bots locally, add a bot

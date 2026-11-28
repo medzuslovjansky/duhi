@@ -23,6 +23,12 @@ export const UNREVIEWED = {
   shortForm: 'kratka forma',
   /** Button that posts an answer to the channel, in every client language. */
   showAll: 'Pokaži vsim',
+  /** Above Wikipedia items when the dictionary has nothing; from the site's resultsNotFound (Ničto ne je najdeno). */
+  notInDictionary: 'V slovniku ničto ne je najdeno',
+  /** Marks what comes from Wikipedia, not the dictionary: the name of isv.wikipedia.org. */
+  wikipedia: 'Vikipedija',
+  /** A name Wikipedia redirects to the article; the word isv.wikipedia.org uses. */
+  redirect: 'prěnapravjenje',
 } as const;
 
 const POS: Record<string, LabelKey> = {

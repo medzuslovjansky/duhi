@@ -58,6 +58,60 @@ exports[`suggestions 1`] = `
 }
 `;
 
+exports[`what Wikipedia adds 1`] = `
+{
+  "Kraków": [
+    "wd:Q31487 wikipedia Krakov [isv:Krakov:exact en:Kraków:exact pl:Kraków:exact]"
+  ],
+  "Krakow": [
+    "wd:Q31487 wikipedia Krakov [isv:Krakov:exact en:Kraków:exact pl:Kraków:exact]"
+  ],
+  "Gdańsk": [
+    "wd:Q1792 wikipedia - [cs:Gdaňsk:exact en:Gdańsk:exact pl:Gdańsk:exact sk:Gdansk:exact sl:Gdansk:exact]"
+  ],
+  "Пушкин": [
+    "wd:Q7200 wikipedia - [ru:Пушкин:redirect cs:Пушкин:redirect]",
+    "wd:Q7947 wikipedia - [bg:Пушкин (град):exact ru:Пушкин (город):exact sr:Пушкин (град):exact]"
+  ],
+  "Пушкин (ru)": [
+    "wd:Q7200 wikipedia - [ru:Пушкин:redirect]",
+    "wd:Q7947 wikipedia - [ru:Пушкин (город):exact]"
+  ],
+  "Чешская Республика (ru)": [
+    "wd:Q213 wikipedia Čehija [ru:Чешская Республика:redirect]"
+  ],
+  "ČR": [
+    "steen:3525 dictionary kredit [en:credit:prefix]",
+    "steen:6830 dictionary črvenj [isv:črvenj:prefix]",
+    "wd:Q213 wikipedia Čehija [ru:ČR:redirect]"
+  ],
+  "fjodor dostojevskij": [
+    "wd:Q991 wikipedia Фјодор Достојевскиј [isv:Фјодор Достојевскиј:exact]"
+  ],
+  "Mars": [
+    "steen:23593 dictionary Marsian [isv:Marsian:prefix hr:Marsovac:prefix sl:Marsovec:prefix isv:Marsianin:prefix pl:Marsjanin:prefix hr:Marsijanac:prefix]",
+    "steen:32815 dictionary hmuriti se [pl:marszczyć się:prefix]",
+    "steen:31912 dictionary mrščiti brvi [pl:marszczyć brwi:prefix]",
+    "wd:Q111 wikipedia - [cs:Mars (planeta):exact en:Mars:exact hr:Mars:exact pl:Mars:exact sk:Mars:exact sl:Mars:exact]",
+    "wd:Q112 wikipedia - [cs:Mars (mytologie):exact en:Mars (mythology):exact hr:Mars (mitologija):exact pl:Mars (mitologia):exact sk:Mars (boh):exact sl:Mars (mitologija):exact]"
+  ],
+  "Kijów (pl)": [
+    "wd:Q1899 wikipedia Кыјев [pl:Kijów:exact]"
+  ],
+  "Данциг": [
+    "wd:Q1792 wikipedia - [ru:Данциг:redirect]"
+  ],
+  "Puchar UEFA (pl)": [
+    "wd:Q18760 wikipedia - [pl:Puchar UEFA:redirect]",
+    "wd:Q164020 wikipedia - [pl:Puchar UEFA (1977/1978):exact]",
+    "wd:Q239660 wikipedia - [pl:Puchar UEFA (2003/2004):exact]"
+  ],
+  "Kopernik": [
+    "wd:Q619 wikipedia Mikołaj Kopernik [cs:Kopernik:redirect]"
+  ]
+}
+`;
+
 exports[`what each query finds 1`] = `
 {
   "вода": [

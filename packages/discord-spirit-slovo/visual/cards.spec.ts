@@ -7,13 +7,18 @@ import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from '@playwright/test';
 import { build } from 'esbuild';
 import { buildDb, parseTsv } from '../src/build-db.ts';
+import { buildWiki } from '../src/build-wiki.ts';
 import { resultsPayload, wordPayload, type Payload } from '../src/render/embed.ts';
 import { SqliteSearch } from '../src/search.ts';
 import { html } from './html.ts';
 
 const db = new DatabaseSync(':memory:');
 buildDb(parseTsv(readFileSync(new URL('../src/__fixtures__/words-sample.tsv', import.meta.url), 'utf8')), db);
+const lines = (name: string) => readFileSync(new URL(`../src/__fixtures__/${name}`, import.meta.url), 'utf8').split('\n');
+await buildWiki(db, lines('wiki-titles-sample.tsv'), lines('wiki-redirects-sample.tsv'));
 const search = new SqliteSearch(db);
+/** The longest title of the data (en, 211 characters with soft hyphens) and the longest isv one. */
+const LONGEST = (db.prepare("SELECT title FROM wiki WHERE qid = 101 AND lang = 'en'").get() as { title: string }).title;
 
 const CASES: [string, () => Promise<Payload>][] = [
   ['results-voda-ru', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'ru' })],
@@ -22,6 +27,13 @@ const CASES: [string, () => Promise<Payload>][] = [
   ['word-kamenj-pl', async () => wordPayload((await search.word('kamenj|NOUN'))!, 'pl')],
   ['word-pisati-ru', async () => wordPayload((await search.word('pisati|VERB'))!, 'ru')],
   ['word-dobry-cs', async () => wordPayload((await search.word('dobry|ADJ'))!, 'cs')],
+  // Wikipedia
+  ['wiki-isv-krakow-pl', async () => resultsPayload(await search.find('Kraków'), { query: 'Kraków', reader: 'pl' })],
+  ['wiki-titles-gdansk-pl', async () => resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk', reader: 'pl' })],
+  ['wiki-redirect-dancig-ru', async () => resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'ru' })],
+  ['word-kniga-wiki-pl', async () => wordPayload((await search.word('kniga|NOUN'))!, 'pl')],
+  ['results-kniga-wiki-pl', async () => resultsPayload(await search.find('kniga', 'isv'), { query: 'kniga', lang: 'isv', reader: 'pl' })],
+  ['wiki-longest-en', async () => resultsPayload([...search.wikipedia(LONGEST), ...search.wikipedia('Млєко внутри пакета с млєком внутри пакета с млєком...')], { query: LONGEST.slice(0, 100), reader: 'en' })],
 ];
 
 // Desktop and phone widths

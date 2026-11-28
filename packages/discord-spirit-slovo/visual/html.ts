@@ -26,7 +26,7 @@ function markdown(text: string): string {
 export function html(payload: Payload, script: string, ephemeral = true): string {
   const embeds = payload.embeds
     .map(
-      (e) => `<discord-embed slot="embeds" color="#5865F2"${e.title ? ` embed-title="${escape(e.title)}"` : ''}${e.url ? ` url="${escape(e.url)}"` : ''}>
+      (e) => `<discord-embed slot="embeds" color="${e.color === undefined ? '#5865F2' : '#' + e.color.toString(16).padStart(6, '0')}"${e.title ? ` embed-title="${escape(e.title)}"` : ''}${e.url ? ` url="${escape(e.url)}"` : ''}>
   ${e.description ? `<discord-embed-description slot="description">${markdown(e.description)}</discord-embed-description>` : ''}
   ${
     e.fields?.length
@@ -51,7 +51,9 @@ export function html(payload: Payload, script: string, ephemeral = true): string
       (row) =>
         `<discord-action-row>${row.components
           .map((c) =>
-            c.type === 2
+            c.type === 2 && c.style === 5
+              ? `<discord-button url="${escape(String(c.url))}">${escape(String(c.label))}</discord-button>`
+              : c.type === 2
               ? `<discord-button type="secondary">${escape(String(c.label))}</discord-button>`
               : `<discord-string-select-menu>${(c.options as { label: string }[])
                   .map((o) => `<discord-string-select-menu-option label="${escape(o.label)}"></discord-string-select-menu-option>`)
