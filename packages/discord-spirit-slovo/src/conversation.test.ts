@@ -23,22 +23,23 @@ function controls(payload: Payload) {
 }
 
 test('look up, open a word, show it to everyone', async () => {
-  // A Russian reader types /gledaj вода
-  const results = reply(await ask({ kind: 'command', query: 'вода', locale: 'ru' }));
+  // A Russian reader types /gledaj spasti: two homonyms, told apart by a superscript
+  const results = reply(await ask({ kind: 'command', query: 'spasti', locale: 'ru' }));
   assert.equal(results.ephemeral, true);
-  assert.equal(results.payload.embeds[0].title, 'voda');
-  assert.match(results.payload.embeds[0].description!, /^\*существительное, женский род\*/);
+  assert.deepEqual(results.payload.embeds.slice(0, 2).map((e) => e.title), ['spasti¹', 'spasti²']);
+  assert.match(results.payload.embeds[0].description!, /^\*глагол/);
 
-  // picks voda in the menu under the results
+  // picks the second one in the menu under the results
   const { menu, share } = controls(results.payload);
   assert.ok(menu && share);
-  const voda = menu.options.find((o) => o.value === 'voda|NOUN');
-  assert.ok(voda, 'voda is in the menu');
-  const card = reply(await ask({ kind: 'select', customId: menu.custom_id, values: [voda.value], locale: 'ru' }));
+  assert.deepEqual(menu.options.slice(0, 2).map((o) => o.label.split(' ')[0]), ['spasti¹', 'spasti²']);
+  const second = menu.options.find((o) => o.value === 'spasti (2)|VERB');
+  assert.ok(second, 'spasti (2) is in the menu');
+  const card = reply(await ask({ kind: 'select', customId: menu.custom_id, values: [second.value], locale: 'ru' }));
   assert.equal(card.ephemeral, true);
-  assert.match(card.payload.embeds[0].title!, /^voda\b/);
-  assert.match(card.payload.embeds[0].description!, /^\*существительное/);
-  assert.ok(card.payload.embeds[0].fields!.some((f) => f.value.includes('vodu')), 'the card has the forms');
+  assert.match(card.payload.embeds[0].title!, /^spasti²/);
+  assert.match(card.payload.embeds[0].description!, /^\*глагол/);
+  assert.ok(card.payload.embeds[0].fields!.length, 'the card has the forms');
 
   // shows the card to the channel: a public copy, without a share button of its own
   const cardShare = controls(card.payload).share;

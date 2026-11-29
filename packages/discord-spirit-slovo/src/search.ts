@@ -43,7 +43,8 @@ export class SqliteSearch implements Search {
       if (isv) add(this.terms('form', '=', key, ['isv']), 'form');
       if (isv && !key.includes(' ')) add(this.terms('stem', '=', stem(key), ['isv']), 'stem');
     }
-    if (matches.size < MAX_RESULTS) {
+    // words that only start like the query, when it names no word, form or stem: вода is voda, not also водач
+    if (matches.size === 0) {
       for (const [key, langs] of this.keys(query, lang)) {
         if (key.length >= 2) add(this.terms('exact', 'prefix', key, langs), 'prefix');
       }

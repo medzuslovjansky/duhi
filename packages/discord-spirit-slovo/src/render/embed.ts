@@ -107,6 +107,10 @@ function translations(result: Result, langs: Lang[], budget: number, links = fal
 
 const isvNames = (result: Result) => result.labels.find((l) => l.lang === 'isv')?.words ?? [];
 const lemmaName = (lemma: Lemma) => standard(lemma.isv.replace(/\s*\(\d+\)$/, ''));
+const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+/** A homonym's number as a superscript (spasti², from the dictionary's "spasti (2)"), so two that read alike differ. */
+const homonym = (lemma: Lemma) => (/\((\d+)\)$/.exec(lemma.isv)?.[1] ?? '').replace(/\d/g, (d) => SUPERSCRIPT[Number(d)]);
+const lemmaTitle = (lemma: Lemma) => lemmaName(lemma) + homonym(lemma);
 
 /**
  * The entry on interslavic-dictionary.com, the same link as its "Děliti se" button:
@@ -125,7 +129,7 @@ function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed
   // a blank line between the part of speech and the translations
   const description = `*${pos}*\n\n${body}`;
   return {
-    title: cut(isvNames(result)[0] ?? '—', LIMITS.title),
+    title: cut((isvNames(result)[0] ?? '—') + (result.lemmas[0] ? homonym(result.lemmas[0]) : ''), LIMITS.title),
     url,
     description: links ? description : cut(description, LIMITS.description),
   };
@@ -142,7 +146,7 @@ function linkedOrPlain(build: (links: boolean) => Payload): Payload {
 function wordMenu(lemmas: Lemma[], reader?: Lang) {
   const options = lemmas
     .slice(0, LIMITS.selectOptions)
-    .map((l) => ({ label: cut(`${lemmaName(l)} (${partOfSpeech(l, reader)})`, LIMITS.optionLabel), value: l.key }));
+    .map((l) => ({ label: cut(`${lemmaTitle(l)} (${partOfSpeech(l, reader)})`, LIMITS.optionLabel), value: l.key }));
   return { type: 3, custom_id: 'slovo:word', options };
 }
 
@@ -273,7 +277,7 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
   return {
     embeds: [
       {
-        title: cut(`${lemmaName(card.lemma)}${addition}`, LIMITS.title),
+        title: cut(`${lemmaTitle(card.lemma)}${addition}`, LIMITS.title),
         ...(card.senses[0] ? { url: entryUrl(card.senses[0], reader) } : {}),
         // the part of speech in italics on its own line, as on a result card
         description: links ? `${heading}${senses}` : cut(`${heading}${senses}`, LIMITS.description),

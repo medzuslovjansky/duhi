@@ -110,8 +110,7 @@ exports[`what Wikipedia adds 1`] = `
 exports[`what each query finds 1`] = `
 {
   "вода": [
-    "steen:2537 voda [bg:вода:exact mk:вода:exact ru:вода:exact sr:вода:exact uk:вода:exact isv:voda:stem]",
-    "steen:22256 provodnik [bg:водач:prefix mk:водач:prefix]"
+    "steen:2537 voda [bg:вода:exact mk:вода:exact ru:вода:exact sr:вода:exact uk:вода:exact isv:voda:stem]"
   ],
   "voda": [
     "steen:2537 voda [cs:voda:exact hr:voda:exact isv:voda:exact sk:voda:exact sl:voda:exact]"
@@ -128,8 +127,7 @@ exports[`what each query finds 1`] = `
     "steen:32703 pojiti [en:water:exact]"
   ],
   "ključ": [
-    "steen:2240 ključ [hr:ključ:exact isv:ključ:exact sl:ključ:exact]",
-    "steen:788 kljuvati [hr:kljucati:prefix]"
+    "steen:2240 ključ [hr:ključ:exact isv:ključ:exact sl:ključ:exact]"
   ],
   "spasti": [
     "steen:5660 spasti [isv:spasti:exact]",
@@ -157,15 +155,10 @@ exports[`what each query finds 1`] = `
     "steen:27858 muška [cs:muška (živ.):fuzzy isv:muška:fuzzy sk:muška (živ.):fuzzy pl:muszka (fauna):fuzzy]"
   ],
   "Вода": [
-    "steen:2537 voda [bg:вода:exact mk:вода:exact ru:вода:exact sr:вода:exact uk:вода:exact isv:voda:stem]",
-    "steen:22256 provodnik [bg:водач:prefix mk:водач:prefix]"
+    "steen:2537 voda [bg:вода:exact mk:вода:exact ru:вода:exact sr:вода:exact uk:вода:exact isv:voda:stem]"
   ],
   "vod": [
-    "steen:2537 voda [isv:voda:form cs:voda:prefix hr:voda:prefix sk:voda:prefix sl:voda:prefix]",
-    "steen:2536 voditi [cs:vodit:prefix sk:vodiť:prefix hr:voditi:prefix isv:voditi:prefix sl:voditi:prefix]",
-    "steen:36769 vodny [hr:voden:prefix sl:voden:prefix cs:vodní:prefix isv:vodny:prefix sk:vodný:prefix]",
-    "steen:22258 provodnik [cs:vodič (elek.):prefix hr:vodič:prefix sk:vodič (elek.):prefix]",
-    "steen:22256 provodnik [hr:vodič:prefix sl:vodič:prefix]"
+    "steen:2537 voda [isv:voda:form]"
   ],
   "xqzw": [],
   "ⰲⱁⰴⰰ": [

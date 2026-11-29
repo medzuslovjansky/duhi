@@ -184,11 +184,6 @@ exports[`messages 1`] = `
         "title": "voda",
         "url": "https://interslavic-dictionary.com/?text=id2537&lang=isv-ru",
         "description": "*существительное, женский род*\\n\\n\`isv\` voda\\n\`en\` water\\n\`ru\` вода\\n\`be\` вада\\n\`uk\` вода\\n\`pl\` woda\\n\`cs\` voda\\n\`sk\` voda\\n\`sl\` *voda*\\n\`hr\` voda\\n\`sr\` вода\\n\`mk\` вода\\n\`bg\` вода"
-      },
-      {
-        "title": "provodnik",
-        "url": "https://interslavic-dictionary.com/?text=id22256&lang=isv-ru",
-        "description": "*существительное, мужской род, одуш.*\\n\\n\`isv\` provodnik\\n\`en\` guide\\n\`ru\` проводник, гид, путеводитель\\n\`be\` правадыр, гід, даведнік\\n\`uk\` провідник, гід, путівник\\n\`pl\` przewodnik\\n\`cs\` průvodce\\n\`sk\` sprievodca\\n\`sl\` vodič\\n\`hr\` vodič\\n\`sr\` водич\\n\`mk\` водач\\n\`bg\` водач"
       }
     ],
     "components": [
@@ -196,24 +191,11 @@ exports[`messages 1`] = `
         "type": 1,
         "components": [
           {
-            "type": 3,
-            "custom_id": "slovo:word",
-            "options": [
-              {
-                "label": "voda (существительное, женский род)",
-                "value": "voda|NOUN"
-              },
-              {
-                "label": "provodnik (существительное, мужской род, одуш.)",
-                "value": "provodnik (1)|NOUN"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": 1,
-        "components": [
+            "type": 2,
+            "style": 1,
+            "custom_id": "slovo:word:voda|NOUN",
+            "label": "Склонение"
+          },
           {
             "type": 2,
             "style": 2,
@@ -231,12 +213,12 @@ exports[`messages 1`] = `
     "content": "**📖 Najdeno v slovniku**",
     "embeds": [
       {
-        "title": "spasti",
+        "title": "spasti¹",
         "url": "https://interslavic-dictionary.com/?text=id5660&lang=isv-ru",
         "description": "*глагол, совершенного вида*\\n\\n\`isv\` spasti\\n\`en\` fall down\\n\`ru\` спасть, упасть\\n\`be\` спасці, сысці, адлегчы, зваліцца, упасці, паваліцца\\n\`uk\` спасти, впасти\\n\`pl\` spaść\\n\`cs\` spadnout\\n\`sk\` spadnúť\\n\`sl\` *pasti*\\n\`hr\` pasti\\n\`sr\` пасти\\n\`mk\` падна, опадна\\n\`bg\` падна"
       },
       {
-        "title": "spasti",
+        "title": "spasti²",
         "url": "https://interslavic-dictionary.com/?text=id21150&lang=isv-ru",
         "description": "*глагол, совершенного вида*\\n\\n\`isv\` spasti\\n\`en\` save, rescue\\n\`ru\` спасти\\n\`be\` выратаваць, уратаваць, паратаваць, адратаваць\\n\`uk\` врятувати\\n\`pl\` ocalić, wybawić\\n\`cs\` zachránit, spasit\\n\`sk\` zachrániť, spasiť\\n\`sl\` *rešiti*\\n\`hr\` spasiti\\n\`sr\` спасти\\n\`mk\` спаси, зачува\\n\`bg\` спася"
       }
@@ -250,11 +232,11 @@ exports[`messages 1`] = `
             "custom_id": "slovo:word",
             "options": [
               {
-                "label": "spasti (глагол, совершенного вида)",
+                "label": "spasti¹ (глагол, совершенного вида)",
                 "value": "spasti (1)|VERB"
               },
               {
-                "label": "spasti (глагол, совершенного вида)",
+                "label": "spasti² (глагол, совершенного вида)",
                 "value": "spasti (2)|VERB"
               }
             ]
