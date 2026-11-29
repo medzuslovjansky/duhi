@@ -18,7 +18,7 @@
     "@interslavic/conllu": "^0.1.1",
     "@interslavic/discord-lib-prefs": "workspace:*",
     "@interslavic/morphology": "^0.1.3",
-    "@interslavic/stemmer": "^0.1.1",
+    "@interslavic/stemmer": "^0.2.0",
     "@interslavic/translit": "^0.2.1",
     "discord.js": "^14.27.0",
     "dotenv": "^18.0.9"

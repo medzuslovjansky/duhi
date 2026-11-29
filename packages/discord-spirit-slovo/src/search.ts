@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { stem } from '@interslavic/stemmer';
 import { bare, fold, LANGS, letters, type Lang } from './lang.ts';
 import { paradigm } from './paradigm.ts';
+import { STEMMED, stemKey } from './stems.ts';
 import { WIKI_RESULTS, type Labels, type Lemma, type Match, type Result, type Search, type WordCard } from './search.types.ts';
 
 const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4, redirect: 5 };
@@ -73,12 +74,13 @@ export class SqliteSearch implements Search {
     // Wikipedia only when the dictionary has no word of that name, form or stem: a prefix or a guess is not an answer.
     if (results.some((r) => RANK[r.matched[0].how] <= RANK.stem)) return results;
     // a name Wikipedia knows beats the dictionary's guesses: Krakow is the city, not krajowy or kratko
-    const wiki = this.wikipedia(query, lang);
+    // ...but a title found only by its stem does not beat words that start like the query
+    const wiki = this.wikipedia(query, lang, results[0]?.matched[0].how !== 'prefix');
     return wiki.length ? wiki : results;
   }
 
   /** Wikidata items whose article title (without its bracket) or a redirect folds to the query. */
-  wikipedia(query: string, lang?: Lang): Result[] {
+  wikipedia(query: string, lang?: Lang, stems = true): Result[] {
     const hits = new Map<number, Match[]>();
     if (letters(bare(query)) < 2) return [];
     // a bracket is not part of a title's key (Avgust (měsec) is found as avgust)
@@ -92,6 +94,15 @@ export class SqliteSearch implements Search {
         const list = hits.get(qid) ?? [];
         list.push({ lang, word: query.trim(), how: redirect ? 'redirect' : 'exact' });
         hits.set(qid, list);
+      }
+    }
+    // no title or redirect folds to the query: one whose stems are the query's (Krakowie is Kraków)
+    if (!hits.size && stems) {
+      for (const l of lang ? [lang] : STEMMED) {
+        const key = stemKey(query, l);
+        if (!key) continue;
+        const rows = this.prepare(`SELECT qid FROM wiki_stem WHERE key = ? AND lang = ? LIMIT ${ROWS}`).all(key, l) as { qid: number }[];
+        for (const { qid } of rows) hits.set(qid, [...(hits.get(qid) ?? []), { lang: l, word: query.trim(), how: 'stem' }]);
       }
     }
     const items = [...hits].map(([qid, matched]) => {

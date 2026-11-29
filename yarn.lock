@@ -297,7 +297,7 @@ __metadata:
     "@interslavic/conllu": "npm:^0.1.1"
     "@interslavic/discord-lib-prefs": "workspace:*"
     "@interslavic/morphology": "npm:^0.1.3"
-    "@interslavic/stemmer": "npm:^0.1.1"
+    "@interslavic/stemmer": "npm:^0.2.0"
     "@interslavic/translit": "npm:^0.2.1"
     "@playwright/test": "npm:^1.60.0"
     "@skyra/discord-components-core": "npm:^4.0.2"
@@ -343,12 +343,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@interslavic/stemmer@npm:^0.1.1":
-  version: 0.1.1
-  resolution: "@interslavic/stemmer@npm:0.1.1"
+"@interslavic/stemmer@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@interslavic/stemmer@npm:0.2.0"
   dependencies:
-    "@interslavic/translit": "npm:^0.2.0"
-  checksum: 10c0/875fa41e9171dfe5511f3cb552a627014113a13e2d6127ed1309bc690659e237f0ca5bed1941c2011c8946a362a91fb458579d747348a5d99cdfea9e6889b32f
+    "@interslavic/translit": "npm:^0.2.1"
+  checksum: 10c0/52dc6eee21c2f824c96f655c03a0c40e442bc758aef1c18a4b4662d119163295a8ec644ebe28b09a7d108bd3af788d2e4c3c1e502ed5157971b347d456fbdb61
   languageName: node
   linkType: hard
 

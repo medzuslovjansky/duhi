@@ -74,6 +74,21 @@ test('Wikipedia only when the dictionary has no word, form or stem of that name,
   assert.deepEqual((await search.find('vodaa')).map((r) => `${r.source} ${r.matched[0].how}`)[0], 'dictionary fuzzy');
 });
 
+test('a title by the stems of an inflected query, when no title or redirect is named so', async () => {
+  const cases: [string, string | undefined, string][] = [
+    ['Gdańsku', undefined, 'wd:Q1792'],
+    ['Krakowie', undefined, 'wd:Q31487'],
+    ['Чехии', 'ru', 'wd:Q213'],
+    ['Mikołaja Kopernika', 'pl', 'wd:Q619'],
+  ];
+  for (const [q, lang, id] of cases) {
+    const [first] = await search.find(q, lang as never);
+    assert.equal(`${first?.id} ${first?.matched[0].how}`, `${id} stem`, q);
+  }
+  // words that start like the query are not replaced by a stem
+  assert.deepEqual((await search.find('provodni')).map((r) => r.source)[0], 'dictionary');
+});
+
 test('a toponym through a redirect, with and without an isv article', async () => {
   assert.deepEqual(await ids('Данциг'), ['wd:Q1792'], 'ru redirect of Gdańsk, which has no isv article');
   const [czechia] = await search.find('Чешская Республика', 'ru');
