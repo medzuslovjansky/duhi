@@ -89,6 +89,21 @@ test('a title by the stems of an inflected query, when no title or redirect is n
   assert.deepEqual((await search.find('provodni')).map((r) => r.source)[0], 'dictionary');
 });
 
+test('a translation by its stems in a living language', async () => {
+  const cases: [string, string, string][] = [
+    ['водою', 'uk', 'steen:2537'],
+    ['книгою', 'uk', 'steen:1981'],
+    ['камінням', 'uk', 'steen:1313'],
+    ['писав', 'uk', 'steen:141'],
+    ['книгами', 'ru', 'steen:1981'],
+    ['kamenem', 'cs', 'steen:1313'],
+  ];
+  for (const [q, lang, id] of cases) {
+    const [first] = await search.find(q, lang as never);
+    assert.equal(`${first?.id} ${first?.matched[0].how}`, `${id} stem`, `${q} (${lang})`);
+  }
+});
+
 test('a toponym through a redirect, with and without an isv article', async () => {
   assert.deepEqual(await ids('Данциг'), ['wd:Q1792'], 'ru redirect of Gdańsk, which has no isv article');
   const [czechia] = await search.find('Чешская Республика', 'ru');
