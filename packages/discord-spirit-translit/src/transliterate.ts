@@ -10,8 +10,8 @@ export function transliterate(value: string, target: Script = 'latn'): string {
     return value; // the engine would otherwise respell text already in the target ("world" -> "vorld")
   }
 
-  // Glagolitic numerals are read, never written: digits stay digits, and come back as they went
-  return translit(value, TAGS[target], { glagoliticNumerals: target !== 'glag' });
+  // numbers in Glagolitic are written with letters (11 → Ⰰ҃Ⰺ҃), and read back as digits
+  return translit(value, TAGS[target], { glagoliticNumerals: true });
 }
 
 /** A word's key for comparing words across scripts: simplified Latin, so "свєт" and "svět" match. */
