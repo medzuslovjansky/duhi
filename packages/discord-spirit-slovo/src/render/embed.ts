@@ -170,7 +170,7 @@ function wikiButton(title: string, label: string) {
  * language, each marked with its language; then the titles in the query's and the reader's languages,
  * and the rest in a fixed order.
  */
-function wikiEmbed(result: Result, ctx: ResultsContext): Embed {
+function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   // a language whose title is spelled as typed (Gdańsk: pl or en, not cs Gdaňsk), the query's or the
   // reader's if it is one of them, else the best match's
   const typed = ctx.query.normalize().trim();
@@ -178,12 +178,12 @@ function wikiEmbed(result: Result, ctx: ResultsContext): Embed {
   const matchedLang = (spelled.find((m) => m.lang === ctx.lang || m.lang === ctx.reader) ?? spelled[0] ?? result.matched[0])?.lang;
   const isv = isvNames(result)[0];
   const heading = isv ? `[isv] ${isv}` : `[${matchedLang}] ${result.labels.find((l) => l.lang === matchedLang)?.words[0] ?? '—'}`;
-  const body = translations(result, order([ctx.lang, ctx.reader]), WIKI_BUDGET);
+  const body = translations(result, order([ctx.lang, ctx.reader]), WIKI_BUDGET, links);
   const redirect = result.matched.some((m) => m.how === 'redirect');
   return {
     title: cut(heading, LIMITS.title),
     color: WIKI_COLOR,
-    description: cut(`*${UNREVIEWED.wikipedia}*\n${body}`, LIMITS.description),
+    description: links ? `*${UNREVIEWED.wikipedia}*\n${body}` : cut(`*${UNREVIEWED.wikipedia}*\n${body}`, LIMITS.description),
     footer: { text: `Wikidata (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
   };
 }
@@ -215,7 +215,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   // Wikipedia after the dictionary, as far as the message limits allow
   const articles = [];
   for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
-    const embed = wikiEmbed(item, ctx);
+    const embed = wikiEmbed(item, ctx, links);
     if (embeds.length >= LIMITS.embeds || embedChars([...embeds, embed]) > LIMITS.embedTotal) break;
     embeds.push(embed);
     const isv = isvNames(item)[0];

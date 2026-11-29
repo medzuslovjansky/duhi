@@ -95,7 +95,8 @@ export class SqliteSearch implements Search {
       const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Lang; title: string }[];
       const labels: Labels = rows
         .sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang))
-        .map(({ lang, title }) => ({ lang, words: [title] }));
+        // each title is its own article; the isv one is linked by a button
+        .map(({ lang, title }) => ({ lang, words: [title], ...(lang !== 'isv' && { articles: [title] }) }));
       matched = matched.sort((a, b) => RANK[a.how] - RANK[b.how]).map((m) => ({ ...m, word: m.how === 'exact' ? labels.find((l) => l.lang === m.lang)!.words[0] : m.word }));
       // a whole title (Puchar UEFA) above one matched only without its bracket (Puchar UEFA (1977/1978))
       const whole = matched.some((m) => m.how !== 'exact' || fold(m.word, m.lang) === fold(query, m.lang));

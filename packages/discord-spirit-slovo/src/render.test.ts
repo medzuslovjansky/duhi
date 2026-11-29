@@ -68,7 +68,7 @@ test('nothing in the dictionary: said so, then Wikipedia, labelled and attribute
   assert.deepEqual(links(payload), [], 'Gdańsk has no isv article: no link, no invented isv name');
   assert.equal(payload.embeds[0].title, '[ru] Гданьск', 'the title in the language the redirect matched, marked');
   // the reader's language first, then the fixed order
-  assert.match(payload.embeds[0].description!, /^\*Vikipedija\*\n`pl` Gdańsk\n`en` Gdańsk\n`ru` Гданьск/);
+  assert.match(payload.embeds[0].description!, /^\*Vikipedija\*\n`pl` \[Gdańsk\]\(https:\/\/pl\.wikipedia\.org\/wiki\/Gdańsk\)\n`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)/);
 });
 
 test('a link to the isv article: on a Wikipedia item that has one, and on a noun of exactly that name', async () => {
