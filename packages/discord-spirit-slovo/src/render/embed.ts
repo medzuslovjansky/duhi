@@ -166,26 +166,22 @@ function wikiButton(title: string, label: string) {
 }
 
 /**
- * A Wikipedia item, headed by its Interslavic title if it has one, else by the title in the matched
- * language, each marked with its language; then the titles in the query's and the reader's languages,
- * and the rest in a fixed order.
+ * A Wikipedia item: titled by its Interslavic title, else by the one in the reader's language, else the
+ * English one; the title links to the Wikidata item. The titles of every language follow, each a link
+ * to its article. The line above the results already says they come from Wikipedia.
  */
 function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
-  // a language whose title is spelled as typed (Gdańsk: pl or en, not cs Gdaňsk), the query's or the
-  // reader's if it is one of them, else the best match's
-  const typed = ctx.query.normalize().trim();
-  const spelled = result.matched.filter((m) => m.how === 'exact' && m.word.normalize() === typed);
-  const matchedLang = (spelled.find((m) => m.lang === ctx.lang || m.lang === ctx.reader) ?? spelled[0] ?? result.matched[0])?.lang;
-  const isv = isvNames(result)[0];
-  // the language of each title is on its row below, the Interslavic one first when there is one
-  const heading = isv ?? result.labels.find((l) => l.lang === matchedLang)?.words[0] ?? '—';
+  const title = (lang?: Lang) => result.labels.find((l) => l.lang === lang)?.words[0];
+  const heading = title('isv') ?? title(ctx.reader) ?? title('en') ?? result.labels[0]?.words[0] ?? '—';
   const body = translations(result, order(), WIKI_BUDGET, links);
+  const qid = result.id.replace(/^wd:/, '');
   const redirect = result.matched.some((m) => m.how === 'redirect');
   return {
     title: cut(heading, LIMITS.title),
+    url: `https://www.wikidata.org/wiki/${qid}`,
     color: WIKI_COLOR,
-    description: links ? `🌐 *${UNREVIEWED.wikipedia}*\n\n${body}` : cut(`🌐 *${UNREVIEWED.wikipedia}*\n\n${body}`, LIMITS.description),
-    footer: { text: `Wikidata (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
+    description: links ? body : cut(body, LIMITS.description),
+    footer: { text: `Wikidata ${qid} (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
   };
 }
 
