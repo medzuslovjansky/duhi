@@ -235,7 +235,8 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
 
   // where the results come from, above them
   const wikipedia = embeds.length > shown.length;
-  const found = shown.length && wikipedia ? UNREVIEWED.foundInBoth : wikipedia ? UNREVIEWED.foundInWikipedia : UNREVIEWED.foundInDictionary;
+  // find() gives the dictionary's results or Wikipedia's, never both
+  const found = wikipedia ? UNREVIEWED.foundInWikipedia : UNREVIEWED.foundInDictionary;
   return { content: `**${found}**`, embeds, components, allowed_mentions: { parse: [] } };
 }
 

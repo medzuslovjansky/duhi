@@ -26,11 +26,10 @@ export const UNREVIEWED = {
   /** Above the results: where they were found. */
   foundInDictionary: '📖 Najdeno v slovniku',
   foundInWikipedia: '🌐 Najdeno v Vikipediji',
-  foundInBoth: '📖 Najdeno v slovniku i 🌐 Vikipediji',
   /** Marks what comes from Wikipedia, not the dictionary: the name of isv.wikipedia.org. */
   wikipedia: 'Vikipedija',
-  /** A name Wikipedia redirects to the article; the word isv.wikipedia.org uses. */
-  redirect: 'prěnapravjenje',
+  /** A name Wikipedia redirects to the article. */
+  redirect: 'redirekt',
 } as const;
 
 const POS: Record<string, LabelKey> = {
