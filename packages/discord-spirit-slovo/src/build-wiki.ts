@@ -10,7 +10,7 @@ import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { bare, fold, isLang, letters, standard, type Lang } from './lang.ts';
 
-/** The publication the image reads: a tag of the dataset, never `main`, with the sha256 its MANIFEST.tsv gives. */
+/** The publication the image reads: a tag of the dataset, never `main`. A new tag: its URL and the sha256 from its data/MANIFEST.tsv. */
 export const WIKI = {
   base: 'https://huggingface.co/datasets/interslavic/wiki-titles/resolve/2026-11-01/data',
   tag: '2026-11-01',
@@ -26,8 +26,7 @@ export const TITLES_HEADER = 'qid isv en ru be be-tarask uk rue pl csb szl cs sk
 
 /**
  * Items kept: those with an article in at least this many of the bot's 13 languages, or in
- * Interslavic. A measure of how known a subject is; it keeps the database within its size budget
- * (README, "Where the data comes from"): 7 keeps 143 thousand of 396 thousand items.
+ * Interslavic: the better-known subjects, which keeps the database small.
  */
 export const MIN_LANGS = 7;
 
