@@ -58,7 +58,7 @@ jobs:
       - name: Take this hour's sample
         run: node scripts/status.ts out
 
-      - name: Commit it (also when the server did not answer: the badge must show that)
+      - name: Commit it, also when the server did not answer (the badge must show that)
         if: ${{ !cancelled() }}
         working-directory: out
         run: |
