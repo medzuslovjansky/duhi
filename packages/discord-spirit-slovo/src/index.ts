@@ -25,6 +25,7 @@ const PANEL: PanelOptions = {
     'Pismo: vaše dlja odgovorov jedino vam, kanala dlja pokazanyh vsim.',
   ].join('\n'),
   revision: revisionEmbed(process.env.GIT_SHA, process.env.GIT_COMMIT_TIME, process.env.CI_RUN_URL),
+  links: { terms: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-slovo/TERMS.md', privacy: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-slovo/PRIVACY.md' },
   langs: LANGS.filter((l) => l !== 'isv').map((l) => ({ value: l, label: ENDONYMS[l] })),
 };
 
@@ -37,6 +38,7 @@ function panelUser(interaction: DiscordJs.Interaction<'cached' | 'raw'>): PanelU
   return {
     guildId: interaction.guildId,
     userId: interaction.user.id,
+    locale: interaction.locale,
     channelId: channel?.isThread() ? (channel.parentId ?? channelId) : channelId,
     // Manage Channels in a given channel, overrides included; the opener's own channel is not enough
     canManage: (id) => {

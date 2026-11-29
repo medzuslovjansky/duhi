@@ -16,7 +16,26 @@ export interface PanelOptions {
   translit?: boolean;
   /** Duh Slova: the reader's languages to choose from. */
   langs?: { value: string; label: string }[];
+  /** The bot's terms of service and privacy policy. */
+  links: { terms: string; privacy: string };
 }
+
+/** Names of the two documents in the reader's language: their own setting, else their Discord's. */
+const DOCUMENTS: Record<string, [terms: string, privacy: string]> = {
+  isv: ['Politika servisa', 'Politika privatnosti'],
+  en: ['Terms of Service', 'Privacy Policy'],
+  ru: ['Условия использования', 'Политика конфиденциальности'],
+  be: ['Умовы выкарыстання', 'Палітыка прыватнасці'],
+  uk: ['Умови використання', 'Політика конфіденційності'],
+  pl: ['Warunki korzystania', 'Polityka prywatności'],
+  cs: ['Podmínky použití', 'Zásady ochrany osobních údajů'],
+  sk: ['Podmienky používania', 'Zásady ochrany osobných údajov'],
+  sl: ['Pogoji uporabe', 'Pravilnik o zasebnosti'],
+  hr: ['Uvjeti korištenja', 'Pravila privatnosti'],
+  sr: ['Услови коришћења', 'Политика приватности'],
+  mk: ['Услови за користење', 'Политика за приватност'],
+  bg: ['Условия за ползване', 'Политика за поверителност'],
+};
 
 /** Who opened the panel, where, and in which channels they may change settings (Manage Channels there). */
 export interface PanelUser {
@@ -25,6 +44,8 @@ export interface PanelUser {
   /** The channel the panel was opened in; in a thread, its parent. */
   channelId: string;
   canManage: (channelId: string) => boolean;
+  /** Their Discord client's locale ("en-US", "ru"). */
+  locale?: string;
 }
 
 export interface Payload {
@@ -62,8 +83,11 @@ function channelLine(channelId: string, prefs: Prefs, translit?: boolean): strin
 export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, picked = who.channelId, notice?: string): Payload {
   const mine = store.user(who.userId);
   const configured = store.channels(who.guildId);
+  const [terms, privacy] =
+    DOCUMENTS[mine.slovo?.lang ?? ''] ?? DOCUMENTS[who.locale?.split('-')[0] ?? ''] ?? DOCUMENTS.isv;
+  const documents = `[${terms}](${opts.links.terms}) · [${privacy}](${opts.links.privacy})`;
   const embeds = [
-    { title: opts.name, description: opts.about, ...opts.revision },
+    { title: opts.name, description: `${opts.about}\n\n${documents}`, ...opts.revision },
     {
       title: 'Kanaly s nastrojkami',
       description: configured.length

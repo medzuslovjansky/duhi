@@ -60,6 +60,7 @@ const PANEL: PanelOptions = {
     '«Transliterovati» v menu poslanja (Apps) — čuže poslanje v vašem pismu.',
   ].join('\n'),
   revision: revisionEmbed(process.env.GIT_SHA, process.env.GIT_COMMIT_TIME, process.env.CI_RUN_URL),
+  links: { terms: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-translit/TERMS.md', privacy: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-translit/PRIVACY.md' },
   translit: true,
 };
 
@@ -100,6 +101,7 @@ client.on('interactionCreate', async (interaction) => {
   const who = {
     guildId: interaction.guildId,
     userId: interaction.user.id,
+    locale: interaction.locale,
     channelId: settingsChannel(interaction.channel, interaction.channelId ?? interaction.guildId),
     canManage: canManageIn(interaction),
   };

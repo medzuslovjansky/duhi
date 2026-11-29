@@ -21,4 +21,4 @@ These settings are in one file shared with Duh Transliteracije, another bot of t
 
 **Questions and deletion requests.** Open an issue at https://github.com/medzuslovjansky/duhi/issues.
 
-**Changes.** We may update this policy. The current version is always at this address, with its date. If a change affects what data the bot collects or keeps, we announce it on the Interslavic Discord server before it takes effect.
+**Changes.** We may update this policy. The current version is always at this address, with its date. Settings are kept only when someone chooses them in the bot; if the bot ever starts to keep data about people who did not choose to give it, we announce that on the Interslavic Discord server before it takes effect.

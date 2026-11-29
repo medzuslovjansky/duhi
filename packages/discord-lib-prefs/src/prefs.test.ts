@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cut, onPanel, panel, parseSection, PrefsStore, type PanelOptions } from './index.ts';
 
-const opts: PanelOptions = { name: 'Duh', about: 'test', revision: { fields: [] }, translit: true };
+const opts: PanelOptions = { name: 'Duh', about: 'test', revision: { fields: [] }, translit: true, links: { terms: 'https://t', privacy: 'https://p' } };
 const ids = (p: { components: { components: Record<string, unknown>[] }[] }) =>
   p.components.flatMap((row) => row.components.map((c) => String(c.custom_id)));
 
@@ -65,6 +65,9 @@ test('panel: own settings for everyone, channels only with Manage Channels', () 
   const local = { ...member, userId: 'l', canManage: (id: string) => id === 'c' };
 
   assert.deepEqual(ids(panel(store, opts, member)), ['prefs:script:c', 'prefs:mine:c', 'prefs:forget:c']);
+  // the documents' names in the reader's language: their Discord's, else Interslavic
+  assert.match(String(panel(store, opts, { ...member, locale: 'pl' }).embeds[0].description), /\[Polityka prywatności\]\(https:\/\/p\)$/);
+  assert.match(String(panel(store, opts, { ...member, locale: 'de' }).embeds[0].description), /\[Politika servisa\]\(https:\/\/t\)/);
   assert.ok(ids(panel(store, opts, admin)).includes('prefs:chan-script:c'));
 
   onPanel(store, opts, member, 'prefs:script:c', ['glag']);
