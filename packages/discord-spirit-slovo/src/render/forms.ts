@@ -51,7 +51,10 @@ const PERSONS: [string, string, string][] = [
 ];
 
 const feats = (token: Token) => (token.feats ?? {}) as Feats;
-const fits = (token: Token, when: Feats) => Object.entries(when).every(([k, v]) => feats(token)[k] === v);
+// a plural-only noun (jętra) has Number=Ptan: its forms belong to the plural column
+const number = (v: string | undefined) => (v === 'Ptan' ? 'Plur' : v);
+const fits = (token: Token, when: Feats) =>
+  Object.entries(when).every(([k, v]) => (k === 'Number' ? number(feats(token).Number) : feats(token)[k]) === v);
 
 /** Kinds of variant forms (CoNLL-U `Variant`) and the footnote that explains each. */
 export const VARIANTS = {
@@ -97,6 +100,7 @@ function cell(tokens: Token[], when: Feats, used: Marks): string {
  */
 function caseTables(tokens: Token[], columns: Column[], used: Marks, lang?: Lang): FormTable[] {
   const cases = casesFor(lang).filter(([c]) => tokens.some((t) => feats(t).Case === c));
+  if (!cases.length) return []; // forms without a case (bratja) make no table
   return columns
     .filter((column) => tokens.some((t) => fits(t, column.when)))
     .map((column) => ({

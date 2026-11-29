@@ -177,3 +177,11 @@ test('a Wikipedia card without an isv article is titled in the reader\'s languag
   assert.equal(await title('en'), 'Mars (mythology)');
   assert.equal(await title(undefined), 'Mars (mythology)');
 });
+
+test('a plural-only noun (Number=Ptan) gets a plural table', async () => {
+  const { inflect } = await import('@interslavic/morphology');
+  const { formTables } = await import('./render/forms.ts');
+  const tables = formTables(inflect([{ form: 'jętra', xpos: 'n.pl.' }]) as never, 'NOUN', 'pl');
+  assert.equal(tables.length, 1);
+  assert.match(tables[0].rows.map((r) => r[1]).join(' '), /jetra/);
+});
