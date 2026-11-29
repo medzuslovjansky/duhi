@@ -100,11 +100,15 @@ client.on('interactionCreate', async (interaction) => {
   try {
     const reaction = await handle(event, search);
     if (reaction.kind === 'choices' && interaction.isAutocomplete()) await interaction.respond(reaction.choices);
-    // shared from an ephemeral answer: a message of its own, not a reply to one nobody else can open; then the ephemeral one goes
-    if (reaction.kind === 'reply' && !reaction.ephemeral && interaction.isButton() && interaction.message.flags.has(MessageFlags.Ephemeral)) {
+    // shared from an ephemeral answer: a plain channel message, which replies to nothing nobody else can open; then the ephemeral one goes
+    const channel = interaction.isButton() && interaction.message.flags.has(MessageFlags.Ephemeral) ? interaction.channel : null;
+    if (reaction.kind === 'reply' && !reaction.ephemeral && channel?.isSendable() && interaction.isButton()) {
       await interaction.deferUpdate();
-      await interaction.followUp(reaction.payload);
-      await interaction.deleteReply();
+      await channel.send(reaction.payload).then(
+        () => interaction.deleteReply(),
+        // no right to post in the channel: shared as before, a reply to the button
+        () => interaction.followUp(reaction.payload),
+      );
     } else if (reaction.kind === 'reply' && interaction.isRepliable()) {
       await interaction.reply({ ...reaction.payload, flags: reaction.ephemeral ? MessageFlags.Ephemeral : undefined });
     }
