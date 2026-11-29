@@ -81,8 +81,9 @@ export async function transliterateWithUrlPreservation(text: string, target: Scr
 
   // Words in the target script stay as they are (the engine would respell "world" as "vorld");
   // the rest goes to the engine in runs, because punctuation needs its neighbours:
-  // in Glagolitic, `;` after a word is the question mark
-  const own = new RegExp(`(\\p{Script=${UNICODE_SCRIPT[target]}}+)`, 'u');
+  // in Glagolitic, `;` after a word is the question mark. A run starts with a letter: the titlo of a
+  // Glagolitic number (Ⰱ҃) is a Cyrillic mark, and must stay with its letter
+  const own = new RegExp(`((?:[\\p{Script=${UNICODE_SCRIPT[target]}}&&\\p{L}]\\p{M}*)+)`, 'v');
   const convert = (part: string) =>
     part
       .split(own)
