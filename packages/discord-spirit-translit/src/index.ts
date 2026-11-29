@@ -1,7 +1,5 @@
 import 'dotenv/config';
-import { existsSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import * as DiscordJs from 'discord.js';
 import {
   isScript,
@@ -15,6 +13,7 @@ import {
   type PanelOptions,
   type Script,
 } from '@interslavic/discord-lib-prefs';
+import { migrateStateDb } from './migrate.ts';
 import { transliterateWithUrlPreservation } from './retext.ts';
 
 const { Client, GatewayIntentBits, MessageFlags, PermissionFlagsBits, REST, Routes } = DiscordJs;
@@ -129,7 +128,8 @@ client.on('interactionCreate', async (interaction) => {
       }
       await interaction.reply({ ...(await translitPayload(text, mine() ?? 'latn')), flags: MessageFlags.Ephemeral });
     } else if (interaction.isStringSelectMenu() && interaction.customId === 'translit:to') {
-      // the shown text, written anew: Latin, Cyrillic and Glagolitic go into each other without loss
+      // the shown text, written anew: the three scripts go into each other and back unchanged (a text
+      // cut at Discord's 2000 characters stays cut)
       const script = interaction.values[0];
       if (isScript(script)) await interaction.update(await translitPayload(interaction.message.content, script));
     } else if (interaction.isMessageComponent()) {
@@ -143,17 +143,35 @@ client.on('interactionCreate', async (interaction) => {
 });
 
 type HookChannel = Extract<DiscordJs.GuildBasedChannel, { fetchWebhooks: unknown }>;
-/** Our webhook in each channel, found or made once per process. */
-const hooks = new Map<string, DiscordJs.Webhook>();
+/** Our webhook in each channel, found or made once per process; concurrent first messages share one request. */
+const hooks = new Map<string, Promise<DiscordJs.Webhook>>();
 
-async function webhookOf(channel: HookChannel): Promise<DiscordJs.Webhook> {
+function webhookOf(channel: HookChannel): Promise<DiscordJs.Webhook> {
   let hook = hooks.get(channel.id);
   if (!hook) {
-    const own = (await channel.fetchWebhooks()).find((h) => h.applicationId === applicationId);
-    hook = own ?? (await channel.createWebhook({ name: 'Duh Transliteracije' }));
+    hook = channel
+      .fetchWebhooks()
+      .then((all) => all.find((h) => h.applicationId === applicationId) ?? channel.createWebhook({ name: 'Duh Transliteracije' }));
     hooks.set(channel.id, hook);
+    // a refusal (15 webhooks already) is kept for ten minutes instead of asked again on every message
+    hook.catch(() => setTimeout(() => hooks.delete(channel.id), 10 * 60_000).unref());
   }
   return hook;
+}
+
+/** A copy the bot posted: through our webhook, or as its own reply. */
+interface Copy {
+  message: DiscordJs.Message;
+  hook?: DiscordJs.Webhook;
+  threadId?: string;
+}
+/** The copies of recent messages, so that deleting or editing an original does the same to its copy. */
+const copies = new Map<string, Copy>();
+const COPIES_KEPT = 2000;
+
+function remember(originalId: string, copy: Copy) {
+  copies.set(originalId, copy);
+  if (copies.size > COPIES_KEPT) copies.delete(copies.keys().next().value!);
 }
 
 /**
@@ -161,29 +179,30 @@ async function webhookOf(channel: HookChannel): Promise<DiscordJs.Webhook> {
  * Without Manage Webhooks, or when Discord refuses (a name it does not allow, 15 webhooks already),
  * it replies to the message instead.
  */
-async function post(message: DiscordJs.Message<true>, content: string) {
+async function post(message: DiscordJs.Message<true>, content: string): Promise<Copy> {
   const thread = message.channel.isThread() ? message.channel : undefined;
   const base = thread ? thread.parent : message.channel;
   const me = message.guild.members.me;
   if (base && 'fetchWebhooks' in base && me && base.permissionsFor(me).has(PermissionFlagsBits.ManageWebhooks)) {
-    const send = async () =>
-      (await webhookOf(base)).send({
+    const send = async (): Promise<Copy> => {
+      const hook = await webhookOf(base);
+      const sent = await hook.send({
         content,
         username: (message.member?.displayName ?? message.author.displayName).slice(0, 80),
         avatarURL: (message.member ?? message.author).displayAvatarURL(),
         threadId: thread?.id,
         allowedMentions: { parse: [] },
       });
+      return { message: sent, hook, threadId: thread?.id };
+    };
     try {
-      await send();
-      return;
+      return await send();
     } catch (error) {
       if (codeOf(error) === '10015') {
         // Unknown Webhook: someone deleted ours; make it again, once
         hooks.delete(base.id);
         try {
-          await send();
-          return;
+          return await send();
         } catch (again) {
           console.error(`webhook failed: ${codeOf(again)}`);
         }
@@ -192,21 +211,57 @@ async function post(message: DiscordJs.Message<true>, content: string) {
       }
     }
   }
-  await message.reply({ content, allowedMentions: { parse: [], repliedUser: false } });
+  return { message: await message.reply({ content, allowedMentions: { parse: [], repliedUser: false } }) };
+}
+
+/** The message in its channel's script, or undefined when it needs no copy. */
+async function transliterated(message: DiscordJs.Message<true>): Promise<string | undefined> {
+  const parentId = message.channel.isThread() ? message.channel.parentId : undefined;
+  const settings = store.channelOrParent(message.guildId, message.channelId, parentId);
+  if (!settings.translit?.transliterate || store.user(message.author.id).translit?.transliterate === false) return undefined;
+  const text = await transliterateWithUrlPreservation(message.content, settings.common?.script ?? 'latn');
+  return text === message.content ? undefined : cut(text);
 }
 
 client.on('messageCreate', async (message) => {
   // bots, and webhooks (ours included), are not transliterated
   if (message.author.bot || message.system || !message.inGuild() || !message.content) return;
   try {
-    const parentId = message.channel.isThread() ? message.channel.parentId : undefined;
-    const settings = store.channelOrParent(message.guildId, message.channelId, parentId);
-    if (!settings.translit?.transliterate || store.user(message.author.id).translit?.transliterate === false) return;
-
-    const text = await transliterateWithUrlPreservation(message.content, settings.common?.script ?? 'latn');
-    if (text !== message.content) await post(message, cut(text));
+    const text = await transliterated(message);
+    if (text) remember(message.id, await post(message, text));
   } catch (error) {
     console.error(`transliteration failed: ${codeOf(error)}`);
+  }
+});
+
+const removeCopy = (copy: Copy) => (copy.hook ? copy.hook.deleteMessage(copy.message, copy.threadId) : copy.message.delete());
+
+// A moderator deletes the original: its copy goes too; the author edits it: the copy follows
+client.on('messageDelete', async (message) => {
+  const copy = copies.get(message.id);
+  if (!copy) return;
+  copies.delete(message.id);
+  await removeCopy(copy).catch((error) => console.error(`deleting a copy failed: ${codeOf(error)}`));
+});
+
+client.on('messageUpdate', async (old, updated) => {
+  const copy = copies.get(updated.id);
+  // Discord also updates a message when it adds a link's preview: the text is the same
+  if (!copy || (!old.partial && old.content === updated.content)) return;
+  try {
+    const message = updated.partial ? await updated.fetch() : updated;
+    if (!message.inGuild()) return;
+    const text = message.content ? await transliterated(message) : undefined;
+    if (!text) {
+      copies.delete(message.id);
+      await removeCopy(copy);
+    } else if (copy.hook) {
+      await copy.hook.editMessage(copy.message, { content: text, threadId: copy.threadId, allowedMentions: { parse: [] } });
+    } else {
+      await copy.message.edit({ content: text, allowedMentions: { parse: [], repliedUser: false } });
+    }
+  } catch (error) {
+    console.error(`updating a copy failed: ${codeOf(error)}`);
   }
 });
 
@@ -224,21 +279,6 @@ client.on('channelDelete', (channel) => {
   if ('guildId' in channel) quietly('channelDelete', () => store.forgetChannel(channel.guildId, channel.id));
 });
 
-/**
- * Channels enabled with the old /enable (state.db of Duh Latinice) become channels with automatic
- * transliteration into Latin. Settings made since are kept; the old file is renamed, so it runs once.
- */
-function migrateStateDb() {
-  const old = join(process.cwd(), 'state.db');
-  if (!existsSync(old)) return;
-  const db = new DatabaseSync(old);
-  const rows = db.prepare('SELECT server, channel_id FROM channels WHERE enabled = 1').all() as { server: string; channel_id: string }[];
-  db.close();
-  for (const row of rows) store.addChannel(row.server, row.channel_id, { common: { script: 'latn' }, translit: { transliterate: true } });
-  renameSync(old, `${old}.migrated`);
-  console.log(`${rows.length} channels moved from state.db`);
-}
-
 client.once('clientReady', async (ready) => {
   try {
     store.present('translit', [...client.guilds.cache.keys()]);
@@ -246,6 +286,21 @@ client.once('clientReady', async (ready) => {
     console.error(`recording servers failed: ${codeOf(error)}`);
   }
   console.log(`Listening as: ${ready.user.tag}`);
+  try {
+    const moved = await migrateStateDb(join(process.cwd(), 'state.db'), store, async (guildId, channelId) => {
+      if (!client.guilds.cache.has(guildId)) return undefined;
+      try {
+        const channel = await client.channels.fetch(channelId);
+        return channel?.isThread() ? (channel.parentId ?? undefined) : channel?.id;
+      } catch (error) {
+        if (['10003', '50001'].includes(codeOf(error))) return undefined; // Unknown Channel, Missing Access
+        throw error;
+      }
+    });
+    if (moved !== undefined) console.log(`${moved} channels moved from state.db`);
+  } catch (error) {
+    console.error(`moving state.db failed: ${codeOf(error)}`);
+  }
   try {
     // PUT counts only new commands against Discord's daily limit, so a restart costs nothing
     await new REST().setToken(token).put(Routes.applicationCommands(applicationId), { body: COMMANDS });
@@ -273,5 +328,4 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   });
 }
 
-migrateStateDb();
 await client.login(token);

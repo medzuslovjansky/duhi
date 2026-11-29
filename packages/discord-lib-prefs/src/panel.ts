@@ -34,6 +34,8 @@ export interface Payload {
 }
 
 const NOT_SET = 'none';
+/** Channels listed in the panel; the embed's 4096 characters hold about 60. */
+const CHANNELS_SHOWN = 25;
 
 function select(customId: string, current: string, options: [value: string, label: string][]) {
   return {
@@ -65,7 +67,10 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
     {
       title: 'Kanaly s nastrojkami',
       description: configured.length
-        ? configured.map((c) => channelLine(c.channelId, c.prefs, opts.translit)).join('\n')
+        ? [
+            ...configured.slice(0, CHANNELS_SHOWN).map((c) => channelLine(c.channelId, c.prefs, opts.translit)),
+            ...(configured.length > CHANNELS_SHOWN ? [`… i ješče ${configured.length - CHANNELS_SHOWN}`] : []),
+          ].join('\n')
         : 'Ješče nijedin kanal ne imaje nastrojky.',
     },
   ];

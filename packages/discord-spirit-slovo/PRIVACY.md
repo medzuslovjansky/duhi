@@ -1,6 +1,6 @@
 # Duh Slova — Privacy Policy
 
-Last updated: 2026-11-29 (settings of /duh-slova).
+Last updated: 2026-11-29.
 
 Duh Slova is a Discord bot that looks up words in the Interslavic dictionary. It is run on the official Interslavic Discord server. Its source code is public: https://github.com/medzuslovjansky/duhi.
 

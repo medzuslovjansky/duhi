@@ -30,7 +30,7 @@ const lang = (value?: string): Lang | undefined => (isLang(value) ? value : unde
 const privately = (payload: Payload): Reaction => ({ kind: 'reply', ephemeral: true, payload });
 const publicly = (payload: Payload): Reaction => ({ kind: 'reply', ephemeral: false, payload });
 
-/** Maps an event to a reaction. State travels in the components' custom IDs; the bot keeps none. */
+/** Maps an event to a reaction. A lookup's state travels in the components' custom IDs; settings come in the event. */
 export async function handle(event: BotEvent, search: Search): Promise<Reaction> {
   const reader = 'locale' in event ? (lang(event.reader) ?? langOfLocale(event.locale)) : undefined;
   // an answer only the person sees is in their script; one for everyone, in the channel's

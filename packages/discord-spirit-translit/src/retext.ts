@@ -52,7 +52,26 @@ function urlRanges(node: Node, ranges: Array<[number, number]> = []): Array<[num
 }
 
 /**
- * Text in `target` script, with its URLs as they are.
+ * Discord markup that is not words: mentions (<@1>, <@!1>, <@&1>, <#1>), custom emoji (<:kek:1>, <a:kek:1>),
+ * timestamps (<t:1700000000:R>), command links (</translit:1>), and code, inline or in blocks.
+ */
+const MARKUP = /<(?:@[!&]?\d+|#\d+|a?:\w+:\d+|t:-?\d+(?::[tTdDfFR])?|\/[\w -]+:\d+)>|```[\s\S]*?```|`[^`\n]+`/g;
+
+/** What stays as it is, as sorted, non-overlapping [start, end) offsets: URLs and Discord markup. */
+function keptRanges(text: string, tree: Node): Array<[number, number]> {
+  const ranges = [...urlRanges(tree), ...[...text.matchAll(MARKUP)].map((m): [number, number] => [m.index, m.index + m[0].length])];
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged: Array<[number, number]> = [];
+  for (const [start, end] of ranges) {
+    const last = merged.at(-1);
+    if (last && start <= last[1]) last[1] = Math.max(last[1], end);
+    else merged.push([start, end]);
+  }
+  return merged;
+}
+
+/**
+ * Text in `target` script, with its URLs and Discord markup as they are.
  * Unless `always`, text already in the target or balanced between scripts (a post with its copy) comes back unchanged.
  */
 export async function transliterateWithUrlPreservation(text: string, target: Script = 'latn', always = false): Promise<string> {
@@ -73,7 +92,7 @@ export async function transliterateWithUrlPreservation(text: string, target: Scr
   const tree = await urlFinder.run(urlFinder.parse(text));
   let result = '';
   let from = 0;
-  for (const [start, end] of urlRanges(tree)) {
+  for (const [start, end] of keptRanges(text, tree)) {
     result += convert(text.slice(from, start)) + text.slice(start, end);
     from = end;
   }
