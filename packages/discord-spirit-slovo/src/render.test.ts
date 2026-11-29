@@ -162,3 +162,9 @@ test('a result card: the Interslavic names as a row of their own, then the dicti
   const rows = payload.embeds[0].description!.split('\n').slice(1).map((row) => row.match(/^`(\w+)`/)?.[1]);
   assert.deepEqual(rows.slice(0, 3), ['isv', 'en', 'ru']);
 });
+
+test('a word card lists a sense\'s other Interslavic names as an isv row, not in brackets', async () => {
+  const payload = wordPayload((await search.word('vladati|VERB'))!, 'ru');
+  assert.match(payload.embeds[0].description!, /`isv` vladati \(\+5\), vladěti \(\+5\) · `en` /);
+  assert.doesNotMatch(payload.embeds[0].description!, /\) \(vladěti/);
+});

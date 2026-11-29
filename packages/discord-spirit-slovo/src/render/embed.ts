@@ -252,9 +252,10 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
   const langs = order(['en', reader]);
   const senses = card.senses
     .map((sense, i) => {
-      const synonyms = isvNames(sense).filter((name) => name !== lemmaName(card.lemma));
-      const words = translations(sense, langs, LINE_BUDGET * 2, links).replace(/\n/g, ' · ');
-      return `[${i + 1}.](${entryUrl(sense, reader)}) ${words}${synonyms.length ? ` (${synonyms.join(', ')})` : ''}`;
+      // a sense with several Interslavic names (altana, altanka) lists them as its first row
+      const shownLangs = isvNames(sense).length > 1 ? order(['isv', ...langs]) : langs;
+      const words = translations(sense, shownLangs, LINE_BUDGET * 2, links).replace(/\n/g, ' · ');
+      return `[${i + 1}.](${entryUrl(sense, reader)}) ${words}`;
     })
     .join('\n');
   const addition = card.lemma.addition ? ` ${standard(card.lemma.addition)}` : '';
