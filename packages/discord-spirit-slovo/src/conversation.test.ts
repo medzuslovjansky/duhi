@@ -36,7 +36,8 @@ test('look up, open a word, show it to everyone', async () => {
   assert.ok(voda, 'voda is in the menu');
   const card = reply(await ask({ kind: 'select', customId: menu.custom_id, values: [voda.value], locale: 'ru' }));
   assert.equal(card.ephemeral, true);
-  assert.match(card.payload.embeds[0].title!, /^voda — /);
+  assert.match(card.payload.embeds[0].title!, /^voda\b/);
+  assert.match(card.payload.embeds[0].description!, /^\*существительное/);
   assert.ok(card.payload.embeds[0].fields!.some((f) => f.value.includes('vodu')), 'the card has the forms');
 
   // shows the card to the channel: a public copy, without a share button of its own

@@ -258,6 +258,7 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
     })
     .join('\n');
   const addition = card.lemma.addition ? ` ${standard(card.lemma.addition)}` : '';
+  const heading = pos ? `*${pos}*\n` : '';
 
   const used: Marks = new Map();
   const tables = formTables(card.paradigm, card.lemma.upos, reader, used);
@@ -278,9 +279,10 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
   return {
     embeds: [
       {
-        title: cut(`${lemmaName(card.lemma)}${addition} — ${pos}`, LIMITS.title),
+        title: cut(`${lemmaName(card.lemma)}${addition}`, LIMITS.title),
         ...(card.senses[0] ? { url: entryUrl(card.senses[0], reader) } : {}),
-        description: links ? senses : cut(senses, LIMITS.description),
+        // the part of speech in italics on its own line, as on a result card
+        description: links ? `${heading}${senses}` : cut(`${heading}${senses}`, LIMITS.description),
         fields,
       },
     ],

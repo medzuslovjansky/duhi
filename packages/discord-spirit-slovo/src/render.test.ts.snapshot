@@ -179,9 +179,9 @@ exports[`Wikipedia messages 1`] = `
   "word kniga|NOUN": {
     "embeds": [
       {
-        "title": "kniga — rzeczownik, rodzaj żeński",
+        "title": "kniga",
         "url": "https://interslavic-dictionary.com/?text=id1981&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
+        "description": "*rzeczownik, rodzaj żeński*\\n[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
         "fields": [
           {
             "name": "liczba pojedyncza",
@@ -333,9 +333,9 @@ exports[`messages 1`] = `
   "word kamenj|NOUN": {
     "embeds": [
       {
-        "title": "kamenj — rzeczownik, rodzaj męski",
+        "title": "kamenj",
         "url": "https://interslavic-dictionary.com/?text=id1313&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) \`en\` stone · \`pl\` kamień",
+        "description": "*rzeczownik, rodzaj męski*\\n[1.](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) \`en\` stone · \`pl\` kamień",
         "fields": [
           {
             "name": "liczba pojedyncza",
@@ -375,9 +375,9 @@ exports[`messages 1`] = `
   "word pisati|VERB": {
     "embeds": [
       {
-        "title": "pisati (piše) — czasownik, niedokonany",
+        "title": "pisati (piše)",
         "url": "https://interslavic-dictionary.com/?text=id141&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) \`en\` write · \`pl\` pisać",
+        "description": "*czasownik, niedokonany*\\n[1.](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) \`en\` write · \`pl\` pisać",
         "fields": [
           {
             "name": "bezokolicznik",
@@ -427,9 +427,9 @@ exports[`messages 1`] = `
   "word dobry|ADJ": {
     "embeds": [
       {
-        "title": "dobry — przymiotnik",
+        "title": "dobry",
         "url": "https://interslavic-dictionary.com/?text=id1144&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) \`en\` good · \`pl\` dobry",
+        "description": "*przymiotnik*\\n[1.](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) \`en\` good · \`pl\` dobry",
         "fields": [
           {
             "name": "rodzaj męski",
@@ -479,9 +479,9 @@ exports[`messages 1`] = `
   "word on|PRON": {
     "embeds": [
       {
-        "title": "on (jego, jemu, njim) — zaimek",
+        "title": "on (jego, jemu, njim)",
         "url": "https://interslavic-dictionary.com/?text=id2150&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) \`en\` he · \`pl\` on",
+        "description": "*zaimek*\\n[1.](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) \`en\` he · \`pl\` on",
         "fields": [
           {
             "name": "rodzaj męski",
