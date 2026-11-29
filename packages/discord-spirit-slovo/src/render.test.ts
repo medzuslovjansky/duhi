@@ -68,15 +68,16 @@ test('only Wikipedia found it: said so, labelled and attributed', async () => {
   assert.match(payload.embeds[0].footer!.text, /CC BY-SA 4\.0/, 'a redirect is CC BY-SA');
   assert.doesNotMatch(resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk' }).embeds[0].footer!.text, /BY-SA/);
   assert.deepEqual(links(payload), [], 'Gdańsk has no isv article: no link, no invented isv name');
-  assert.equal(payload.embeds[0].title, '[ru] Гданьск', 'the title in the language the redirect matched, marked');
+  assert.equal(payload.embeds[0].title, 'Гданьск', 'the title in the language the redirect matched');
+  assert.doesNotMatch(payload.embeds[0].description!, /`isv`/, 'no Interslavic row without an isv article');
   // the dictionary's column order, whatever the reader's language
   assert.match(payload.embeds[0].description!, /^🌐 \*Vikipedija\*\n`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)\n`be` /);
 });
 
-test('a link to the isv article: on a Wikipedia item that has one, and on a noun of exactly that name', async () => {
-  assert.deepEqual(links(resultsPayload(await search.find('Kraków'), { query: 'Kraków' })), [
-    'Vikipedija: Krakov https://isv.wikipedia.org/wiki/Krakov',
-  ]);
+test('a link to the isv article: a row on a Wikipedia item, a button on a noun of exactly that name', async () => {
+  const krakow = resultsPayload(await search.find('Kraków'), { query: 'Kraków' });
+  assert.deepEqual(links(krakow), [], 'the isv row links to the article; no button repeats it');
+  assert.match(krakow.embeds[0].description!, /`isv` \[Krakov\]\(https:\/\/isv\.wikipedia\.org\/wiki\/Krakov\)/);
   assert.deepEqual(links(wordPayload((await search.word('kniga|NOUN'))!)), ['Vikipedija https://isv.wikipedia.org/wiki/Kniga']);
   assert.deepEqual(links(resultsPayload(await search.find('kniga', 'isv'), { query: 'kniga' })), ['Vikipedija https://isv.wikipedia.org/wiki/Kniga']);
   assert.deepEqual(links(wordPayload((await search.word('kamenj|NOUN'))!)), []);

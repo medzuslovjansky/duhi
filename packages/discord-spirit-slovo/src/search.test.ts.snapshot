@@ -81,17 +81,12 @@ exports[`what Wikipedia adds 1`] = `
     "wd:Q213 wikipedia Čehija [ru:Чешская Республика:redirect]"
   ],
   "ČR": [
-    "steen:3525 dictionary kredit [en:credit:prefix]",
-    "steen:6830 dictionary črvenj [isv:črvenj:prefix]",
     "wd:Q213 wikipedia Čehija [ru:ČR:redirect]"
   ],
   "fjodor dostojevskij": [
     "wd:Q991 wikipedia Фјодор Достојевскиј [isv:Фјодор Достојевскиј:exact]"
   ],
   "Mars": [
-    "steen:23593 dictionary Marsian [isv:Marsian:prefix hr:Marsovac:prefix sl:Marsovec:prefix isv:Marsianin:prefix pl:Marsjanin:prefix hr:Marsijanac:prefix]",
-    "steen:32815 dictionary hmuriti se [pl:marszczyć się:prefix]",
-    "steen:31912 dictionary mrščiti brvi [pl:marszczyć brwi:prefix]",
     "wd:Q111 wikipedia - [cs:Mars (planeta):exact en:Mars:exact hr:Mars:exact pl:Mars:exact sk:Mars:exact sl:Mars:exact]",
     "wd:Q112 wikipedia - [cs:Mars (mytologie):exact en:Mars (mythology):exact hr:Mars (mitologija):exact pl:Mars (mitologia):exact sk:Mars (boh):exact sl:Mars (mitologija):exact]"
   ],

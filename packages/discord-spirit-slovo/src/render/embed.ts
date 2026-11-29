@@ -176,8 +176,9 @@ function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   const spelled = result.matched.filter((m) => m.how === 'exact' && m.word.normalize() === typed);
   const matchedLang = (spelled.find((m) => m.lang === ctx.lang || m.lang === ctx.reader) ?? spelled[0] ?? result.matched[0])?.lang;
   const isv = isvNames(result)[0];
-  const heading = isv ? `[isv] ${isv}` : `[${matchedLang}] ${result.labels.find((l) => l.lang === matchedLang)?.words[0] ?? '—'}`;
-  const body = translations(result, order().filter((l) => l !== 'isv'), WIKI_BUDGET, links);
+  // the language of each title is on its row below, the Interslavic one first when there is one
+  const heading = isv ?? result.labels.find((l) => l.lang === matchedLang)?.words[0] ?? '—';
+  const body = translations(result, order(), WIKI_BUDGET, links);
   const redirect = result.matched.some((m) => m.how === 'redirect');
   return {
     title: cut(heading, LIMITS.title),
@@ -212,14 +213,10 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const shown = dictionary.slice(0, RESULTS_SHOWN);
   const embeds = shown.map((r) => resultEmbed(r, ctx, links));
   // Wikipedia after the dictionary, as far as the message limits allow
-  const articles = [];
   for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
     const embed = wikiEmbed(item, ctx, links);
     if (embeds.length >= LIMITS.embeds || embedChars([...embeds, embed]) > LIMITS.embedTotal) break;
     embeds.push(embed);
-    const isv = isvNames(item)[0];
-    const link = isv && wikiButton(isv, `${UNREVIEWED.wikipedia}: ${isv}`);
-    if (link) articles.push(link);
   }
 
   const components: Payload['components'] = [];
@@ -234,7 +231,6 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
-  if (articles.length) components.push({ type: 1, components: articles });
 
   // where the results come from, above them
   const wikipedia = embeds.length > shown.length;

@@ -90,9 +90,8 @@ test('the dictionary has nothing, Wikipedia has it: shown and shared as it is', 
   const results = reply(await ask({ kind: 'command', query: 'Kraków', locale: 'pl' }));
   assert.equal(results.ephemeral, true);
   assert.equal(results.payload.content, '**🌐 Najdeno v Vikipediji**');
-  assert.equal(results.payload.embeds[0].title, '[isv] Krakov');
-  const link = results.payload.components.flatMap((row) => row.components).find((c) => c.style === 5);
-  assert.equal(link?.url, 'https://isv.wikipedia.org/wiki/Krakov');
+  assert.equal(results.payload.embeds[0].title, 'Krakov');
+  assert.match(results.payload.embeds[0].description!, /\n`isv` \[Krakov\]\(https:\/\/isv\.wikipedia\.org\/wiki\/Krakov\)\n/);
   const shown = reply(await ask({ kind: 'button', customId: controls(results.payload).share!.custom_id, locale: 'pl' }));
   assert.equal(shown.ephemeral, false);
   assert.deepEqual(shown.payload.embeds, results.payload.embeds);

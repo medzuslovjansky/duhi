@@ -70,8 +70,10 @@ export class SqliteSearch implements Search {
 
     const results = order.map(({ sense, list }) => this.result(sense, list));
     // Wikipedia only when the dictionary has no word of that name, form or stem: a prefix or a guess is not an answer.
-    if (!results.some((r) => RANK[r.matched[0].how] <= RANK.stem)) results.push(...this.wikipedia(query, lang));
-    return results;
+    if (results.some((r) => RANK[r.matched[0].how] <= RANK.stem)) return results;
+    // a name Wikipedia knows beats the dictionary's guesses: Krakow is the city, not krajowy or kratko
+    const wiki = this.wikipedia(query, lang);
+    return wiki.length ? wiki : results;
   }
 
   /** Wikidata items whose article title (without its bracket) or a redirect folds to the query. */
@@ -95,8 +97,8 @@ export class SqliteSearch implements Search {
       const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Lang; title: string }[];
       const labels: Labels = rows
         .sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang))
-        // each title is its own article; the isv one is linked by a button
-        .map(({ lang, title }) => ({ lang, words: [title], ...(lang !== 'isv' && { articles: [title] }) }));
+        // each title is its own article
+        .map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
       matched = matched.sort((a, b) => RANK[a.how] - RANK[b.how]).map((m) => ({ ...m, word: m.how === 'exact' ? labels.find((l) => l.lang === m.lang)!.words[0] : m.word }));
       // a whole title (Puchar UEFA) above one matched only without its bracket (Puchar UEFA (1977/1978))
       const whole = matched.some((m) => m.how !== 'exact' || fold(m.word, m.lang) === fold(query, m.lang));

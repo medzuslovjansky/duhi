@@ -4,9 +4,9 @@ exports[`Wikipedia messages 1`] = `
     "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
       {
-        "title": "[isv] Krakov",
+        "title": "Krakov",
         "color": 10660273,
-        "description": "🌐 *Vikipedija*\\n\`en\` [Kraków](https://en.wikipedia.org/wiki/Kraków)\\n\`ru\` [Краков](https://ru.wikipedia.org/wiki/Краков)\\n\`be\` [Кракаў](https://be.wikipedia.org/wiki/Кракаў)\\n\`uk\` [Краків](https://uk.wikipedia.org/wiki/Краків)\\n\`pl\` [Kraków](https://pl.wikipedia.org/wiki/Kraków)\\n\`cs\` [Krakov](https://cs.wikipedia.org/wiki/Krakov)\\n\`sk\` [Krakov](https://sk.wikipedia.org/wiki/Krakov)\\n\`sl\` [Krakov](https://sl.wikipedia.org/wiki/Krakov)\\n\`hr\` [Krakov](https://hr.wikipedia.org/wiki/Krakov)\\n\`sr\` [Краков](https://sr.wikipedia.org/wiki/Краков)\\n\`mk\` [Краков](https://mk.wikipedia.org/wiki/Краков)\\n\`bg\` [Краков](https://bg.wikipedia.org/wiki/Краков)",
+        "description": "🌐 *Vikipedija*\\n\`isv\` [Krakov](https://isv.wikipedia.org/wiki/Krakov)\\n\`en\` [Kraków](https://en.wikipedia.org/wiki/Kraków)\\n\`ru\` [Краков](https://ru.wikipedia.org/wiki/Краков)\\n\`be\` [Кракаў](https://be.wikipedia.org/wiki/Кракаў)\\n\`uk\` [Краків](https://uk.wikipedia.org/wiki/Краків)\\n\`pl\` [Kraków](https://pl.wikipedia.org/wiki/Kraków)\\n\`cs\` [Krakov](https://cs.wikipedia.org/wiki/Krakov)\\n\`sk\` [Krakov](https://sk.wikipedia.org/wiki/Krakov)\\n\`sl\` [Krakov](https://sl.wikipedia.org/wiki/Krakov)\\n\`hr\` [Krakov](https://hr.wikipedia.org/wiki/Krakov)\\n\`sr\` [Краков](https://sr.wikipedia.org/wiki/Краков)\\n\`mk\` [Краков](https://mk.wikipedia.org/wiki/Краков)\\n\`bg\` [Краков](https://bg.wikipedia.org/wiki/Краков)",
         "footer": {
           "text": "Wikidata (CC0)"
         }
@@ -23,17 +23,6 @@ exports[`Wikipedia messages 1`] = `
             "label": "Pokaži vsim"
           }
         ]
-      },
-      {
-        "type": 1,
-        "components": [
-          {
-            "type": 2,
-            "style": 5,
-            "url": "https://isv.wikipedia.org/wiki/Krakov",
-            "label": "Vikipedija: Krakov"
-          }
-        ]
       }
     ],
     "allowed_mentions": {
@@ -44,7 +33,7 @@ exports[`Wikipedia messages 1`] = `
     "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
       {
-        "title": "[en] Gdańsk",
+        "title": "Gdańsk",
         "color": 10660273,
         "description": "🌐 *Vikipedija*\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
         "footer": {
@@ -73,7 +62,7 @@ exports[`Wikipedia messages 1`] = `
     "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
       {
-        "title": "[ru] Гданьск",
+        "title": "Гданьск",
         "color": 10660273,
         "description": "🌐 *Vikipedija*\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
         "footer": {
@@ -99,25 +88,10 @@ exports[`Wikipedia messages 1`] = `
     }
   },
   "results Mars": {
-    "content": "**📖 Najdeno v slovniku i 🌐 Vikipediji**",
+    "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
       {
-        "title": "Marsian",
-        "url": "https://interslavic-dictionary.com/?text=id23593&lang=isv-ru",
-        "description": "*существительное, мужской род, одуш.*\\n\`isv\` Marsian, Marsianin\\n\`en\` Martian\\n\`ru\` марсианин\\n\`be\` марсіянін\\n\`uk\` марсіанин\\n\`pl\` Marsjanin\\n\`cs\` Marťan\\n\`sk\` Marťan\\n\`sl\` *Marsovec*\\n\`hr\` Marsovac, Marsijanac\\n\`sr\` Марсовац\\n\`mk\` Марсовец\\n\`bg\` марсианец"
-      },
-      {
-        "title": "hmuriti se",
-        "url": "https://interslavic-dictionary.com/?text=id32815&lang=isv-ru",
-        "description": "*глагол, несовершенного вида*\\n\`isv\` hmuriti se\\n\`en\` frown\\n\`ru\` морщиться, хмуриться\\n\`be\` моршчыцца, хмурыцца\\n\`uk\` насуплюватися, хмуритися\\n\`pl\` marszczyć się\\n\`cs\` mračit se, chmuřit se, kabonit se\\n\`sk\` mračiť sa, chmúriť sa\\n\`sl\` mrščiti se\\n\`hr\` mrštiti se, mrgoditi se\\n\`sr\` мрштити, тмурити\\n\`mk\` се намурти\\n\`bg\` мръщя се"
-      },
-      {
-        "title": "mrščiti brvi",
-        "url": "https://interslavic-dictionary.com/?text=id31912&lang=isv-ru",
-        "description": "*глагол, несовершенного вида*\\n\`isv\` mrščiti brvi\\n\`en\` frown\\n\`ru\` хмурить брови\\n\`be\` хмурыць бровы\\n\`uk\` насуплюватися, хмурити брови\\n\`pl\` marszczyć brwi\\n\`cs\` mračit se, chmuřit se\\n\`sk\` mračiť sa, chmúriť sa\\n\`sl\` *mrščiti obrvi*\\n\`hr\` mrštiti obrve\\n\`sr\` мрштити обрве\\n\`mk\` мршти образи\\n\`bg\` мръщя"
-      },
-      {
-        "title": "[en] Mars",
+        "title": "Mars",
         "color": 10660273,
         "description": "🌐 *Vikipedija*\\n\`en\` [Mars](https://en.wikipedia.org/wiki/Mars)\\n\`ru\` [Марс](https://ru.wikipedia.org/wiki/Марс)\\n\`be\` [Марс](https://be.wikipedia.org/wiki/Марс)\\n\`uk\` [Марс (планета)](https://uk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`pl\` [Mars](https://pl.wikipedia.org/wiki/Mars)\\n\`cs\` [Mars (planeta)](https://cs.wikipedia.org/wiki/Mars_%28planeta%29)\\n\`sk\` [Mars](https://sk.wikipedia.org/wiki/Mars)\\n\`sl\` [Mars](https://sl.wikipedia.org/wiki/Mars)\\n\`hr\` [Mars](https://hr.wikipedia.org/wiki/Mars)\\n\`sr\` [Марс](https://sr.wikipedia.org/wiki/Марс)\\n\`mk\` [Марс (планета)](https://mk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`bg\` [Марс](https://bg.wikipedia.org/wiki/Марс)",
         "footer": {
@@ -125,7 +99,7 @@ exports[`Wikipedia messages 1`] = `
         }
       },
       {
-        "title": "[cs] Mars (mytologie)",
+        "title": "Mars (mytologie)",
         "color": 10660273,
         "description": "🌐 *Vikipedija*\\n\`en\` [Mars (mythology)](https://en.wikipedia.org/wiki/Mars_%28mythology%29)\\n\`ru\` [Марс (мифология)](https://ru.wikipedia.org/wiki/Марс_%28мифология%29)\\n\`be\` [Марс (міфалогія)](https://be.wikipedia.org/wiki/Марс_%28міфалогія%29)\\n\`uk\` [Марс (міфологія)](https://uk.wikipedia.org/wiki/Марс_%28міфологія%29)\\n\`pl\` [Mars (mitologia)](https://pl.wikipedia.org/wiki/Mars_%28mitologia%29)\\n\`cs\` [Mars (mytologie)](https://cs.wikipedia.org/wiki/Mars_%28mytologie%29)\\n\`sk\` [Mars (boh)](https://sk.wikipedia.org/wiki/Mars_%28boh%29)\\n\`sl\` [Mars (mitologija)](https://sl.wikipedia.org/wiki/Mars_%28mitologija%29)\\n\`hr\` [Mars (mitologija)](https://hr.wikipedia.org/wiki/Mars_%28mitologija%29)\\n\`sr\` [Марс (бог)](https://sr.wikipedia.org/wiki/Марс_%28бог%29)\\n\`mk\` [Марс (митологија)](https://mk.wikipedia.org/wiki/Марс_%28митологија%29)\\n\`bg\` [Марс (бог)](https://bg.wikipedia.org/wiki/Марс_%28бог%29)",
         "footer": {
@@ -134,33 +108,6 @@ exports[`Wikipedia messages 1`] = `
       }
     ],
     "components": [
-      {
-        "type": 1,
-        "components": [
-          {
-            "type": 3,
-            "custom_id": "slovo:word",
-            "options": [
-              {
-                "label": "Marsian (существительное, мужской род, одуш.)",
-                "value": "Marsian|PROPN"
-              },
-              {
-                "label": "Marsianin (существительное, мужской род, одуш.)",
-                "value": "Marsianin|PROPN"
-              },
-              {
-                "label": "hmuriti se (глагол, несовершенного вида)",
-                "value": "hmuriti sę|VERB"
-              },
-              {
-                "label": "mrščiti brvi (глагол, несовершенного вида)",
-                "value": "mrščiti brvi|VERB"
-              }
-            ]
-          }
-        ]
-      },
       {
         "type": 1,
         "components": [

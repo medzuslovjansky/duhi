@@ -62,14 +62,16 @@ test('what Wikipedia adds', async (t) => {
   t.assert.snapshot(found);
 });
 
-test('Wikipedia only when the dictionary has no word, form or stem of that name, and always after it', async () => {
+test('Wikipedia only when the dictionary has no word, form or stem of that name, and then instead of its guesses', async () => {
   assert.deepEqual(await wiki('kniga'), [], 'the dictionary has kniga');
   assert.deepEqual(await wiki('voda'), []);
+  // the dictionary only guesses (Marsian by prefix, kredit by prefix); Wikipedia has the name
   for (const q of ['Mars', 'ČR']) {
-    const sources = (await search.find(q)).map((r) => r.source);
-    assert.ok(sources.includes('dictionary') && sources.includes('wikipedia'), q);
-    assert.equal(sources.indexOf('wikipedia'), sources.lastIndexOf('dictionary') + 1, `${q}: dictionary first`);
+    assert.deepEqual([...new Set((await search.find(q)).map((r) => r.source))], ['wikipedia'], q);
   }
+  // nothing in Wikipedia: the dictionary's guesses stay
+  assert.deepEqual((await search.find('provodni')).map((r) => `${r.source} ${r.matched[0].how}`)[0], 'dictionary prefix');
+  assert.deepEqual((await search.find('vodaa')).map((r) => `${r.source} ${r.matched[0].how}`)[0], 'dictionary fuzzy');
 });
 
 test('a toponym through a redirect, with and without an isv article', async () => {
