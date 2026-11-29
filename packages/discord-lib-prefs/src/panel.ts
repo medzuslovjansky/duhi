@@ -1,6 +1,7 @@
 // The settings panel of /duh-slova and /duh-transliteracije: one ephemeral message, the same in both
 // bots, over the same PrefsStore. Payloads are Discord API JSON, so this package needs no discord.js.
 
+import { transliterate } from '@interslavic/translit';
 import { isScript, SCRIPTS, type Prefs, type PrefsStore, type Script } from './prefs.ts';
 import type { revisionEmbed } from './revision.ts';
 
@@ -20,22 +21,18 @@ export interface PanelOptions {
   links: { terms: string; privacy: string };
 }
 
-/** Names of the two documents in the reader's language: their own setting, else their Discord's. */
-const DOCUMENTS: Record<string, [terms: string, privacy: string]> = {
-  isv: ['Politika servisa', 'Politika privatnosti'],
-  en: ['Terms of Service', 'Privacy Policy'],
-  ru: ['Условия использования', 'Политика конфиденциальности'],
-  be: ['Умовы выкарыстання', 'Палітыка прыватнасці'],
-  uk: ['Умови використання', 'Політика конфіденційності'],
-  pl: ['Warunki korzystania', 'Polityka prywatności'],
-  cs: ['Podmínky použití', 'Zásady ochrany osobních údajů'],
-  sk: ['Podmienky používania', 'Zásady ochrany osobných údajov'],
-  sl: ['Pogoji uporabe', 'Pravilnik o zasebnosti'],
-  hr: ['Uvjeti korištenja', 'Pravila privatnosti'],
-  sr: ['Услови коришћења', 'Политика приватности'],
-  mk: ['Услови за користење', 'Политика за приватност'],
-  bg: ['Условия за ползване', 'Политика за поверителност'],
-};
+const TAGS = { cyrl: 'isv-Cyrl', glag: 'isv-Glag' } as const;
+/** Kept as written: `code`, «names», <mentions>, link targets, and names from Discord's own interface. */
+const KEEP = /(`[^`]*`|«[^»]*»|<[^>]*>|\]\([^)]*\)|\bAPP\b|\bApps\b|\bDiscord\w*|GitHub Actions)/;
+
+/** The panel's Interslavic text, written in Latin, in the reader's script. */
+export function inScript(text: string, script: Script): string {
+  if (script === 'latn') return text;
+  return text
+    .split(KEEP)
+    .map((part, i) => (i % 2 ? part : transliterate(part, TAGS[script])))
+    .join('');
+}
 
 /** Who opened the panel, where, and in which channels they may change settings (Manage Channels there). */
 export interface PanelUser {
@@ -44,8 +41,6 @@ export interface PanelUser {
   /** The channel the panel was opened in; in a thread, its parent. */
   channelId: string;
   canManage: (channelId: string) => boolean;
-  /** Their Discord client's locale ("en-US", "ru"). */
-  locale?: string;
   /** Duh Transliteracije: whether it may make webhooks in a channel (Manage Webhooks there). */
   canWebhook?: (channelId: string) => boolean;
 }
@@ -74,10 +69,10 @@ function select(customId: string, current: string, options: [value: string, labe
 
 const button = (customId: string, label: string, style = 2) => ({ type: 2, style, custom_id: customId, label });
 
-function channelLine(channelId: string, prefs: Prefs, translit?: boolean): string {
+function channelLine(channelId: string, prefs: Prefs, w: (text: string) => string, translit?: boolean): string {
   const script = prefs.common?.script;
   const parts = [`<#${channelId}>`, script ? SCRIPT_NAMES[script] : '—'];
-  if (translit && prefs.translit?.transliterate) parts.push('avtomatična transliteracija');
+  if (translit && prefs.translit?.transliterate) parts.push(w('avtomatična transliteracija'));
   return parts.join(' · ');
 }
 
@@ -88,33 +83,38 @@ function channelLine(channelId: string, prefs: Prefs, translit?: boolean): strin
 export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, picked = who.channelId, notice?: string): Payload {
   const mine = store.user(who.userId);
   const configured = store.channels(who.guildId);
-  const [terms, privacy] =
-    DOCUMENTS[mine.slovo?.lang ?? ''] ?? DOCUMENTS[who.locale?.split('-')[0] ?? ''] ?? DOCUMENTS.isv;
-  const documents = `[${terms}](${opts.links.terms}) · [${privacy}](${opts.links.privacy})`;
+  // the reader's script, else that of the channel they opened the panel in
+  const script = mine.common?.script ?? store.channel(who.guildId, who.channelId).common?.script ?? 'latn';
+  const w = (text: string) => inScript(text, script);
+  const documents = `[Politika servisa](${opts.links.terms}) · [Politika privatnosti](${opts.links.privacy})`;
   const embeds = [
-    { title: opts.name, description: `${opts.about}\n\n${documents}`, ...opts.revision },
     {
-      title: 'Kanaly s nastrojkami',
+      title: w(opts.name),
+      description: w(`${opts.about}\n\n${documents}`),
+      fields: opts.revision.fields.map((f) => ({ ...f, name: w(f.name) })),
+    },
+    {
+      title: w('Konfiguracije kanalov'),
       description: configured.length
         ? [
-            ...configured.slice(0, CHANNELS_SHOWN).map((c) => channelLine(c.channelId, c.prefs, opts.translit)),
-            ...(configured.length > CHANNELS_SHOWN ? [`… i ješče ${configured.length - CHANNELS_SHOWN}`] : []),
+            ...configured.slice(0, CHANNELS_SHOWN).map((c) => channelLine(c.channelId, c.prefs, w, opts.translit)),
+            ...(configured.length > CHANNELS_SHOWN ? [w(`… i ješče ${configured.length - CHANNELS_SHOWN}`)] : []),
           ].join('\n')
-        : 'Ješče nijedin kanal ne imaje nastrojky.',
+        : w('Ješče nijedin kanal ne jest skonfigurovany.'),
     },
   ];
 
   const components: Payload['components'] = [
     select(`prefs:script:${picked}`, mine.common?.script ?? NOT_SET, [
-      [NOT_SET, 'Moje pismo: kako v kanalu'],
-      ...SCRIPTS.map((s): [string, string] => [s, `Moje pismo: ${SCRIPT_NAMES[s]}`]),
+      [NOT_SET, w('Moje pismo: kako v kanalu')],
+      ...SCRIPTS.map((s): [string, string] => [s, `${w('Moje pismo')}: ${SCRIPT_NAMES[s]}`]),
     ]),
   ];
   if (opts.langs) {
     components.push(
       select(`prefs:lang:${picked}`, mine.slovo?.lang ?? NOT_SET, [
-        [NOT_SET, 'Moj jezyk: kako v Discordu'],
-        ...opts.langs.map((l): [string, string] => [l.value, `Moj jezyk: ${l.label}`]),
+        [NOT_SET, w('Moj jezyk: kako v Discordu')],
+        ...opts.langs.map((l): [string, string] => [l.value, `${w('Moj jezyk')}: ${l.label}`]),
       ]),
     );
   }
@@ -122,9 +122,9 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
     type: 1,
     components: [
       ...(opts.translit
-        ? [button(`prefs:mine:${picked}`, `Moja poslanja: ${mine.translit?.transliterate === false ? 'ne transliterovati' : 'transliterovati'}`)]
+        ? [button(`prefs:mine:${picked}`, w(`${mine.translit?.transliterate === false ? 'Ne transliteruj' : 'Transliteruj'} moje teksty`))]
         : []),
-      button(`prefs:forget:${picked}`, 'Izbrisati moje nastrojky', 4),
+      button(`prefs:forget:${picked}`, w('Očisti moje izbory'), 4),
     ],
   });
 
@@ -140,15 +140,15 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
   if (who.canManage(picked)) {
     const channel = store.channel(who.guildId, picked);
     const scriptRow = select(`prefs:chan-script:${picked}`, channel.common?.script ?? NOT_SET, [
-      [NOT_SET, 'Pismo kanala: ne dano'],
-      ...SCRIPTS.map((s): [string, string] => [s, `Pismo kanala: ${SCRIPT_NAMES[s]}`]),
+      [NOT_SET, w('Pismo kanala: ne dano')],
+      ...SCRIPTS.map((s): [string, string] => [s, `${w('Pismo kanala')}: ${SCRIPT_NAMES[s]}`]),
     ]);
     components.push(scriptRow);
     if (opts.translit) {
       const on = channel.translit?.transliterate === true;
       components.push({
         type: 1,
-        components: [button(`prefs:chan-tr:${picked}`, `Avtomatična transliteracija: ${on ? 'da' : 'ne'}`, on ? 3 : 2)],
+        components: [button(`prefs:chan-tr:${picked}`, w(`Avtomatična transliteracija: ${on ? 'da' : 'ne'}`), on ? 3 : 2)],
       });
     }
   }
@@ -156,7 +156,7 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
   // automatic transliteration in a channel where the bot can only reply: say why, and what to do
   const replies = opts.translit && who.canManage(picked) && store.channel(who.guildId, picked).translit?.transliterate && who.canWebhook?.(picked) === false;
   // an empty content clears the notice of a previous click
-  return { content: [notice, replies ? NO_WEBHOOKS : undefined].filter(Boolean).join('\n'), embeds, components };
+  return { content: [notice, replies ? NO_WEBHOOKS : undefined].filter((t) => t !== undefined).map(w).join('\n'), embeds, components };
 }
 
 /** Applies a panel component's change and gives the updated panel; undefined for other components. */
@@ -177,7 +177,7 @@ export function onPanel(store: PrefsStore, opts: PanelOptions, who: PanelUser, c
       return panel(store, opts, who, picked);
     case 'forget':
       store.forgetUser(who.userId);
-      return panel(store, opts, who, picked, 'Vaše nastrojky sut izbrisane.');
+      return panel(store, opts, who, picked, 'Vaše izbory sut očiščene.');
     case 'pick':
       return panel(store, opts, who, value ?? picked);
   }

@@ -10,7 +10,7 @@ Duh Transliteracije (formerly Duh Latinice) is a Discord bot that writes Intersl
 
 **What the bot keeps.** Only settings, and nothing else: no messages, no texts.
 
-- Your settings, under your user ID: the script you chose, and whether your messages are transliterated. Nothing is stored for you until you change one of them; «Izbrisati moje nastrojky» deletes them.
+- Your settings, under your user ID: the script you chose, and whether your messages are transliterated. Nothing is stored for you until you change one of them; «Očisti moje izbory» deletes them.
 - A channel's settings, under the server and channel IDs: its script and whether automatic transliteration is on, set by someone with the Manage Channels permission.
 
 These settings are in one file shared with Duh Slova, another bot of this repository, so a channel's script set in one bot holds in the other. A channel's settings are deleted when the channel is deleted, or when the last of the two bots is removed from the server. To know that, each bot keeps the IDs of the servers it is in.

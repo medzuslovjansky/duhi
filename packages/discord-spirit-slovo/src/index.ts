@@ -38,7 +38,6 @@ function panelUser(interaction: DiscordJs.Interaction<'cached' | 'raw'>): PanelU
   return {
     guildId: interaction.guildId,
     userId: interaction.user.id,
-    locale: interaction.locale,
     channelId: channel?.isThread() ? (channel.parentId ?? channelId) : channelId,
     // Manage Channels in a given channel, overrides included; the opener's own channel is not enough
     canManage: (id) => {

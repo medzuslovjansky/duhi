@@ -55,9 +55,9 @@ const COMMANDS = [
 const PANEL: PanelOptions = {
   name: 'Duh Transliteracije',
   about: [
-    'V kanalah s avtomatičnoju transliteracijeju povtarja poslanja v pismu kanala, ot imena avtora.',
-    '`/translit` — tekst v drugom pismu, jedino dlja vas.',
-    '«Transliterovati» v menu poslanja (Apps) — čuže poslanje v vašem pismu.',
+    'V kanalah, kde je aktivovana avtomatična transliteracija, bot povtarja poslanja v izbranom pismu kanala (latinica, kirilica, glagolica), od imena avtora.',
+    '`/translit` — podgled teksta v drugom pismu, jedino dlja vas.',
+    '«Transliterovati» v menu poslanja (Apps) — podgled čudžego poslanja v izbranom pismu.',
   ].join('\n'),
   revision: revisionEmbed(process.env.GIT_SHA, process.env.GIT_COMMIT_TIME, process.env.CI_RUN_URL),
   links: { terms: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-translit/TERMS.md', privacy: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-translit/PRIVACY.md' },
@@ -101,7 +101,6 @@ client.on('interactionCreate', async (interaction) => {
   const who = {
     guildId: interaction.guildId,
     userId: interaction.user.id,
-    locale: interaction.locale,
     channelId: settingsChannel(interaction.channel, interaction.channelId ?? interaction.guildId),
     canManage: canManageIn(interaction),
     canWebhook: (channelId: string) => {
