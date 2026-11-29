@@ -12,6 +12,8 @@ They live in the GitHub environment `production`, which only the workflow on `ma
 | --- | --- |
 | `DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` | Logging in to the server as `deploy`, who can run any container there |
 
+The [status workflow](../.github/workflows/status.yml) uses the same login every hour, only to read container state and logs; it records no deployment.
+
 ### Per bot
 
 Each bot has a prefix; [compose.yml](../compose.yml) drops it and passes the values to that bot's container as `DISCORD_TOKEN` and `DISCORD_APPLICATION_ID`.

@@ -1,0 +1,67 @@
+# Every hour: ask the server how the bots are doing and commit the answer to the `status` branch.
+# README.md shows status/badge.json as a badge that links to status/STATUS.md.
+name: Status
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: [scripts/status*, .github/workflows/status.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node --test scripts/status.test.ts
+
+  status:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # The server's address and key are in production; this job only reads, so it records no deployment
+    environment:
+      name: production
+      deployment: false
+    concurrency: status
+    permissions:
+      contents: write
+    env:
+      DOCKER_HOST: ssh://deploy@${{ secrets.DEPLOY_HOST }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up SSH access to the server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Check out the status branch, or start it
+        run: |
+          if git fetch --depth=1 origin status; then git worktree add -B status out FETCH_HEAD; else git worktree add --orphan -b status out; fi
+
+      - name: Take this hour's sample
+        run: node scripts/status.ts out
+
+      - name: Commit it (also when the server did not answer: the badge must show that)
+        if: ${{ !cancelled() }}
+        working-directory: out
+        run: |
+          git add history.json badge.json STATUS.md
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet -m "status $(date -u +%FT%RZ)"
+          git push origin status
