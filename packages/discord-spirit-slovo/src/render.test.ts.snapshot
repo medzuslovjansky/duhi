@@ -185,12 +185,12 @@ exports[`Wikipedia messages 1`] = `
         "fields": [
           {
             "name": "liczba pojedyncza",
-            "value": "\`\`\`\\nMian.  kniga\\nBier.  knigu\\nDop.   knigy\\nMiej.  knigě\\nCel.   knigě\\nNarz.  knigoju\\nWoł.   knigo\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  kniga\\nDop.   knigy\\nCel.   knigě\\nBier.  knigu\\nNarz.  knigoju\\nMiej.  knigě\\nWoł.   knigo\\n\`\`\`",
             "inline": false
           },
           {
             "name": "liczba mnoga",
-            "value": "\`\`\`\\nMian.  knigy\\nBier.  knigy\\nDop.   knig\\nMiej.  knigah\\nCel.   knigam\\nNarz.  knigami\\nWoł.   knigy\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  knigy\\nDop.   knig\\nCel.   knigam\\nBier.  knigy\\nNarz.  knigami\\nMiej.  knigah\\nWoł.   knigy\\n\`\`\`",
             "inline": false
           }
         ]
@@ -339,12 +339,12 @@ exports[`messages 1`] = `
         "fields": [
           {
             "name": "liczba pojedyncza",
-            "value": "\`\`\`\\nMian.  kamenj/kamen*\\nBier.  kamenj/kamen*\\nDop.   kamenja/kamene*\\nMiej.  kamenju/kameni*\\nCel.   kamenju/kameni*\\nNarz.  kamenjem/kamenem*\\nWoł.   kamenju/kamen*\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  kamenj/kamen*\\nDop.   kamenja/kamene*\\nCel.   kamenju/kameni*\\nBier.  kamenj/kamen*\\nNarz.  kamenjem/kamenem*\\nMiej.  kamenju/kameni*\\nWoł.   kamenju/kamen*\\n\`\`\`",
             "inline": false
           },
           {
             "name": "liczba mnoga",
-            "value": "\`\`\`\\nMian.  kamenje/kameni*\\nBier.  kamenje/kameni*\\nDop.   kamenjev/kamenev*\\nMiej.  kamenjah/kamenah*\\nCel.   kamenjam/kamenam*\\nNarz.  kamenjami/kamenami*\\nWoł.   kamenje/kameni*\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  kamenje/kameni*\\nDop.   kamenjev/kamenev*\\nCel.   kamenjam/kamenam*\\nBier.  kamenje/kameni*\\nNarz.  kamenjami/kamenami*\\nMiej.  kamenjah/kamenah*\\nWoł.   kamenje/kameni*\\n\`\`\`",
             "inline": false
           },
           {
@@ -433,22 +433,22 @@ exports[`messages 1`] = `
         "fields": [
           {
             "name": "rodzaj męski",
-            "value": "\`\`\`\\nMian.  dobry\\nBier.  dobrogo/dobry\\nDop.   dobrogo\\nMiej.  dobrom\\nCel.   dobromu\\nNarz.  dobrym\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobry\\nDop.   dobrogo\\nCel.   dobromu\\nBier.  dobrogo/dobry\\nNarz.  dobrym\\nMiej.  dobrom\\n\`\`\`",
             "inline": false
           },
           {
             "name": "rodzaj nijaki",
-            "value": "\`\`\`\\nMian.  dobro\\nBier.  dobro\\nDop.   dobrogo\\nMiej.  dobrom\\nCel.   dobromu\\nNarz.  dobrym\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobro\\nDop.   dobrogo\\nCel.   dobromu\\nBier.  dobro\\nNarz.  dobrym\\nMiej.  dobrom\\n\`\`\`",
             "inline": false
           },
           {
             "name": "rodzaj żeński",
-            "value": "\`\`\`\\nMian.  dobra\\nBier.  dobru\\nDop.   dobroj\\nMiej.  dobroj\\nCel.   dobroj\\nNarz.  dobroju\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobra\\nDop.   dobroj\\nCel.   dobroj\\nBier.  dobru\\nNarz.  dobroju\\nMiej.  dobroj\\n\`\`\`",
             "inline": false
           },
           {
             "name": "liczba mnoga",
-            "value": "\`\`\`\\nMian.  dobri/dobre\\nBier.  dobryh/dobre\\nDop.   dobryh\\nMiej.  dobryh\\nCel.   dobrym\\nNarz.  dobrymi\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobri/dobre\\nDop.   dobryh\\nCel.   dobrym\\nBier.  dobryh/dobre\\nNarz.  dobrymi\\nMiej.  dobryh\\n\`\`\`",
             "inline": false
           },
           {
@@ -485,7 +485,7 @@ exports[`messages 1`] = `
         "fields": [
           {
             "name": "rodzaj męski",
-            "value": "\`\`\`\\nMian.  on\\nBier.  jego/njego/go*\\nDop.   jego/njego\\nMiej.  njem\\nCel.   jemu/njemu/mu*\\nNarz.  jim/njim\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  on\\nDop.   jego/njego\\nCel.   jemu/njemu/mu*\\nBier.  jego/njego/go*\\nNarz.  jim/njim\\nMiej.  njem\\n\`\`\`",
             "inline": false
           },
           {

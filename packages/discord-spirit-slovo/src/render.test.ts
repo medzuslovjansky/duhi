@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { escapeMarkdown, isvWikiUrl, limitProblems, resultsPayload, wikiUrl, wordPayload, type Payload } from './render/embed.ts';
+import { label } from './labels.ts';
+import type { Lang } from './lang.ts';
 import type { Result } from './search.types.ts';
 import { db, QUERIES, search, WIKI_QUERIES } from './__fixtures__/sample.ts';
 
@@ -144,4 +146,12 @@ test('a message the links would push over a limit goes without them, its words u
   // with three languages it fits, with its links
   const short = { ...linked, labels: linked.labels.slice(0, 4) };
   assert.match(resultsPayload([short], { query: 'x' }).embeds[0].description!, /wikipedia\.org/);
+});
+
+test('cases come in the order of the reader\'s grammar', async () => {
+  const card = (await search.word('voda|NOUN'))!;
+  const firstColumn = (reader: Lang) =>
+    wordPayload(card, reader).embeds[0].fields![0].value.split('\n').slice(1, -1).map((row) => row.split(/\s{2,}/)[0]);
+  assert.deepEqual(firstColumn('cs').slice(0, 4), ['1.pád', '2.pád', '3.pád', '4.pád']);
+  assert.deepEqual(firstColumn('isv').slice(0, 3), [label('caseNom', 'isv'), label('caseAcc', 'isv'), label('caseGen', 'isv')]);
 });
