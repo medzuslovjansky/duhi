@@ -6,7 +6,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "Krakov",
         "color": 10660273,
-        "description": "🌐 *Vikipedija*\\n\`isv\` [Krakov](https://isv.wikipedia.org/wiki/Krakov)\\n\`en\` [Kraków](https://en.wikipedia.org/wiki/Kraków)\\n\`ru\` [Краков](https://ru.wikipedia.org/wiki/Краков)\\n\`be\` [Кракаў](https://be.wikipedia.org/wiki/Кракаў)\\n\`uk\` [Краків](https://uk.wikipedia.org/wiki/Краків)\\n\`pl\` [Kraków](https://pl.wikipedia.org/wiki/Kraków)\\n\`cs\` [Krakov](https://cs.wikipedia.org/wiki/Krakov)\\n\`sk\` [Krakov](https://sk.wikipedia.org/wiki/Krakov)\\n\`sl\` [Krakov](https://sl.wikipedia.org/wiki/Krakov)\\n\`hr\` [Krakov](https://hr.wikipedia.org/wiki/Krakov)\\n\`sr\` [Краков](https://sr.wikipedia.org/wiki/Краков)\\n\`mk\` [Краков](https://mk.wikipedia.org/wiki/Краков)\\n\`bg\` [Краков](https://bg.wikipedia.org/wiki/Краков)",
+        "description": "🌐 *Vikipedija*\\n\\n\`isv\` [Krakov](https://isv.wikipedia.org/wiki/Krakov)\\n\`en\` [Kraków](https://en.wikipedia.org/wiki/Kraków)\\n\`ru\` [Краков](https://ru.wikipedia.org/wiki/Краков)\\n\`be\` [Кракаў](https://be.wikipedia.org/wiki/Кракаў)\\n\`uk\` [Краків](https://uk.wikipedia.org/wiki/Краків)\\n\`pl\` [Kraków](https://pl.wikipedia.org/wiki/Kraków)\\n\`cs\` [Krakov](https://cs.wikipedia.org/wiki/Krakov)\\n\`sk\` [Krakov](https://sk.wikipedia.org/wiki/Krakov)\\n\`sl\` [Krakov](https://sl.wikipedia.org/wiki/Krakov)\\n\`hr\` [Krakov](https://hr.wikipedia.org/wiki/Krakov)\\n\`sr\` [Краков](https://sr.wikipedia.org/wiki/Краков)\\n\`mk\` [Краков](https://mk.wikipedia.org/wiki/Краков)\\n\`bg\` [Краков](https://bg.wikipedia.org/wiki/Краков)",
         "footer": {
           "text": "Wikidata (CC0)"
         }
@@ -35,7 +35,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "Gdańsk",
         "color": 10660273,
-        "description": "🌐 *Vikipedija*\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
+        "description": "🌐 *Vikipedija*\\n\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
         "footer": {
           "text": "Wikidata (CC0)"
         }
@@ -64,7 +64,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "Гданьск",
         "color": 10660273,
-        "description": "🌐 *Vikipedija*\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
+        "description": "🌐 *Vikipedija*\\n\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
         "footer": {
           "text": "Wikidata (CC0) · prěnapravjenje: Wikipedia (CC BY-SA 4.0)"
         }
@@ -93,7 +93,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "Mars",
         "color": 10660273,
-        "description": "🌐 *Vikipedija*\\n\`en\` [Mars](https://en.wikipedia.org/wiki/Mars)\\n\`ru\` [Марс](https://ru.wikipedia.org/wiki/Марс)\\n\`be\` [Марс](https://be.wikipedia.org/wiki/Марс)\\n\`uk\` [Марс (планета)](https://uk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`pl\` [Mars](https://pl.wikipedia.org/wiki/Mars)\\n\`cs\` [Mars (planeta)](https://cs.wikipedia.org/wiki/Mars_%28planeta%29)\\n\`sk\` [Mars](https://sk.wikipedia.org/wiki/Mars)\\n\`sl\` [Mars](https://sl.wikipedia.org/wiki/Mars)\\n\`hr\` [Mars](https://hr.wikipedia.org/wiki/Mars)\\n\`sr\` [Марс](https://sr.wikipedia.org/wiki/Марс)\\n\`mk\` [Марс (планета)](https://mk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`bg\` [Марс](https://bg.wikipedia.org/wiki/Марс)",
+        "description": "🌐 *Vikipedija*\\n\\n\`en\` [Mars](https://en.wikipedia.org/wiki/Mars)\\n\`ru\` [Марс](https://ru.wikipedia.org/wiki/Марс)\\n\`be\` [Марс](https://be.wikipedia.org/wiki/Марс)\\n\`uk\` [Марс (планета)](https://uk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`pl\` [Mars](https://pl.wikipedia.org/wiki/Mars)\\n\`cs\` [Mars (planeta)](https://cs.wikipedia.org/wiki/Mars_%28planeta%29)\\n\`sk\` [Mars](https://sk.wikipedia.org/wiki/Mars)\\n\`sl\` [Mars](https://sl.wikipedia.org/wiki/Mars)\\n\`hr\` [Mars](https://hr.wikipedia.org/wiki/Mars)\\n\`sr\` [Марс](https://sr.wikipedia.org/wiki/Марс)\\n\`mk\` [Марс (планета)](https://mk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`bg\` [Марс](https://bg.wikipedia.org/wiki/Марс)",
         "footer": {
           "text": "Wikidata (CC0)"
         }
@@ -101,7 +101,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "Mars (mytologie)",
         "color": 10660273,
-        "description": "🌐 *Vikipedija*\\n\`en\` [Mars (mythology)](https://en.wikipedia.org/wiki/Mars_%28mythology%29)\\n\`ru\` [Марс (мифология)](https://ru.wikipedia.org/wiki/Марс_%28мифология%29)\\n\`be\` [Марс (міфалогія)](https://be.wikipedia.org/wiki/Марс_%28міфалогія%29)\\n\`uk\` [Марс (міфологія)](https://uk.wikipedia.org/wiki/Марс_%28міфологія%29)\\n\`pl\` [Mars (mitologia)](https://pl.wikipedia.org/wiki/Mars_%28mitologia%29)\\n\`cs\` [Mars (mytologie)](https://cs.wikipedia.org/wiki/Mars_%28mytologie%29)\\n\`sk\` [Mars (boh)](https://sk.wikipedia.org/wiki/Mars_%28boh%29)\\n\`sl\` [Mars (mitologija)](https://sl.wikipedia.org/wiki/Mars_%28mitologija%29)\\n\`hr\` [Mars (mitologija)](https://hr.wikipedia.org/wiki/Mars_%28mitologija%29)\\n\`sr\` [Марс (бог)](https://sr.wikipedia.org/wiki/Марс_%28бог%29)\\n\`mk\` [Марс (митологија)](https://mk.wikipedia.org/wiki/Марс_%28митологија%29)\\n\`bg\` [Марс (бог)](https://bg.wikipedia.org/wiki/Марс_%28бог%29)",
+        "description": "🌐 *Vikipedija*\\n\\n\`en\` [Mars (mythology)](https://en.wikipedia.org/wiki/Mars_%28mythology%29)\\n\`ru\` [Марс (мифология)](https://ru.wikipedia.org/wiki/Марс_%28мифология%29)\\n\`be\` [Марс (міфалогія)](https://be.wikipedia.org/wiki/Марс_%28міфалогія%29)\\n\`uk\` [Марс (міфологія)](https://uk.wikipedia.org/wiki/Марс_%28міфологія%29)\\n\`pl\` [Mars (mitologia)](https://pl.wikipedia.org/wiki/Mars_%28mitologia%29)\\n\`cs\` [Mars (mytologie)](https://cs.wikipedia.org/wiki/Mars_%28mytologie%29)\\n\`sk\` [Mars (boh)](https://sk.wikipedia.org/wiki/Mars_%28boh%29)\\n\`sl\` [Mars (mitologija)](https://sl.wikipedia.org/wiki/Mars_%28mitologija%29)\\n\`hr\` [Mars (mitologija)](https://hr.wikipedia.org/wiki/Mars_%28mitologija%29)\\n\`sr\` [Марс (бог)](https://sr.wikipedia.org/wiki/Марс_%28бог%29)\\n\`mk\` [Марс (митологија)](https://mk.wikipedia.org/wiki/Марс_%28митологија%29)\\n\`bg\` [Марс (бог)](https://bg.wikipedia.org/wiki/Марс_%28бог%29)",
         "footer": {
           "text": "Wikidata (CC0)"
         }
@@ -129,7 +129,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "kniga",
         "url": "https://interslavic-dictionary.com/?text=id1981&lang=isv-pl",
-        "description": "*rzeczownik, rodzaj żeński*\\n[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
+        "description": "*rzeczownik, rodzaj żeński*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
         "fields": [
           {
             "name": "liczba pojedyncza",
@@ -178,12 +178,12 @@ exports[`messages 1`] = `
       {
         "title": "voda",
         "url": "https://interslavic-dictionary.com/?text=id2537&lang=isv-ru",
-        "description": "*существительное, женский род*\\n\`isv\` voda\\n\`en\` water\\n\`ru\` вода\\n\`be\` вада\\n\`uk\` вода\\n\`pl\` woda\\n\`cs\` voda\\n\`sk\` voda\\n\`sl\` *voda*\\n\`hr\` voda\\n\`sr\` вода\\n\`mk\` вода\\n\`bg\` вода"
+        "description": "*существительное, женский род*\\n\\n\`isv\` voda\\n\`en\` water\\n\`ru\` вода\\n\`be\` вада\\n\`uk\` вода\\n\`pl\` woda\\n\`cs\` voda\\n\`sk\` voda\\n\`sl\` *voda*\\n\`hr\` voda\\n\`sr\` вода\\n\`mk\` вода\\n\`bg\` вода"
       },
       {
         "title": "provodnik",
         "url": "https://interslavic-dictionary.com/?text=id22256&lang=isv-ru",
-        "description": "*существительное, мужской род, одуш.*\\n\`isv\` provodnik\\n\`en\` guide\\n\`ru\` проводник, гид, путеводитель\\n\`be\` правадыр, гід, даведнік\\n\`uk\` провідник, гід, путівник\\n\`pl\` przewodnik\\n\`cs\` průvodce\\n\`sk\` sprievodca\\n\`sl\` vodič\\n\`hr\` vodič\\n\`sr\` водич\\n\`mk\` водач\\n\`bg\` водач"
+        "description": "*существительное, мужской род, одуш.*\\n\\n\`isv\` provodnik\\n\`en\` guide\\n\`ru\` проводник, гид, путеводитель\\n\`be\` правадыр, гід, даведнік\\n\`uk\` провідник, гід, путівник\\n\`pl\` przewodnik\\n\`cs\` průvodce\\n\`sk\` sprievodca\\n\`sl\` vodič\\n\`hr\` vodič\\n\`sr\` водич\\n\`mk\` водач\\n\`bg\` водач"
       }
     ],
     "components": [
@@ -228,12 +228,12 @@ exports[`messages 1`] = `
       {
         "title": "spasti",
         "url": "https://interslavic-dictionary.com/?text=id5660&lang=isv-ru",
-        "description": "*глагол, совершенного вида*\\n\`isv\` spasti\\n\`en\` fall down\\n\`ru\` спасть, упасть\\n\`be\` спасці, сысці, адлегчы, зваліцца, упасці, паваліцца\\n\`uk\` спасти, впасти\\n\`pl\` spaść\\n\`cs\` spadnout\\n\`sk\` spadnúť\\n\`sl\` *pasti*\\n\`hr\` pasti\\n\`sr\` пасти\\n\`mk\` падна, опадна\\n\`bg\` падна"
+        "description": "*глагол, совершенного вида*\\n\\n\`isv\` spasti\\n\`en\` fall down\\n\`ru\` спасть, упасть\\n\`be\` спасці, сысці, адлегчы, зваліцца, упасці, паваліцца\\n\`uk\` спасти, впасти\\n\`pl\` spaść\\n\`cs\` spadnout\\n\`sk\` spadnúť\\n\`sl\` *pasti*\\n\`hr\` pasti\\n\`sr\` пасти\\n\`mk\` падна, опадна\\n\`bg\` падна"
       },
       {
         "title": "spasti",
         "url": "https://interslavic-dictionary.com/?text=id21150&lang=isv-ru",
-        "description": "*глагол, совершенного вида*\\n\`isv\` spasti\\n\`en\` save, rescue\\n\`ru\` спасти\\n\`be\` выратаваць, уратаваць, паратаваць, адратаваць\\n\`uk\` врятувати\\n\`pl\` ocalić, wybawić\\n\`cs\` zachránit, spasit\\n\`sk\` zachrániť, spasiť\\n\`sl\` *rešiti*\\n\`hr\` spasiti\\n\`sr\` спасти\\n\`mk\` спаси, зачува\\n\`bg\` спася"
+        "description": "*глагол, совершенного вида*\\n\\n\`isv\` spasti\\n\`en\` save, rescue\\n\`ru\` спасти\\n\`be\` выратаваць, уратаваць, паратаваць, адратаваць\\n\`uk\` врятувати\\n\`pl\` ocalić, wybawić\\n\`cs\` zachránit, spasit\\n\`sk\` zachrániť, spasiť\\n\`sl\` *rešiti*\\n\`hr\` spasiti\\n\`sr\` спасти\\n\`mk\` спаси, зачува\\n\`bg\` спася"
       }
     ],
     "components": [
@@ -285,7 +285,7 @@ exports[`messages 1`] = `
       {
         "title": "kamenj",
         "url": "https://interslavic-dictionary.com/?text=id1313&lang=isv-pl",
-        "description": "*rzeczownik, rodzaj męski*\\n[1.](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) \`en\` stone · \`pl\` kamień",
+        "description": "*rzeczownik, rodzaj męski*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) \`en\` stone · \`pl\` kamień",
         "fields": [
           {
             "name": "liczba pojedyncza",
@@ -327,7 +327,7 @@ exports[`messages 1`] = `
       {
         "title": "pisati (piše)",
         "url": "https://interslavic-dictionary.com/?text=id141&lang=isv-pl",
-        "description": "*czasownik, niedokonany*\\n[1.](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) \`en\` write · \`pl\` pisać",
+        "description": "*czasownik, niedokonany*\\n\\n[1.](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) \`en\` write · \`pl\` pisać",
         "fields": [
           {
             "name": "bezokolicznik",
@@ -379,7 +379,7 @@ exports[`messages 1`] = `
       {
         "title": "dobry",
         "url": "https://interslavic-dictionary.com/?text=id1144&lang=isv-pl",
-        "description": "*przymiotnik*\\n[1.](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) \`en\` good · \`pl\` dobry",
+        "description": "*przymiotnik*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) \`en\` good · \`pl\` dobry",
         "fields": [
           {
             "name": "rodzaj męski",
@@ -431,7 +431,7 @@ exports[`messages 1`] = `
       {
         "title": "on (jego, jemu, njim)",
         "url": "https://interslavic-dictionary.com/?text=id2150&lang=isv-pl",
-        "description": "*zaimek*\\n[1.](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) \`en\` he · \`pl\` on",
+        "description": "*zaimek*\\n\\n[1.](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) \`en\` he · \`pl\` on",
         "fields": [
           {
             "name": "rodzaj męski",

@@ -122,7 +122,8 @@ function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed
   const pos = result.lemmas[0] ? partOfSpeech(result.lemmas[0], ctx.reader) : label('phrase', ctx.reader);
   const body = translations(result, order(), DESCRIPTION_BUDGET, links);
   const url = entryUrl(result, ctx.reader);
-  const description = `*${pos}*\n${body}`;
+  // a blank line between the part of speech and the translations
+  const description = `*${pos}*\n\n${body}`;
   return {
     title: cut(isvNames(result)[0] ?? '—', LIMITS.title),
     url,
@@ -183,7 +184,7 @@ function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   return {
     title: cut(heading, LIMITS.title),
     color: WIKI_COLOR,
-    description: links ? `🌐 *${UNREVIEWED.wikipedia}*\n${body}` : cut(`🌐 *${UNREVIEWED.wikipedia}*\n${body}`, LIMITS.description),
+    description: links ? `🌐 *${UNREVIEWED.wikipedia}*\n\n${body}` : cut(`🌐 *${UNREVIEWED.wikipedia}*\n\n${body}`, LIMITS.description),
     footer: { text: `Wikidata (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
   };
 }
@@ -255,7 +256,7 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
     })
     .join('\n');
   const addition = card.lemma.addition ? ` ${standard(card.lemma.addition)}` : '';
-  const heading = pos ? `*${pos}*\n` : '';
+  const heading = pos ? `*${pos}*\n\n` : '';
 
   const used: Marks = new Map();
   const tables = formTables(card.paradigm, card.lemma.upos, reader, used);

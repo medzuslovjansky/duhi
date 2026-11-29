@@ -71,7 +71,7 @@ test('only Wikipedia found it: said so, labelled and attributed', async () => {
   assert.equal(payload.embeds[0].title, 'Гданьск', 'the title in the language the redirect matched');
   assert.doesNotMatch(payload.embeds[0].description!, /`isv`/, 'no Interslavic row without an isv article');
   // the dictionary's column order, whatever the reader's language
-  assert.match(payload.embeds[0].description!, /^🌐 \*Vikipedija\*\n`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)\n`be` /);
+  assert.match(payload.embeds[0].description!, /^🌐 \*Vikipedija\*\n\n`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)\n`be` /);
 });
 
 test('a link to the isv article: a row on a Wikipedia item, a button on a noun of exactly that name', async () => {
@@ -160,7 +160,7 @@ test('cases come in the order of the reader\'s grammar', async () => {
 test('a result card: the Interslavic names as a row of their own, then the dictionary\'s column order', async () => {
   const payload = resultsPayload(await search.find('voda'), { query: 'voda', lang: 'pl', reader: 'pl' });
   assert.equal(payload.content, '**📖 Najdeno v slovniku**');
-  const rows = payload.embeds[0].description!.split('\n').slice(1).map((row) => row.match(/^`(\w+)`/)?.[1]);
+  const rows = payload.embeds[0].description!.split('\n').slice(2).map((row) => row.match(/^`(\w+)`/)?.[1]);
   assert.deepEqual(rows.slice(0, 3), ['isv', 'en', 'ru']);
 });
 
