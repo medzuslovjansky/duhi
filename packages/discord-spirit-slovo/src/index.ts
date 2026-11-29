@@ -100,7 +100,12 @@ client.on('interactionCreate', async (interaction) => {
   try {
     const reaction = await handle(event, search);
     if (reaction.kind === 'choices' && interaction.isAutocomplete()) await interaction.respond(reaction.choices);
-    if (reaction.kind === 'reply' && interaction.isRepliable()) {
+    // shared from an ephemeral answer: a message of its own, not a reply to one nobody else can open; then the ephemeral one goes
+    if (reaction.kind === 'reply' && !reaction.ephemeral && interaction.isButton() && interaction.message.flags.has(MessageFlags.Ephemeral)) {
+      await interaction.deferUpdate();
+      await interaction.followUp(reaction.payload);
+      await interaction.deleteReply();
+    } else if (reaction.kind === 'reply' && interaction.isRepliable()) {
       await interaction.reply({ ...reaction.payload, flags: reaction.ephemeral ? MessageFlags.Ephemeral : undefined });
     }
   } catch (error) {
