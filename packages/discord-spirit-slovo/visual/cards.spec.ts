@@ -36,8 +36,8 @@ const CASES: [string, () => Promise<Payload>][] = [
   ['wiki-longest-en', async () => resultsPayload([...search.wikipedia(LONGEST), ...search.wikipedia('Млєко внутри пакета с млєком внутри пакета с млєком...')], { query: LONGEST.slice(0, 100), reader: 'en' })],
 ];
 
-// Desktop and phone widths
-const WIDTHS = [900, 390];
+// A narrow phone: on a wider screen Discord keeps embeds at their own maximum width
+const WIDTH = 360;
 
 let script = '';
 test.beforeAll(async () => {
@@ -46,13 +46,11 @@ test.beforeAll(async () => {
 });
 
 for (const [name, payload] of CASES) {
-  for (const width of WIDTHS) {
-    test(`${name} at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await page.setContent(html(await payload(), script));
-      await page.waitForFunction(() => customElements.get('discord-embed') !== undefined);
-      await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator('discord-messages')).toHaveScreenshot(`${name}-${width}.png`);
-    });
-  }
+  test(name, async ({ page }) => {
+    await page.setViewportSize({ width: WIDTH, height: 800 });
+    await page.setContent(html(await payload(), script));
+    await page.waitForFunction(() => customElements.get('discord-embed') !== undefined);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('discord-messages')).toHaveScreenshot(`${name}.png`);
+  });
 }
