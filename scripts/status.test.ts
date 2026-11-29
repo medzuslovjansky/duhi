@@ -50,7 +50,9 @@ test('stack trace lines are not errors', () => {
 });
 
 test('services are read from compose.yml', () => {
-  assert.deepEqual(services(readFileSync(new URL('../compose.yml', import.meta.url), 'utf8')), ['latin', 'slovo']);
+  const sample = 'name: duhi\n\nservices:\n  # a comment\n  translit:\n    image: x\n    logging:\n      options: {}\n\n  slovo:\n    image: x\n\nvolumes:\n  latin:\n';
+  assert.deepEqual(services(sample), ['translit', 'slovo']);
+  assert.ok(services(readFileSync(new URL('../compose.yml', import.meta.url), 'utf8')).includes('slovo'));
 });
 
 test('report renders a row and a chart per bot', () => {
