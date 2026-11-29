@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isvWikiUrl, limitProblems, resultsPayload, wordPayload, type Payload } from './render/embed.ts';
+import { escapeMarkdown, isvWikiUrl, limitProblems, resultsPayload, wikiUrl, wordPayload, type Payload } from './render/embed.ts';
 import type { Result } from './search.types.ts';
 import { db, QUERIES, search, WIKI_QUERIES } from './__fixtures__/sample.ts';
 
@@ -98,4 +98,50 @@ test('Wikipedia items stay within the limits next to five long dictionary result
   const items = await search.wikipedia('Mars');
   const longItem = { ...items[0], labels: items[0].labels.map((l) => ({ ...l, words: ['я'.repeat(300)] })), matched: [{ lang: 'ru' as const, word: 'q', how: 'redirect' as const }] };
   assert.deepEqual(limitProblems(resultsPayload([...Array(5).fill(result), longItem, ...items], { query: 'q' })), []);
+});
+
+test('Wikipedia URLs of translations: Unicode as it is; space, ( ) ? # % encoded', () => {
+  assert.equal(wikiUrl('ru', 'Сталь'), 'https://ru.wikipedia.org/wiki/Сталь');
+  assert.equal(wikiUrl('cs', 'Mars (planeta)'), 'https://cs.wikipedia.org/wiki/Mars_%28planeta%29');
+  assert.equal(wikiUrl('en', "O'Brien?"), "https://en.wikipedia.org/wiki/O'Brien%3F");
+  assert.equal(wikiUrl('en', 'C# 100%'), 'https://en.wikipedia.org/wiki/C%23_100%25');
+  assert.equal(wikiUrl('pl', 'Książka'), 'https://pl.wikipedia.org/wiki/Książka');
+});
+
+test('a linked translation shows as it is written', () => {
+  assert.equal(escapeMarkdown('a_b *c* [d] `e` \\f'), 'a\\_b \\*c\\* \\[d\\] \\`e\\` \\\\f');
+  const result: Result = {
+    id: 'steen:1', source: 'dictionary', matched: [{ lang: 'en', word: 'x', how: 'exact' }], lemmas: [],
+    labels: [
+      { lang: 'isv', words: ['x'] },
+      { lang: 'en', words: ['C_[x]', 'plain'], articles: ['C (x)'] },
+      { lang: 'pl', words: ['stal'], unchecked: true, articles: ['Stal'] },
+    ],
+  };
+  const description = resultsPayload([result], { query: 'x' }).embeds[0].description!;
+  assert.match(description, /`en` \[C\\_\\\[x\\\]\]\(https:\/\/en\.wikipedia\.org\/wiki\/C_%28x%29\), plain/);
+  assert.match(description, /`pl` \*\[stal\]\(https:\/\/pl\.wikipedia\.org\/wiki\/Stal\)\*/, 'unchecked stays italic');
+});
+
+test('translations link to Wikipedia on result and word cards', async () => {
+  const [kniga] = await search.find('kniga', 'isv');
+  assert.match(resultsPayload([kniga], { query: 'kniga', reader: 'pl' }).embeds[0].description!, /`pl` \[książka\]\(https:\/\/pl\.wikipedia\.org\/wiki\/Książka\)/);
+  assert.match(wordPayload((await search.word('kniga|NOUN'))!, 'pl').embeds[0].description!, /\[book\]\(https:\/\/en\.wikipedia\.org\/wiki\/Book\)/);
+});
+
+test('a message the links would push over a limit goes without them, its words unchanged', () => {
+  const words = Array.from({ length: 6 }, (_, i) => `słowo${i}`);
+  const linked: Result = {
+    id: 'steen:1', source: 'dictionary', matched: [{ lang: 'en', word: 'x', how: 'exact' }], lemmas: [],
+    labels: [{ lang: 'isv' as const, words: ['x'] }, ...(['en', 'ru', 'be', 'uk', 'pl', 'cs', 'sk', 'sl', 'hr', 'sr', 'mk', 'bg'] as const).map((lang) => ({
+      lang, words, articles: words.map((w) => `${w} ${'ą'.repeat(60)}`),
+    }))],
+  };
+  const plain: Result = { ...linked, labels: linked.labels.map(({ articles, ...rest }) => rest) };
+  const payload = resultsPayload(Array(5).fill(linked), { query: 'x' });
+  assert.deepEqual(limitProblems(payload), []);
+  assert.deepEqual(payload, resultsPayload(Array(5).fill(plain), { query: 'x' }));
+  // with three languages it fits, with its links
+  const short = { ...linked, labels: linked.labels.slice(0, 4) };
+  assert.match(resultsPayload([short], { query: 'x' }).embeds[0].description!, /wikipedia\.org/);
 });

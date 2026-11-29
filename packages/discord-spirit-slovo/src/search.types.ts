@@ -12,7 +12,14 @@ export interface Search {
 export const WIKI_RESULTS = 3;
 
 /** Names of one concept per language, Interslavic included. */
-export type Labels = { lang: Lang; words: string[]; /** a machine translation nobody has checked */ unchecked?: boolean }[];
+export type Labels = {
+  lang: Lang;
+  words: string[];
+  /** a machine translation nobody has checked */
+  unchecked?: boolean;
+  /** Title of the article of that language's Wikipedia for each word, where one is known (dictionary only). */
+  articles?: (string | undefined)[];
+}[];
 
 /** Where the query matched a concept; one concept can match in several words and languages. */
 export interface Match {

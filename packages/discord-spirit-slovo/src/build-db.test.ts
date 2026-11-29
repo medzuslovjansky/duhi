@@ -71,3 +71,28 @@ test('a changed dataset fails the build', async () => {
   await assert.rejects(buildWiki(fresh(), ['qid\tisv\ten'], []), /header changed/);
   await assert.rejects(buildWiki(fresh(), [header], ['<html>']), /not qid, lang, title/);
 });
+
+test('a translation links to the one article of its name in its language, unless the sense agrees on another', async () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(SCHEMA);
+  const label = db.prepare('INSERT INTO label VALUES (?, ?, ?, ?, 1)');
+  // sense 1: steel; sense 2: a word two articles of cs are named after; sense 3: a verb named like the article
+  const sense = db.prepare('INSERT INTO sense VALUES (?, ?, ?)');
+  sense.run(1, 'n.', 'NOUN');
+  sense.run(2, 'n.', 'NOUN');
+  sense.run(3, 'v.', 'VERB');
+  for (const [lang, word] of [['en', 'steel'], ['ru', 'сталь'], ['uk', 'сталь'], ['pl', 'stal']]) label.run(1, lang, 0, word);
+  label.run(2, 'cs', 0, 'ocel');
+  label.run(3, 'en', 0, 'steel');
+  const header = TITLES_HEADER.join('\t');
+  const row = (qid: string, cells: Record<string, string>) => TITLES_HEADER.map((c) => (c === 'qid' ? qid : (cells[c] ?? ''))).join('\t');
+  await buildWiki(db, [
+    header,
+    row('Q1', { isv: 'Stalj', en: 'Steel', ru: 'Сталь', uk: 'Сталь', cs: 'Ocel' }),
+    row('Q2', { isv: 'Stal (film)', pl: 'Stal' }),
+    row('Q3', { isv: 'Ocel (film)', cs: 'Ocel (film)' }),
+  ], []);
+  const links = db.prepare('SELECT sense, lang, title FROM label_wiki ORDER BY sense, lang').all().map((r) => `${r.sense} ${r.lang} ${r.title}`);
+  // pl stal is only the film: dropped, three languages agree on Steel; cs ocel names two articles: no link; a verb: no link
+  assert.deepEqual(links, ['1 en Steel', '1 ru Сталь', '1 uk Сталь']);
+});

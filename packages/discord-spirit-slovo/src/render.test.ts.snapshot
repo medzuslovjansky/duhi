@@ -181,7 +181,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "kniga — rzeczownik, rodzaj żeński",
         "url": "https://interslavic-dictionary.com/?text=id1981&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` book · \`pl\` książka",
+        "description": "[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
         "fields": [
           {
             "name": "liczba pojedyncza",

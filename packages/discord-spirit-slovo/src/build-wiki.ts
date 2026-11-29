@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { bare, fold, isLang, letters, standard, type Lang } from './lang.ts';
+import { lemmaKey } from './vendor/migrate.cjs';
 
 /** The publication the image reads: a tag of the dataset, never `main`. A new tag: its URL and the sha256 from its data/MANIFEST.tsv. */
 export const WIKI = {
@@ -49,7 +50,14 @@ export async function buildWiki(
   db: DatabaseSync,
   titles: Iterable<string> | AsyncIterable<string>,
   redirects: Iterable<string> | AsyncIterable<string>,
-): Promise<{ items: number; disambiguation: number; titles: number; redirects: number; links: Record<string, number> }> {
+): Promise<{
+  items: number;
+  disambiguation: number;
+  titles: number;
+  redirects: number;
+  links: Record<string, number>;
+  labels: LabelLinks;
+}> {
   db.exec('BEGIN');
   const insertTitle = db.prepare('INSERT INTO wiki VALUES (?, ?, ?)');
   const insertKey = db.prepare('INSERT OR IGNORE INTO wiki_key VALUES (?, ?, ?, ?)');
@@ -138,9 +146,71 @@ export async function buildWiki(
     }
   }
 
+  const labels = linkLabels(db);
   db.exec('COMMIT');
   db.exec('ANALYZE');
-  return { items: items.size, disambiguation, titles: kept, redirects: redirectKept, links };
+  return { items: items.size, disambiguation, titles: kept, redirects: redirectKept, links, labels };
+}
+
+export interface LabelLinks {
+  /** Translations whose key is a title or redirect of their language. */
+  hit: number;
+  /** Of them, keys of several articles: no link. */
+  ambiguous: number;
+  /** Links dropped because the sense's other languages agree on another article. */
+  dropped: number;
+  /** Links kept, per language. */
+  kept: Record<string, number>;
+}
+
+/**
+ * Links a translation in a living language to the article of its Wikipedia whose title or a
+ * redirect, in that language, folds like it (the key of `term`), when exactly one article does.
+ * When three or more languages of a sense link to one article and no other article is linked
+ * as often, links of that sense to other articles are dropped (a film or a novel of the same name).
+ * Nouns only: other words mostly meet an article of another subject (`ако` "if" → a town).
+ */
+function linkLabels(db: DatabaseSync): LabelLinks {
+  const rows = db.prepare(
+    "SELECT l.sense, l.lang, l.ord, l.word FROM label l JOIN sense s ON s.id = l.sense WHERE l.lang != 'isv' AND s.upos IN ('NOUN', 'PROPN') ORDER BY l.sense",
+  ).all() as {
+    sense: number; lang: Lang; ord: number; word: string;
+  }[];
+  const articles = db.prepare('SELECT DISTINCT qid FROM wiki_key WHERE key = ? AND lang = ? LIMIT 2');
+  const titleOf = db.prepare('SELECT title FROM wiki WHERE qid = ? AND lang = ?');
+  const insert = db.prepare('INSERT INTO label_wiki VALUES (?, ?, ?, ?)');
+  const stats: LabelLinks = { hit: 0, ambiguous: 0, dropped: 0, kept: {} };
+
+  let sense: { row: (typeof rows)[number]; qid: number }[] = [];
+  const flush = () => {
+    const languages = new Map<number, Set<string>>();
+    for (const { row, qid } of sense) languages.set(qid, (languages.get(qid) ?? new Set()).add(row.lang));
+    const [first, second] = [...languages.values()].map((l) => l.size).sort((a, b) => b - a);
+    const majority = first >= 3 && first !== second ? [...languages].find(([, l]) => l.size === first)![0] : undefined;
+    for (const { row, qid } of sense) {
+      if (majority !== undefined && qid !== majority) {
+        stats.dropped++;
+        continue;
+      }
+      const { title } = titleOf.get(qid, row.lang) as { title: string };
+      insert.run(row.sense, row.lang, row.ord, title);
+      stats.kept[row.lang] = (stats.kept[row.lang] ?? 0) + 1;
+    }
+    sense = [];
+  };
+  for (const row of rows) {
+    if (sense.length && sense[0].row.sense !== row.sense) flush();
+    const key = fold(lemmaKey(row.word), row.lang);
+    if (letters(key) < 2) continue;
+    const found = articles.all(key, row.lang) as { qid: number }[];
+    if (!found.length) continue;
+    stats.hit++;
+    // an article in that language: a redirect kept in another language's row is not counted here
+    if (found.length > 1) stats.ambiguous++;
+    else if (titleOf.get(found[0].qid, row.lang)) sense.push({ row, qid: found[0].qid });
+  }
+  flush();
+  return stats;
 }
 
 /** Lines of a file, read only once asked for: a readline opened early drops what it reads before then. */
@@ -160,5 +230,8 @@ if (import.meta.main) {
   db.exec('VACUUM');
   db.close();
   const links = Object.entries(counts.links).map(([pos, n]) => `${pos} ${n}`).join(', ');
+  const { hit, ambiguous, dropped, kept } = counts.labels;
+  const total = Object.values(kept).reduce((a, b) => a + b, 0);
+  console.log(`translations linked to their Wikipedia: ${total} (${Object.entries(kept).map(([l, n]) => `${l} ${n}`).join(', ')}); ${hit} matched a title, ${ambiguous} of several articles, ${dropped} dropped against the sense's majority`);
   console.log(`${target}: ${counts.items} Wikipedia items (${counts.disambiguation} disambiguation pages dropped), ${counts.titles} titles, ${counts.redirects} redirects kept; dictionary nouns linked to an isv article: ${links}`);
 }

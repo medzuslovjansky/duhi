@@ -33,6 +33,9 @@ export const SCHEMA = `
     PRIMARY KEY (key, lang, qid)) WITHOUT ROWID;
   -- dictionary nouns whose name is the title of an Interslavic Wikipedia article
   CREATE TABLE lemma_wiki (lemma TEXT PRIMARY KEY, title TEXT NOT NULL) WITHOUT ROWID;
+  -- translations (label rows) named exactly like one article of their language's Wikipedia: its title
+  CREATE TABLE label_wiki (sense INTEGER NOT NULL, lang TEXT NOT NULL, ord INTEGER NOT NULL, title TEXT NOT NULL,
+    PRIMARY KEY (sense, lang, ord)) WITHOUT ROWID;
 `;
 
 /** A leading `!` or `#` (`!вода`) marks an unchecked machine translation. */

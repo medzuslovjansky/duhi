@@ -67,3 +67,30 @@ test('every card with a Wikipedia link, and the answer for every isv title, fits
   }
   assert.deepEqual(broken, []);
 });
+
+test('every card with translations linked to Wikipedia fits Discord, and every link follows the rule', { skip }, async () => {
+  const db = new DatabaseSync(path, { readOnly: true });
+  const search = new SqliteSearch(db);
+  const broken: string[] = [];
+  let linked = 0;
+  let plain = 0;
+  // a masked link to an article: Unicode as it is, space as _, ( ) ? # % encoded
+  const LINK = /\]\((https:\/\/[a-z]{2}\.wikipedia\.org\/wiki\/[^)]*)\)/g;
+  const RULE = /^https:\/\/(en|ru|be|uk|pl|cs|sk|sl|hr|sr|mk|bg)\.wikipedia\.org\/wiki\/(?:[^\s()?#%]|%(?:28|29|3F|23|25))+$/u;
+  const check = (what: string, payload: Payload) => {
+    const found = problems(payload);
+    const text = payload.embeds.map((e) => e.description ?? '').join('\n');
+    const urls = [...text.matchAll(LINK)].map((m) => m[1]);
+    for (const url of urls) if (!RULE.test(url)) found.push(`malformed ${url}`);
+    if (urls.length) linked++;
+    else plain++;
+    if (found.length) broken.push(`${what}: ${found.join(', ')}`);
+  };
+
+  const lemmas = db.prepare('SELECT DISTINCT s.lemma FROM label_wiki w JOIN sense_lemma s ON s.sense = w.sense').all() as { lemma: string }[];
+  for (const { lemma } of lemmas) check(lemma, wordPayload((await search.word(lemma))!, 'ru'));
+  const senses = db.prepare("SELECT DISTINCT l.word FROM label_wiki w JOIN label l ON l.sense = w.sense AND l.lang = 'isv' AND l.ord = 0").all() as { word: string }[];
+  for (const { word } of senses) check(word, resultsPayload(await search.find(word, 'isv'), { query: word, lang: 'isv', reader: 'ru' }));
+  console.log(`cards with links to Wikipedia: ${linked}; without (no linked word in the languages shown, or over a limit): ${plain}`);
+  assert.deepEqual(broken, []);
+});

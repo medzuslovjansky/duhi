@@ -28,7 +28,7 @@ The sheet keeps no history, so two builds of one commit can carry different dict
    | only words starting the same, or near misspellings | those, then up to three Wikipedia items |
    | nothing | "not in the dictionary", then up to three Wikipedia items |
 
-   A Wikipedia item shows its titles by language and, when the Interslavic Wikipedia has the article, a link to it. A proper noun named like an isv article (`Italija`) gets a «Vikipedija» link on its card; a common noun (`kniga`) only when the article's English title is one of its English translations.
+   A Wikipedia item shows its titles by language and, when the Interslavic Wikipedia has the article, a link to it. A proper noun named like an isv article (`Italija`) gets a «Vikipedija» link on its card; a common noun (`kniga`) only when the article's English title is one of its English translations. A noun's translation is a link to its language's Wikipedia when exactly one article there is named like it, and the sense's other languages do not agree on another one (`ru` сталь → ru.wikipedia.org/wiki/Сталь).
 3. `src/handle.ts` maps each interaction to a reply through the `Search` interface (`src/search.types.ts`); `src/index.ts` wires it to discord.js.
 4. `src/render/embed.ts` turns results into Discord messages.
 

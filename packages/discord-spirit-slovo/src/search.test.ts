@@ -39,7 +39,7 @@ test('no lookup reads a whole table', async () => {
   for (const sql of search.statements) {
     const params = (sql.match(/\?/g) ?? []).map(() => 'x');
     const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...params) as { detail: string }[];
-    const scans = plan.map((p) => p.detail).filter((d) => /^SCAN (term|label|lemma|sense_lemma|sense|wiki|wiki_key|lemma_wiki)\b/.test(d));
+    const scans = plan.map((p) => p.detail).filter((d) => /^SCAN (term|label|lemma|sense_lemma|sense|wiki|wiki_key|lemma_wiki|label_wiki)\b/.test(d));
     assert.deepEqual(scans, [], sql);
   }
 });

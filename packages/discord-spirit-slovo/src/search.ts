@@ -187,14 +187,16 @@ export class SqliteSearch implements Search {
   }
 
   private result(sense: number, matched: Match[]): Result {
-    const rows = this.prepare('SELECT lang, word, checked FROM label WHERE sense = ? ORDER BY lang, ord').all(sense) as {
-      lang: Lang;
-      word: string;
-      checked: number;
-    }[];
+    const rows = this
+      .prepare(
+        'SELECT l.lang, l.word, l.checked, w.title FROM label l ' +
+          'LEFT JOIN label_wiki w ON w.sense = l.sense AND w.lang = l.lang AND w.ord = l.ord WHERE l.sense = ? ORDER BY l.lang, l.ord',
+      )
+      .all(sense) as { lang: Lang; word: string; checked: number; title: string | null }[];
     const labels: Labels = [];
-    for (const { lang, word, checked } of rows) {
+    for (const { lang, word, checked, title } of rows) {
       const entry = labels.find((l) => l.lang === lang) ?? (labels.push({ lang, words: [] }), labels.at(-1)!);
+      if (title) (entry.articles ??= [])[entry.words.length] = title;
       entry.words.push(word);
       if (!checked) entry.unchecked = true;
     }

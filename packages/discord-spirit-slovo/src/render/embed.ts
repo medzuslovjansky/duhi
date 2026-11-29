@@ -65,17 +65,42 @@ function order(first: (Lang | undefined)[]): Lang[] {
   return [...new Set([...head, ...LANGS.filter((l) => l !== 'isv')])];
 }
 
-function translations(result: Result, langs: Lang[], budget: number): string {
+/**
+ * An article of a language's Wikipedia. Discord takes Unicode in a link as it is; only what would
+ * end the link or the path is encoded: space as _, and ( ) ? # %.
+ */
+export function wikiUrl(lang: Lang, title: string): string {
+  const path = title.replace(/ /g, '_').replace(/[()?#%]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `https://${lang}.wikipedia.org/wiki/${path}`;
+}
+
+/** Text as Markdown that shows it as it is, inside a link's brackets. */
+export const escapeMarkdown = (text: string) => text.replace(/[[\]*_`\\]/g, '\\$&');
+
+/**
+ * Translations, one line per language, as many as the budget holds. With `links`, a word with a known
+ * article of its language's Wikipedia is a link to it; what fits is counted without the links, so a
+ * message shows the same words either way.
+ */
+function translations(result: Result, langs: Lang[], budget: number, links = false): string {
   const lines: string[] = [];
   let used = 0;
   for (const lang of langs) {
     const entry = result.labels.find((l) => l.lang === lang);
     if (!entry?.words.length) continue;
-    const text = cut(entry.words.join(', '), LINE_BUDGET - 10);
+    const whole = entry.words.join(', ');
+    const text = cut(whole, LINE_BUDGET - 10);
     const line = `\`${lang}\` ${entry.unchecked ? `*${text}*` : text}`;
     if (used + line.length + 1 > budget) break;
-    lines.push(line);
     used += line.length + 1;
+    if (!links || !entry.articles || text !== whole) {
+      lines.push(line);
+      continue;
+    }
+    const linked = entry.words
+      .map((word, i) => (entry.articles![i] ? `[${escapeMarkdown(word)}](${wikiUrl(lang, entry.articles![i]!)})` : word))
+      .join(', ');
+    lines.push(`\`${lang}\` ${entry.unchecked ? `*${linked}*` : linked}`);
   }
   return lines.join('\n');
 }
@@ -92,16 +117,25 @@ export function entryUrl(result: Result, reader?: Lang): string {
   return `https://interslavic-dictionary.com/?text=id${id}&lang=isv-${reader ?? 'en'}`;
 }
 
-function resultEmbed(result: Result, ctx: ResultsContext): Embed {
+/** With links the description is not cut: one too long breaks the limits, and the message goes without links. */
+function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   const matchedLang = result.matched[0]?.lang;
   const pos = result.lemmas[0] ? partOfSpeech(result.lemmas[0], ctx.reader) : label('phrase', ctx.reader);
-  const body = translations(result, order([ctx.lang, matchedLang, ctx.reader]), DESCRIPTION_BUDGET);
+  const body = translations(result, order([ctx.lang, matchedLang, ctx.reader]), DESCRIPTION_BUDGET, links);
   const url = entryUrl(result, ctx.reader);
+  const description = `*${pos}*\n${body}`;
   return {
     title: cut(isvNames(result).join(', ') || '—', LIMITS.title),
     url,
-    description: cut(`*${pos}*\n${body}`, LIMITS.description),
+    description: links ? description : cut(description, LIMITS.description),
   };
+}
+
+/** A message with the translations linked to Wikipedia, unless that breaks a limit or leaves something out. */
+function linkedOrPlain(build: (links: boolean) => Payload): Payload {
+  const plain = build(false);
+  const linked = build(true);
+  return limitProblems(linked).length || linked.embeds.length !== plain.embeds.length ? plain : linked;
 }
 
 /** Menu of the results' lemmas; picking one opens its word card. */
@@ -163,6 +197,10 @@ const notFound = (reader?: Lang) => `**${label('resultsNotFound', reader)}**\n${
 
 /** Results of a query: dictionary results first, then Wikipedia items, if find() gave any. */
 export function resultsPayload(results: Result[], ctx: ResultsContext): Payload {
+  return linkedOrPlain((links) => resultsMessage(results, ctx, links));
+}
+
+function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
   if (results.length === 0) {
     return {
       content: notFound(ctx.reader),
@@ -173,16 +211,16 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
   }
   const dictionary = results.filter((r) => r.source === 'dictionary');
   const shown = dictionary.slice(0, RESULTS_SHOWN);
-  const embeds = shown.map((r) => resultEmbed(r, ctx));
+  const embeds = shown.map((r) => resultEmbed(r, ctx, links));
   // Wikipedia after the dictionary, as far as the message limits allow
-  const links = [];
+  const articles = [];
   for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
     const embed = wikiEmbed(item, ctx);
     if (embeds.length >= LIMITS.embeds || embedChars([...embeds, embed]) > LIMITS.embedTotal) break;
     embeds.push(embed);
     const isv = isvNames(item)[0];
     const link = isv && wikiButton(isv, `${UNREVIEWED.wikipedia}: ${isv}`);
-    if (link) links.push(link);
+    if (link) articles.push(link);
   }
 
   const components: Payload['components'] = [];
@@ -197,7 +235,7 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
   const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
-  if (links.length) components.push({ type: 1, components: links });
+  if (articles.length) components.push({ type: 1, components: articles });
 
   // nothing in the dictionary: say so above the Wikipedia items, without asking for another word
   const content = dictionary.length ? {} : { content: `**${UNREVIEWED.notInDictionary}**` };
@@ -206,12 +244,16 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 
 /** Word card: one lemma, all its senses, its forms. */
 export function wordPayload(card: WordCard, reader?: Lang, shared = false): Payload {
+  return linkedOrPlain((links) => wordMessage(card, reader, shared, links));
+}
+
+function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, links: boolean): Payload {
   const pos = partOfSpeech(card.lemma, reader);
   const langs = order(['en', reader]).slice(0, reader && reader !== 'en' ? 2 : 1);
   const senses = card.senses
     .map((sense, i) => {
       const synonyms = isvNames(sense).filter((name) => name !== lemmaName(card.lemma));
-      const words = translations(sense, langs, LINE_BUDGET * 2).replace(/\n/g, ' · ');
+      const words = translations(sense, langs, LINE_BUDGET * 2, links).replace(/\n/g, ' · ');
       return `[${i + 1}.](${entryUrl(sense, reader)}) ${words}${synonyms.length ? ` (${synonyms.join(', ')})` : ''}`;
     })
     .join('\n');
@@ -238,7 +280,7 @@ export function wordPayload(card: WordCard, reader?: Lang, shared = false): Payl
       {
         title: cut(`${lemmaName(card.lemma)}${addition} — ${pos}`, LIMITS.title),
         ...(card.senses[0] ? { url: entryUrl(card.senses[0], reader) } : {}),
-        description: cut(senses, LIMITS.description),
+        description: links ? senses : cut(senses, LIMITS.description),
         fields,
       },
     ],
