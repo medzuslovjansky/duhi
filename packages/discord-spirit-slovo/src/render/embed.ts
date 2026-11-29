@@ -60,9 +60,9 @@ export interface ResultsContext {
 const cut = (text: string, max: number) => ([...text].length <= max ? text : [...text].slice(0, max - 1).join('') + '…');
 
 /** Translation languages in display order: the query's, the reader's, then dictionary order. */
-function order(first: (Lang | undefined)[]): Lang[] {
-  const head = first.filter((l): l is Lang => !!l && l !== 'isv');
-  return [...new Set([...head, ...LANGS.filter((l) => l !== 'isv')])];
+/** The languages of a card, always in the dictionary's column order: isv, en, ru, be, uk, pl, … */
+function order(only?: (Lang | undefined)[]): Lang[] {
+  return only ? LANGS.filter((l) => only.includes(l)) : [...LANGS];
 }
 
 /**
@@ -119,13 +119,12 @@ export function entryUrl(result: Result, reader?: Lang): string {
 
 /** With links the description is not cut: one too long breaks the limits, and the message goes without links. */
 function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
-  const matchedLang = result.matched[0]?.lang;
   const pos = result.lemmas[0] ? partOfSpeech(result.lemmas[0], ctx.reader) : label('phrase', ctx.reader);
-  const body = translations(result, order([ctx.lang, matchedLang, ctx.reader]), DESCRIPTION_BUDGET, links);
+  const body = translations(result, order(), DESCRIPTION_BUDGET, links);
   const url = entryUrl(result, ctx.reader);
   const description = `*${pos}*\n${body}`;
   return {
-    title: cut(isvNames(result).join(', ') || '—', LIMITS.title),
+    title: cut(isvNames(result)[0] ?? '—', LIMITS.title),
     url,
     description: links ? description : cut(description, LIMITS.description),
   };
@@ -178,12 +177,12 @@ function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   const matchedLang = (spelled.find((m) => m.lang === ctx.lang || m.lang === ctx.reader) ?? spelled[0] ?? result.matched[0])?.lang;
   const isv = isvNames(result)[0];
   const heading = isv ? `[isv] ${isv}` : `[${matchedLang}] ${result.labels.find((l) => l.lang === matchedLang)?.words[0] ?? '—'}`;
-  const body = translations(result, order([ctx.lang, ctx.reader]), WIKI_BUDGET, links);
+  const body = translations(result, order().filter((l) => l !== 'isv'), WIKI_BUDGET, links);
   const redirect = result.matched.some((m) => m.how === 'redirect');
   return {
     title: cut(heading, LIMITS.title),
     color: WIKI_COLOR,
-    description: links ? `*${UNREVIEWED.wikipedia}*\n${body}` : cut(`*${UNREVIEWED.wikipedia}*\n${body}`, LIMITS.description),
+    description: links ? `🌐 *${UNREVIEWED.wikipedia}*\n${body}` : cut(`🌐 *${UNREVIEWED.wikipedia}*\n${body}`, LIMITS.description),
     footer: { text: `Wikidata (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
   };
 }
@@ -237,9 +236,10 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   if (buttons.length) components.push({ type: 1, components: buttons });
   if (articles.length) components.push({ type: 1, components: articles });
 
-  // nothing in the dictionary: say so above the Wikipedia items, without asking for another word
-  const content = dictionary.length ? {} : { content: `**${UNREVIEWED.notInDictionary}**` };
-  return { ...content, embeds, components, allowed_mentions: { parse: [] } };
+  // where the results come from, above them
+  const wikipedia = embeds.length > shown.length;
+  const found = shown.length && wikipedia ? UNREVIEWED.foundInBoth : wikipedia ? UNREVIEWED.foundInWikipedia : UNREVIEWED.foundInDictionary;
+  return { content: `**${found}**`, embeds, components, allowed_mentions: { parse: [] } };
 }
 
 /** Word card: one lemma, all its senses, its forms. */
@@ -249,7 +249,7 @@ export function wordPayload(card: WordCard, reader?: Lang, shared = false): Payl
 
 function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, links: boolean): Payload {
   const pos = partOfSpeech(card.lemma, reader);
-  const langs = order(['en', reader]).slice(0, reader && reader !== 'en' ? 2 : 1);
+  const langs = order(['en', reader]);
   const senses = card.senses
     .map((sense, i) => {
       const synonyms = isvNames(sense).filter((name) => name !== lemmaName(card.lemma));

@@ -60,17 +60,17 @@ test('Wikipedia messages', async (t) => {
   t.assert.snapshot(messages);
 });
 
-test('nothing in the dictionary: said so, then Wikipedia, labelled and attributed', async () => {
+test('only Wikipedia found it: said so, labelled and attributed', async () => {
   const payload = resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'pl' });
-  assert.equal(payload.content, '**V slovniku ničto ne je najdeno**', 'not "nothing found, try another word"');
+  assert.equal(payload.content, '**🌐 Najdeno v Vikipediji**', 'not "nothing found, try another word"');
   assert.notEqual(payload.embeds[0].color, undefined, 'not coloured like a dictionary entry');
-  assert.match(payload.embeds[0].description!, /^\*Vikipedija\*/);
+  assert.match(payload.embeds[0].description!, /^🌐 \*Vikipedija\*/);
   assert.match(payload.embeds[0].footer!.text, /CC BY-SA 4\.0/, 'a redirect is CC BY-SA');
   assert.doesNotMatch(resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk' }).embeds[0].footer!.text, /BY-SA/);
   assert.deepEqual(links(payload), [], 'Gdańsk has no isv article: no link, no invented isv name');
   assert.equal(payload.embeds[0].title, '[ru] Гданьск', 'the title in the language the redirect matched, marked');
-  // the reader's language first, then the fixed order
-  assert.match(payload.embeds[0].description!, /^\*Vikipedija\*\n`pl` \[Gdańsk\]\(https:\/\/pl\.wikipedia\.org\/wiki\/Gdańsk\)\n`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)/);
+  // the dictionary's column order, whatever the reader's language
+  assert.match(payload.embeds[0].description!, /^🌐 \*Vikipedija\*\n`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)\n`be` /);
 });
 
 test('a link to the isv article: on a Wikipedia item that has one, and on a noun of exactly that name', async () => {
@@ -154,4 +154,11 @@ test('cases come in the order of the reader\'s grammar', async () => {
     wordPayload(card, reader).embeds[0].fields![0].value.split('\n').slice(1, -1).map((row) => row.split(/\s{2,}/)[0]);
   assert.deepEqual(firstColumn('cs').slice(0, 4), ['1.pád', '2.pád', '3.pád', '4.pád']);
   assert.deepEqual(firstColumn('isv').slice(0, 3), [label('caseNom', 'isv'), label('caseAcc', 'isv'), label('caseGen', 'isv')]);
+});
+
+test('a result card: the Interslavic names as a row of their own, then the dictionary\'s column order', async () => {
+  const payload = resultsPayload(await search.find('voda'), { query: 'voda', lang: 'pl', reader: 'pl' });
+  assert.equal(payload.content, '**📖 Najdeno v slovniku**');
+  const rows = payload.embeds[0].description!.split('\n').slice(1).map((row) => row.match(/^`(\w+)`/)?.[1]);
+  assert.deepEqual(rows.slice(0, 3), ['isv', 'en', 'ru']);
 });

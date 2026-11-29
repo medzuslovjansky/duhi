@@ -89,7 +89,7 @@ test('components of other bots and stale menus are ignored', async () => {
 test('the dictionary has nothing, Wikipedia has it: shown and shared as it is', async () => {
   const results = reply(await ask({ kind: 'command', query: 'Kraków', locale: 'pl' }));
   assert.equal(results.ephemeral, true);
-  assert.equal(results.payload.content, '**V slovniku ničto ne je najdeno**');
+  assert.equal(results.payload.content, '**🌐 Najdeno v Vikipediji**');
   assert.equal(results.payload.embeds[0].title, '[isv] Krakov');
   const link = results.payload.components.flatMap((row) => row.components).find((c) => c.style === 5);
   assert.equal(link?.url, 'https://isv.wikipedia.org/wiki/Krakov');
