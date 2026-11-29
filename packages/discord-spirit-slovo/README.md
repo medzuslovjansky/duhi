@@ -9,7 +9,7 @@ Dictionary lookup bot. Commands: [repository README](../../README.md#discord-spi
 | `dist/words.tsv` | The dictionary's `words` sheet, downloaded at build time by `scripts/fetch-words.ts` | The sheet behind [interslavic-dictionary.com](https://interslavic-dictionary.com); URL, time and sha256 in `dist/SOURCE.tsv` and the build log |
 | `src/vendor/migrate.cjs` | Splits `words` rows into senses and lemmas | `words-lemmas-migration/migrate.js`, unchanged |
 | `src/site-labels.json` | Interslavic labels the bot shows, with translations | `src/translations/data.json` of [sonic16x/interslavic](https://github.com/sonic16x/interslavic) (MIT, © Sergey Cherebedov) |
-| `wiki`, `wiki_key`, `lemma_wiki` in `dist/slovnik.db` | Wikipedia article titles and redirects in the bot's languages, for the subjects known in at least `MIN_LANGS` of them | [interslavic/wiki-titles](https://huggingface.co/datasets/interslavic/wiki-titles) at the tag pinned in `src/build-wiki.ts`: `titles.tsv` (CC0) and `redirects.tsv` (CC BY-SA 4.0) |
+| `wiki`, `wiki_key`, `wiki_stem`, `lemma_wiki` in `dist/slovnik.db` | Wikipedia article titles and redirects in the bot's languages, for the subjects known in at least `MIN_LANGS` of them | [interslavic/wiki-titles](https://huggingface.co/datasets/interslavic/wiki-titles) at the tag pinned in `src/build-wiki.ts`: `titles.tsv` (CC0) and `redirects.tsv` (CC BY-SA 4.0) |
 
 The sheet keeps no history, so two builds of one commit can carry different dictionaries; `dist/SOURCE.tsv` in the image says which. Reading a dated dataset from Hugging Face instead is [#24](https://github.com/medzuslovjansky/duhi/issues/24).
 
@@ -25,8 +25,8 @@ The sheet keeps no history, so two builds of one commit can carry different dict
    | The dictionary finds | The reply |
    | --- | --- |
    | the word, a form or the stem | the dictionary only |
-   | only words starting the same, or near misspellings | up to three Wikipedia items if Wikipedia has the name, else those words |
-   | nothing | up to three Wikipedia items |
+   | only words starting the same | up to three Wikipedia items if Wikipedia has the name, else those words |
+   | only near misspellings, or nothing | up to three Wikipedia items if Wikipedia has the name or, failing that, its stems (`Krakowie`, `Чешской Республике`), else those words |
 
    A Wikipedia item shows its titles by language, the Interslavic one first when there is one, each a link to its article. A proper noun named like an isv article (`Italija`) gets a «Vikipedija» link on its card; a common noun (`kniga`) only when the article's English title is one of its English translations. A noun's translation is a link to its language's Wikipedia when exactly one article there is named like it, and the sense's other languages do not agree on another one (`ru` сталь → ru.wikipedia.org/wiki/Сталь).
 3. `src/handle.ts` maps each interaction to a reply through the `Search` interface (`src/search.types.ts`); `src/index.ts` wires it to discord.js.

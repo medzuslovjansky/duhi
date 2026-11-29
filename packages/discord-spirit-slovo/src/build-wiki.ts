@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { bare, fold, isLang, letters, standard, type Lang } from './lang.ts';
+import { stemKey } from './stems.ts';
 import { lemmaKey } from './vendor/migrate.cjs';
 
 /** The publication the image reads: a tag of the dataset, never `main`. A new tag: its URL and the sha256 from its data/MANIFEST.tsv. */
@@ -61,6 +62,11 @@ export async function buildWiki(
   db.exec('BEGIN');
   const insertTitle = db.prepare('INSERT INTO wiki VALUES (?, ?, ?)');
   const insertKey = db.prepare('INSERT OR IGNORE INTO wiki_key VALUES (?, ?, ?, ?)');
+  const insertStem = db.prepare('INSERT OR IGNORE INTO wiki_stem VALUES (?, ?, ?)');
+  const stemmed = (title: string, lang: Lang, qid: number) => {
+    const key = stemKey(title, lang);
+    if (key) insertStem.run(key, lang, qid);
+  };
   const knownKey = db.prepare('SELECT 1 FROM wiki_key WHERE key = ? AND qid = ? LIMIT 1');
   const items = new Set<number>();
   const qidOf = (cell: string, line: number) => {
@@ -98,6 +104,7 @@ export async function buildWiki(
       kept++;
       const key = wikiKey(title, lang);
       if (key) insertKey.run(key, lang, qid, 0);
+      stemmed(title, lang, qid);
       if (lang === 'isv') {
         const whole = fold(title, 'isv');
         isvTitles.set(whole, [...(isvTitles.get(whole) ?? []), { qid, title, en: cells[2] }]);
@@ -114,6 +121,7 @@ export async function buildWiki(
     if (title === undefined || extra !== undefined) throw new Error(`redirects.tsv line ${redirectRows}: not qid, lang, title`);
     const item = qidOf(qid, redirectRows);
     if (!isLang(lang) || !items.has(item) || (lang === 'sr' && /\p{Script=Latin}/u.test(title))) continue;
+    stemmed(title, lang, item);
     const key = wikiKey(title, lang);
     if (key && !knownKey.get(key, item) && insertKey.run(key, lang, item, 1).changes) redirectKept++;
   }
