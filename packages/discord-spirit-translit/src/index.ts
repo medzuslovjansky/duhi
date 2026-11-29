@@ -104,6 +104,13 @@ client.on('interactionCreate', async (interaction) => {
     locale: interaction.locale,
     channelId: settingsChannel(interaction.channel, interaction.channelId ?? interaction.guildId),
     canManage: canManageIn(interaction),
+    canWebhook: (channelId: string) => {
+      if (!interaction.inCachedGuild()) return false;
+      const channel = interaction.guild.channels.cache.get(channelId);
+      const base = channel?.isThread() ? channel.parent : channel;
+      const me = interaction.guild.members.me;
+      return Boolean(base && me && base.permissionsFor(me).has(PermissionFlagsBits.ManageWebhooks));
+    },
   };
   const mine = () => store.user(who.userId).common?.script;
 

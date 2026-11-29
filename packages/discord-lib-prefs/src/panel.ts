@@ -46,7 +46,12 @@ export interface PanelUser {
   canManage: (channelId: string) => boolean;
   /** Their Discord client's locale ("en-US", "ru"). */
   locale?: string;
+  /** Duh Transliteracije: whether it may make webhooks in a channel (Manage Webhooks there). */
+  canWebhook?: (channelId: string) => boolean;
 }
+
+const NO_WEBHOOKS =
+  'Dajte botu pravo «Manage Webhooks» v tom kanalu, inače on bude odgovarjati na poslanja zaměsto duplikovati jih so značkom APP.';
 
 export interface Payload {
   content?: string;
@@ -148,8 +153,10 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
     }
   }
 
+  // automatic transliteration in a channel where the bot can only reply: say why, and what to do
+  const replies = opts.translit && who.canManage(picked) && store.channel(who.guildId, picked).translit?.transliterate && who.canWebhook?.(picked) === false;
   // an empty content clears the notice of a previous click
-  return { content: notice ?? '', embeds, components };
+  return { content: [notice, replies ? NO_WEBHOOKS : undefined].filter(Boolean).join('\n'), embeds, components };
 }
 
 /** Applies a panel component's change and gives the updated panel; undefined for other components. */

@@ -82,6 +82,9 @@ test('panel: own settings for everyone, channels only with Manage Channels', () 
   onPanel(store, opts, admin, 'prefs:chan-script:other', ['cyrl']);
   const after = onPanel(store, opts, admin, 'prefs:chan-tr:other')!;
   assert.deepEqual(store.channel('g', 'other'), { common: { script: 'cyrl' }, translit: { transliterate: true } });
+  // where the bot may not make webhooks, the panel says so
+  assert.match(onPanel(store, opts, { ...admin, canWebhook: () => false }, 'prefs:pick:other', ['other'])!.content!, /Manage Webhooks/);
+  assert.equal(onPanel(store, opts, { ...admin, canWebhook: () => true }, 'prefs:pick:other', ['other'])!.content, '');
   // the panel keeps the picked channel and lists it
   assert.ok(ids(after).includes('prefs:chan-tr:other'));
   assert.match(String(after.embeds[1].description), /<#other> · Кирилица · avtomatična transliteracija/);
