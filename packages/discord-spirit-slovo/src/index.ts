@@ -104,7 +104,9 @@ client.on('interactionCreate', async (interaction) => {
     const channel = interaction.isButton() && interaction.message.flags.has(MessageFlags.Ephemeral) ? interaction.channel : null;
     if (reaction.kind === 'reply' && !reaction.ephemeral && channel?.isSendable() && interaction.isButton()) {
       await interaction.deferUpdate();
-      await channel.send(reaction.payload).then(
+      // who shared it, in small print and without a ping (the payload allows no mentions)
+      const signed = { ...reaction.payload, content: [reaction.payload.content, `-# <@${interaction.user.id}>`].filter(Boolean).join('\n') };
+      await channel.send(signed).then(
         () => interaction.deleteReply(),
         // no right to post in the channel: shared as before, a reply to the button
         () => interaction.followUp(reaction.payload),
