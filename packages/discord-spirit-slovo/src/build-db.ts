@@ -8,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { stem } from '@interslavic/stemmer';
 import { LANGS, fold, standard, type Lang } from './lang.ts';
 import { paradigm } from './paradigm.ts';
+import { stemKey } from './stems.ts';
 import type { Lemma } from './search.types.ts';
 import { migrate, lemmaKey, splitTop } from './vendor/migrate.cjs';
 
@@ -23,7 +24,8 @@ export const SCHEMA = `
   CREATE TABLE label (sense INTEGER NOT NULL, lang TEXT NOT NULL, ord INTEGER NOT NULL, word TEXT NOT NULL,
     checked INTEGER NOT NULL, PRIMARY KEY (sense, lang, ord));
   -- what a query is compared with: the folded word ('exact'); for Interslavic also every
-  -- inflected form ('form', from @interslavic/morphology) and the stem ('stem')
+  -- inflected form ('form', from @interslavic/morphology) and the stem ('stem'); for the living
+  -- languages also the stems of a translation ('stem', from @interslavic/stemmer)
   CREATE TABLE term (how TEXT NOT NULL, key TEXT NOT NULL, lang TEXT NOT NULL, sense INTEGER NOT NULL, word TEXT NOT NULL);
   CREATE INDEX term_by_key ON term (how, key, lang);
   -- Wikipedia, filled by src/build-wiki.ts: article titles of Wikidata items, as Wikipedia spells them
@@ -108,6 +110,9 @@ export function buildDb(rows: string[][], db: DatabaseSync): { issues: number } 
         if (!key) return;
         insertTerm.run('exact', key, lang, id, shown);
         if (lang === 'isv' && !key.includes(' ')) insertTerm.run('stem', stem(key), lang, id, shown);
+        // a translation by its stems too, for the living languages: книгами is книга
+        const stems = lang === 'isv' ? undefined : stemKey(bare, lang as Lang);
+        if (stems) insertTerm.run('stem', stems, lang, id, shown);
       });
     }
   }

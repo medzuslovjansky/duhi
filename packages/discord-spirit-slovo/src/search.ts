@@ -5,6 +5,9 @@ import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
 import { WIKI_RESULTS, type Labels, type Lemma, type Match, type Result, type Search, type WordCard } from './search.types.ts';
 
+/** The living languages written in Cyrillic. */
+const CYRILLIC = new Set<Lang>(['ru', 'be', 'uk', 'mk', 'bg', 'sr']);
+
 const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4, redirect: 5 };
 const MAX_RESULTS = 25;
 const MAX_SUGGESTIONS = 25;
@@ -44,10 +47,25 @@ export class SqliteSearch implements Search {
       if (isv) add(this.terms('form', '=', key, ['isv']), 'form');
       if (isv && !key.includes(' ')) add(this.terms('stem', '=', stem(key), ['isv']), 'stem');
     }
+    // nothing named so: a Wikipedia title named so comes first (Mars)
+    if (matches.size === 0) {
+      const named = this.wikipedia(query, lang, false);
+      if (named.length) return named;
+    }
     // words that only start like the query, when it names no word, form or stem: вода is voda, not also водач
     if (matches.size === 0) {
       for (const [key, langs] of this.keys(query, lang)) {
         if (key.length >= 2) add(this.terms('exact', 'prefix', key, langs), 'prefix');
+      }
+    }
+    // then the stems of a translation in a living language (книгами, pisał in pl, Києві); with no
+    // language named, only the languages of the query's script and stems of four letters or more:
+    // eleven stemmers on one word cut it short somewhere (Казани is kaz in Serbian)
+    if (matches.size === 0) {
+      const cyrillic = /\p{Script=Cyrillic}/u.test(query);
+      for (const l of lang ? [lang] : STEMMED.filter((l) => CYRILLIC.has(l) === cyrillic)) {
+        const key = stemKey(query, l);
+        if (key && (lang || key.replace(/ /g, '').length >= 4)) add(this.terms('stem', '=', key, [l]), 'stem');
       }
     }
     if (matches.size === 0) {
