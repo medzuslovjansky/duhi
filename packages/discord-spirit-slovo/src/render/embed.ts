@@ -1,5 +1,6 @@
 import { label, partOfSpeech, UNREVIEWED } from '../labels.ts';
-import { LANGS, standard, type Lang } from '../lang.ts';
+import type { Script } from '@interslavic/discord-lib-prefs';
+import { inScript, LANGS, standard, type Lang } from '../lang.ts';
 import { WIKI_RESULTS, type Lemma, type Result, type WordCard } from '../search.types.ts';
 import { formTables, tableText, VARIANTS, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
@@ -55,6 +56,8 @@ export interface ResultsContext {
   reader?: Lang;
   /** A public copy has no share button. */
   shared?: boolean;
+  /** Script of the Interslavic words: the reader's or the channel's; standard Latin by default. */
+  script?: Script;
 }
 
 const cut = (text: string, max: number) => ([...text].length <= max ? text : [...text].slice(0, max - 1).join('') + '…');
@@ -82,13 +85,14 @@ export const escapeMarkdown = (text: string) => text.replace(/[[\]*_`\\]/g, '\\$
  * article of its language's Wikipedia is a link to it; what fits is counted without the links, so a
  * message shows the same words either way.
  */
-function translations(result: Result, langs: Lang[], budget: number, links = false): string {
+function translations(result: Result, langs: Lang[], budget: number, links = false, script?: Script): string {
   const lines: string[] = [];
   let used = 0;
   for (const lang of langs) {
     const entry = result.labels.find((l) => l.lang === lang);
     if (!entry?.words.length) continue;
-    const whole = entry.words.join(', ');
+    const words = lang === 'isv' ? entry.words.map((w) => inScript(w, script)) : entry.words;
+    const whole = words.join(', ');
     const text = cut(whole, LINE_BUDGET - 10);
     const line = `\`${lang}\` ${entry.unchecked ? `*${text}*` : text}`;
     if (used + line.length + 1 > budget) break;
@@ -97,7 +101,7 @@ function translations(result: Result, langs: Lang[], budget: number, links = fal
       lines.push(line);
       continue;
     }
-    const linked = entry.words
+    const linked = words
       .map((word, i) => (entry.articles![i] ? `[${escapeMarkdown(word)}](${wikiUrl(lang, entry.articles![i]!)})` : word))
       .join(', ');
     lines.push(`\`${lang}\` ${entry.unchecked ? `*${linked}*` : linked}`);
@@ -106,11 +110,11 @@ function translations(result: Result, langs: Lang[], budget: number, links = fal
 }
 
 const isvNames = (result: Result) => result.labels.find((l) => l.lang === 'isv')?.words ?? [];
-const lemmaName = (lemma: Lemma) => standard(lemma.isv.replace(/\s*\(\d+\)$/, ''));
+const lemmaName = (lemma: Lemma, script?: Script) => standard(lemma.isv.replace(/\s*\(\d+\)$/, ''), script);
 const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 /** A homonym's number as a superscript (spasti², from the dictionary's "spasti (2)"), so two that read alike differ. */
 const homonym = (lemma: Lemma) => (/\((\d+)\)$/.exec(lemma.isv)?.[1] ?? '').replace(/\d/g, (d) => SUPERSCRIPT[Number(d)]);
-const lemmaTitle = (lemma: Lemma) => lemmaName(lemma) + homonym(lemma);
+const lemmaTitle = (lemma: Lemma, script?: Script) => lemmaName(lemma, script) + homonym(lemma);
 
 /**
  * The entry on interslavic-dictionary.com, the same link as its "Děliti se" button:
@@ -124,12 +128,12 @@ export function entryUrl(result: Result, reader?: Lang): string {
 /** With links the description is not cut: one too long breaks the limits, and the message goes without links. */
 function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   const pos = result.lemmas[0] ? partOfSpeech(result.lemmas[0], ctx.reader) : label('phrase', ctx.reader);
-  const body = translations(result, order(), DESCRIPTION_BUDGET, links);
+  const body = translations(result, order(), DESCRIPTION_BUDGET, links, ctx.script);
   const url = entryUrl(result, ctx.reader);
   // a blank line between the part of speech and the translations
   const description = `*${pos}*\n\n${body}`;
   return {
-    title: cut((isvNames(result)[0] ?? '—') + (result.lemmas[0] ? homonym(result.lemmas[0]) : ''), LIMITS.title),
+    title: cut(inScript(isvNames(result)[0] ?? '—', ctx.script) + (result.lemmas[0] ? homonym(result.lemmas[0]) : ''), LIMITS.title),
     url,
     description: links ? description : cut(description, LIMITS.description),
   };
@@ -143,10 +147,10 @@ function linkedOrPlain(build: (links: boolean) => Payload): Payload {
 }
 
 /** Menu of the results' lemmas; picking one opens its word card. */
-function wordMenu(lemmas: Lemma[], reader?: Lang) {
+function wordMenu(lemmas: Lemma[], reader?: Lang, script?: Script) {
   const options = lemmas
     .slice(0, LIMITS.selectOptions)
-    .map((l) => ({ label: cut(`${lemmaTitle(l)} (${partOfSpeech(l, reader)})`, LIMITS.optionLabel), value: l.key }));
+    .map((l) => ({ label: cut(`${lemmaTitle(l, script)} (${partOfSpeech(l, reader)})`, LIMITS.optionLabel), value: l.key }));
   return { type: 3, custom_id: 'slovo:word', options };
 }
 
@@ -176,8 +180,9 @@ function wikiButton(title: string, label: string) {
  */
 function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   const title = (lang?: Lang) => result.labels.find((l) => l.lang === lang)?.words[0];
-  const heading = title('isv') ?? title(ctx.reader) ?? title('en') ?? result.labels[0]?.words[0] ?? '—';
-  const body = translations(result, order(), WIKI_BUDGET, links);
+  const isv = title('isv');
+  const heading = (isv && inScript(isv, ctx.script)) ?? title(ctx.reader) ?? title('en') ?? result.labels[0]?.words[0] ?? '—';
+  const body = translations(result, order(), WIKI_BUDGET, links, ctx.script);
   const qid = result.id.replace(/^wd:/, '');
   const redirect = result.matched.some((m) => m.how === 'redirect');
   return {
@@ -228,7 +233,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   // several words: a menu of them; one word: a button to its forms
   const forms = lemmas.length === 1 ? formsButton(lemmas[0], ctx.reader) : undefined;
   const article = lemmas.length === 1 && lemmas[0].wiki ? wikiButton(lemmas[0].wiki, UNREVIEWED.wikipedia) : undefined;
-  if (lemmas.length > 1) components.push({ type: 1, components: [wordMenu(lemmas, ctx.reader)] });
+  if (lemmas.length > 1) components.push({ type: 1, components: [wordMenu(lemmas, ctx.reader, ctx.script)] });
   const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
@@ -241,26 +246,26 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
 }
 
 /** Word card: one lemma, all its senses, its forms. */
-export function wordPayload(card: WordCard, reader?: Lang, shared = false): Payload {
-  return linkedOrPlain((links) => wordMessage(card, reader, shared, links));
+export function wordPayload(card: WordCard, reader?: Lang, shared = false, script?: Script): Payload {
+  return linkedOrPlain((links) => wordMessage(card, reader, shared, links, script));
 }
 
-function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, links: boolean): Payload {
+function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, links: boolean, script?: Script): Payload {
   const pos = partOfSpeech(card.lemma, reader);
   const langs = order(['en', reader]);
   const senses = card.senses
     .map((sense, i) => {
       // a sense with several Interslavic names (altana, altanka) lists them as its first row
       const shownLangs = isvNames(sense).length > 1 ? order(['isv', ...langs]) : langs;
-      const words = translations(sense, shownLangs, LINE_BUDGET * 2, links).replace(/\n/g, ' · ');
+      const words = translations(sense, shownLangs, LINE_BUDGET * 2, links, script).replace(/\n/g, ' · ');
       return `[${i + 1}.](${entryUrl(sense, reader)}) ${words}`;
     })
     .join('\n');
-  const addition = card.lemma.addition ? ` ${standard(card.lemma.addition)}` : '';
+  const addition = card.lemma.addition ? ` ${standard(card.lemma.addition, script)}` : '';
   const heading = pos ? `*${pos}*\n\n` : '';
 
   const used: Marks = new Map();
-  const tables = formTables(card.paradigm, card.lemma.upos, reader, used);
+  const tables = formTables(card.paradigm, card.lemma.upos, reader, used, script);
   const fields = tables.slice(0, LIMITS.fields).map((table) => ({
     name: cut(table.title, LIMITS.fieldName),
     value: cut('```\n' + tableText(table) + '\n```', LIMITS.fieldValue),
@@ -278,7 +283,7 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
   return {
     embeds: [
       {
-        title: cut(`${lemmaTitle(card.lemma)}${addition}`, LIMITS.title),
+        title: cut(`${lemmaTitle(card.lemma, script)}${addition}`, LIMITS.title),
         ...(card.senses[0] ? { url: entryUrl(card.senses[0], reader) } : {}),
         // the part of speech in italics on its own line, as on a result card
         description: links ? `${heading}${senses}` : cut(`${heading}${senses}`, LIMITS.description),

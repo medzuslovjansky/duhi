@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { cut, onPanel, panel, parseSection, PrefsStore, type PanelOptions } from './index.ts';
+
+const opts: PanelOptions = { name: 'Duh', about: 'test', revision: { fields: [] }, translit: true, links: { terms: 'https://t', privacy: 'https://p' } };
+const ids = (p: { components: { components: Record<string, unknown>[] }[] }) =>
+  p.components.flatMap((row) => row.components.map((c) => String(c.custom_id)));
+
+test('settings: set, merge, inherit, forget', async () => {
+  const store = new PrefsStore(':memory:');
+
+  const both = { common: { script: 'cyrl' }, translit: { transliterate: true } };
+  store.setChannel('g', 'c', 'common', { script: 'cyrl' });
+  store.setChannel('g', 'c', 'translit', { transliterate: true });
+  assert.deepEqual(store.channel('g', 'c'), both);
+  // a thread without settings follows its parent; one with settings keeps its own
+  assert.deepEqual(store.channelOrParent('g', 'thread', 'c'), both);
+  store.setChannel('g', 'thread', 'common', { script: 'glag' });
+  assert.deepEqual(store.channelOrParent('g', 'thread', 'c'), { common: { script: 'glag' } });
+
+  // unset fields are removed, and an empty row goes away
+  store.setChannel('g', 'thread', 'common', { script: undefined });
+  assert.deepEqual(store.channels('g').map((c) => c.channelId), ['c']);
+
+  // a migration does not overwrite what is there
+  const migrated = { common: { script: 'latn' as const }, translit: { transliterate: true } };
+  store.addChannel('g', 'c', migrated);
+  store.addChannel('g', 'old', migrated);
+  assert.equal(store.channel('g', 'c').common?.script, 'cyrl');
+  assert.equal(store.channel('g', 'old').common?.script, 'latn');
+
+  // a channel deleted while the bots were down goes on the next start
+  store.setChannel('g', 'deleted', 'common', { script: 'glag' });
+  const unknown = Object.assign(new Error('Unknown Channel'), { code: 10003 });
+  const discord = {
+    guilds: { cache: { has: () => true } },
+    channels: { fetch: async (id: string) => (id === 'deleted' ? Promise.reject(unknown) : { id }) },
+  };
+  await store.sweep(discord, ['g']);
+  assert.deepEqual(store.channel('g', 'deleted'), {});
+  assert.equal(cut('abcdef', 4), 'abc…');
+  assert.equal(cut('a😀b', 3), 'a…'); // an emoji takes two of Discord's characters and is not split
+
+  // two bots in the server; the one that leaves takes its own section, the common one stays
+  store.present('slovo', ['g']);
+  store.joined('translit', 'g');
+  store.left('translit', 'g');
+  assert.deepEqual(store.channel('g', 'c'), { common: { script: 'cyrl' } });
+  // the other one was removed while it was down: noticed on its next start, and everything goes
+  store.present('slovo', []);
+  assert.deepEqual(store.channels('g'), []);
+
+  // stored JSON is trusted only field by field
+  assert.equal(parseSection('common', '{"script":"arab"}'), undefined);
+  assert.equal(parseSection('translit', '{"transliterate":"yes"}'), undefined);
+  assert.deepEqual(parseSection('slovo', '{"lang":"ru","x":1}'), { lang: 'ru' });
+  assert.deepEqual(parseSection('common', 'not json'), undefined);
+});
+
+test('panel: own settings for everyone, channels only with Manage Channels', () => {
+  const store = new PrefsStore(':memory:');
+  const member = { guildId: 'g', userId: 'u', channelId: 'c', canManage: () => false };
+  const admin = { ...member, userId: 'a', canManage: () => true };
+  // Manage Channels only in their own channel, not in the one picked
+  const local = { ...member, userId: 'l', canManage: (id: string) => id === 'c' };
+
+  assert.deepEqual(ids(panel(store, opts, member)), ['prefs:script:c', 'prefs:mine:c', 'prefs:forget:c']);
+  // the documents' names in the reader's language: their Discord's, else Interslavic
+  assert.match(String(panel(store, opts, { ...member, locale: 'pl' }).embeds[0].description), /\[Polityka prywatności\]\(https:\/\/p\)$/);
+  assert.match(String(panel(store, opts, { ...member, locale: 'de' }).embeds[0].description), /\[Politika servisa\]\(https:\/\/t\)/);
+  assert.ok(ids(panel(store, opts, admin)).includes('prefs:chan-script:c'));
+
+  onPanel(store, opts, member, 'prefs:script:c', ['glag']);
+  onPanel(store, opts, member, 'prefs:mine:c');
+  assert.deepEqual(store.user('u'), { common: { script: 'glag' }, translit: { transliterate: false } });
+
+  // a member's click on a channel control (an old panel, a crafted request) changes nothing
+  const refused = onPanel(store, opts, member, 'prefs:chan-tr:c')!;
+  assert.match(refused.content!, /Manage Channels/);
+  assert.deepEqual(store.channel('g', 'c'), {});
+
+  onPanel(store, opts, admin, 'prefs:chan-script:other', ['cyrl']);
+  const after = onPanel(store, opts, admin, 'prefs:chan-tr:other')!;
+  assert.deepEqual(store.channel('g', 'other'), { common: { script: 'cyrl' }, translit: { transliterate: true } });
+  // where the bot may not make webhooks, the panel says so
+  assert.match(onPanel(store, opts, { ...admin, canWebhook: () => false }, 'prefs:pick:other', ['other'])!.content!, /Manage Webhooks/);
+  assert.equal(onPanel(store, opts, { ...admin, canWebhook: () => true }, 'prefs:pick:other', ['other'])!.content, '');
+  // the panel keeps the picked channel and lists it
+  assert.ok(ids(after).includes('prefs:chan-tr:other'));
+  assert.match(String(after.embeds[1].description), /<#other> · Кирилица · avtomatična transliteracija/);
+
+  assert.match(onPanel(store, opts, local, 'prefs:chan-tr:other')!.content!, /Manage Channels/);
+  assert.ok(ids(onPanel(store, opts, local, 'prefs:chan-tr:c')!).includes('prefs:chan-tr:c'));
+  assert.equal(store.channel('g', 'other').translit?.transliterate, true);
+
+  onPanel(store, opts, member, 'prefs:forget:c');
+  assert.deepEqual(store.user('u'), {});
+  assert.equal(onPanel(store, opts, member, 'slovo:share:x'), undefined);
+});

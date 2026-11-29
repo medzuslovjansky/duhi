@@ -18,13 +18,22 @@ Each bot has a prefix; [compose.yml](../compose.yml) drops it and passes the val
 
 | Bot | Prefix |
 | --- | --- |
-| discord-spirit-latin | `LATIN_` |
+| discord-spirit-translit (formerly discord-spirit-latin) | `LATIN_` |
 | discord-spirit-slovo | `SLOVO_` |
 
 | Name | What it allows |
 | --- | --- |
 | `<PREFIX>DISCORD_TOKEN` | Acting as that bot on Discord |
 | `<PREFIX>DISCORD_APPLICATION_ID` | Nothing, it is public (a variable, not a secret) |
+
+## Data
+
+Docker volumes on the server, from [compose.yml](../compose.yml):
+
+| Volume | Holds | Losing it |
+| --- | --- | --- |
+| `prefs` | Settings of both bots: channel scripts, automatic transliteration, people's own settings | Both bots forget every setting at once |
+| `latin` | `state.db.migrated` of Duh Latinice, already moved into `prefs` | Nothing |
 
 ## Setting up a server
 

@@ -3,15 +3,20 @@
 name: duhi
 
 services:
-  latin:
+  # Duh Transliteracije, formerly Duh Latinice: same Discord application, same secrets, same data volume
+  translit:
     image: ${IMAGE:?}
-    command: node /app/packages/discord-spirit-latin/index.js
+    command: node /app/packages/discord-spirit-translit/index.js
     environment:
       DISCORD_TOKEN: ${LATIN_DISCORD_TOKEN:?}
       DISCORD_APPLICATION_ID: ${LATIN_DISCORD_APPLICATION_ID:?}
+      PREFS_DB: /prefs/prefs.db
     volumes:
       - latin:/data
+      - prefs:/prefs
     restart: unless-stopped
+    logging:
+      options: { max-size: 1m, max-file: '3' }
 
   slovo:
     image: ${IMAGE:?}
@@ -19,9 +24,14 @@ services:
     environment:
       DISCORD_TOKEN: ${SLOVO_DISCORD_TOKEN:?}
       DISCORD_APPLICATION_ID: ${SLOVO_DISCORD_APPLICATION_ID:?}
+      PREFS_DB: /prefs/prefs.db
+    volumes:
+      - prefs:/prefs
     restart: unless-stopped
     logging:
       options: { max-size: 1m, max-file: '3' }
 
 volumes:
   latin:
+  # channel and user settings, read and written by both bots
+  prefs:

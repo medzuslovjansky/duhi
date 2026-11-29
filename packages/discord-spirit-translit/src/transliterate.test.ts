@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
-import { transliterate } from './transliterate.ts';
+import { simplify, transliterate } from './transliterate.ts';
 
 describe('transliterate', () => {
   test('should return latin text unchanged', (t) => {
@@ -19,13 +19,18 @@ describe('transliterate', () => {
   });
 
   test('should simplify latin text with ě when simplify=true', (t) => {
-    const result = transliterate('lěs noć', true);
+    const result = simplify('lěs noć');
     assert.strictEqual(result, 'les noč');
   });
 
   test('should transliterate cyrillic and glagolitic text with simplify', (t) => {
-    const result = transliterate('свєт ⱄⰹⰵⱅ', true);
+    const result = simplify('свєт ⱄⰹⰵⱅ');
     assert.strictEqual(result, 'svet sjet');
   });
-});
 
+  test('should transliterate into Cyrillic and Glagolitic, leaving text already there', () => {
+    assert.strictEqual(transliterate('pozdrav světe', 'cyrl'), 'поздрав свєте');
+    assert.strictEqual(transliterate('поздрав', 'glag'), 'ⱂⱁⰸⰴⱃⰰⰲ');
+    assert.strictEqual(transliterate('поздрав', 'cyrl'), 'поздрав');
+  });
+});

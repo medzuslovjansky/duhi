@@ -12,8 +12,9 @@ RUN yarn workspaces focus --all --production
 
 FROM node:26-slim
 COPY --from=build /app /app
-# Bots keep their state in the working directory; compose.yml mounts a volume here.
-RUN install -d -o node -g node /data
+# Bots keep their state in the working directory; compose.yml mounts a volume here,
+# and the settings both bots share in /prefs.
+RUN install -d -o node -g node /data /prefs
 WORKDIR /data
 USER node
 
