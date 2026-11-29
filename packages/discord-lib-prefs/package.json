@@ -9,6 +9,9 @@
     "build": "yarn run -T tsc --noEmit",
     "test": "node --test 'src/**/*.test.ts'"
   },
+  "dependencies": {
+    "@interslavic/translit": "^0.2.1"
+  },
   "author": "Interslavic OSS <oss@interslavic.fun>",
   "license": "MIT"
 }

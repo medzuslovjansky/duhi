@@ -285,6 +285,8 @@ __metadata:
 "@interslavic/discord-lib-prefs@workspace:*, @interslavic/discord-lib-prefs@workspace:packages/discord-lib-prefs":
   version: 0.0.0-use.local
   resolution: "@interslavic/discord-lib-prefs@workspace:packages/discord-lib-prefs"
+  dependencies:
+    "@interslavic/translit": "npm:^0.2.1"
   languageName: unknown
   linkType: soft
 

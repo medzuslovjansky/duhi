@@ -8,7 +8,7 @@ Duh Slova is a Discord bot that looks up words in the Interslavic dictionary. It
 
 **What the bot keeps.** Only the settings made in `/duh-slova`, and nothing else: no queries, no messages.
 
-- Your settings, under your user ID: the script and the language you chose. Nothing is stored for you until you change one of them; «Izbrisati moje nastrojky» deletes them.
+- Your settings, under your user ID: the script and the language you chose. Nothing is stored for you until you change one of them; «Očisti moje izbory» deletes them.
 - A channel's settings, under the server and channel IDs: its script, set by someone with the Manage Channels permission.
 
 These settings are in one file shared with Duh Transliteracije, another bot of this repository, so a channel's script set in one bot holds in the other. A channel's settings are deleted when the channel is deleted, or when the last of the two bots is removed from the server. To know that, each bot keeps the IDs of the servers it is in.

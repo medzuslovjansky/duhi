@@ -65,9 +65,12 @@ test('panel: own settings for everyone, channels only with Manage Channels', () 
   const local = { ...member, userId: 'l', canManage: (id: string) => id === 'c' };
 
   assert.deepEqual(ids(panel(store, opts, member)), ['prefs:script:c', 'prefs:mine:c', 'prefs:forget:c']);
-  // the documents' names in the reader's language: their Discord's, else Interslavic
-  assert.match(String(panel(store, opts, { ...member, locale: 'pl' }).embeds[0].description), /\[Polityka prywatności\]\(https:\/\/p\)$/);
-  assert.match(String(panel(store, opts, { ...member, locale: 'de' }).embeds[0].description), /\[Politika servisa\]\(https:\/\/t\)/);
+  // Interslavic in the reader's script; links, mentions and «names» stay as written
+  assert.match(String(panel(store, opts, member).embeds[0].description), /\[Politika privatnosti\]\(https:\/\/p\)$/);
+  store.setUser('k', 'common', { script: 'cyrl' });
+  const cyrillic = { ...member, userId: 'k' };
+  assert.match(String(panel(store, opts, cyrillic).embeds[0].description), /\[Политика приватности\]\(https:\/\/p\)$/);
+  assert.match(onPanel(store, opts, cyrillic, 'prefs:chan-tr:c')!.content!, /^❌ Канал .*«Manage Channels»/);
   assert.ok(ids(panel(store, opts, admin)).includes('prefs:chan-script:c'));
 
   onPanel(store, opts, member, 'prefs:script:c', ['glag']);
