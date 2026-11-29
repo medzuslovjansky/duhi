@@ -5,7 +5,7 @@
   "description": "Discord bot that looks words up in the Interslavic dictionary",
   "type": "module",
   "scripts": {
-    "build": "yarn run -T tsc --noEmit && node esbuild.config.js && node scripts/fetch-words.ts && node src/build-db.ts dist/words.tsv dist/slovnik.db",
+    "build": "yarn run -T tsc --noEmit && node esbuild.config.js && node scripts/fetch-words.ts && node scripts/fetch-wiki.ts && node src/build-db.ts dist/words.tsv dist/slovnik.db && node src/build-wiki.ts dist/slovnik.db",
     "dev": "SLOVNIK_DB=dist/slovnik.db node --watch src/index.ts",
     "test": "node --test 'src/**/*.test.ts' && node scripts/smoke-paradigms.ts",
     "test:visual": "playwright test",

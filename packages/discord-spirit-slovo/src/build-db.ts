@@ -26,6 +26,16 @@ export const SCHEMA = `
   -- inflected form ('form', from @interslavic/morphology) and the stem ('stem')
   CREATE TABLE term (how TEXT NOT NULL, key TEXT NOT NULL, lang TEXT NOT NULL, sense INTEGER NOT NULL, word TEXT NOT NULL);
   CREATE INDEX term_by_key ON term (how, key, lang);
+  -- Wikipedia, filled by src/build-wiki.ts: article titles of Wikidata items, as Wikipedia spells them
+  CREATE TABLE wiki (qid INTEGER NOT NULL, lang TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY (qid, lang)) WITHOUT ROWID;
+  -- what a query is compared with: a folded title without its disambiguation bracket, or a folded redirect
+  CREATE TABLE wiki_key (key TEXT NOT NULL, lang TEXT NOT NULL, qid INTEGER NOT NULL, redirect INTEGER NOT NULL,
+    PRIMARY KEY (key, lang, qid)) WITHOUT ROWID;
+  -- dictionary nouns whose name is the title of an Interslavic Wikipedia article
+  CREATE TABLE lemma_wiki (lemma TEXT PRIMARY KEY, title TEXT NOT NULL) WITHOUT ROWID;
+  -- translations (label rows) named exactly like one article of their language's Wikipedia: its title
+  CREATE TABLE label_wiki (sense INTEGER NOT NULL, lang TEXT NOT NULL, ord INTEGER NOT NULL, title TEXT NOT NULL,
+    PRIMARY KEY (sense, lang, ord)) WITHOUT ROWID;
 `;
 
 /** A leading `!` or `#` (`!вода`) marks an unchecked machine translation. */

@@ -22,6 +22,24 @@ const CASES: [string, LabelKey][] = [
   ['Voc', 'caseVoc'],
 ];
 
+/**
+ * Cases in the order a reader's school grammar lists them, so that the Czech `1.pád`…`7.pád` come
+ * in their numbers. Interslavic and English keep the dictionary's order, which pairs the cases that
+ * often share a form (Nom/Acc, Gen/Loc).
+ */
+const EAST_POLISH = ['Nom', 'Gen', 'Dat', 'Acc', 'Ins', 'Loc', 'Voc'];
+const CZECH_SOUTH = ['Nom', 'Gen', 'Dat', 'Acc', 'Voc', 'Loc', 'Ins'];
+const CASE_ORDER: Partial<Record<Lang, string[]>> = {
+  ru: EAST_POLISH, be: EAST_POLISH, uk: EAST_POLISH, pl: EAST_POLISH, bg: EAST_POLISH, mk: EAST_POLISH,
+  cs: CZECH_SOUTH, sk: CZECH_SOUTH, hr: CZECH_SOUTH, sr: CZECH_SOUTH,
+  sl: ['Nom', 'Gen', 'Dat', 'Acc', 'Loc', 'Ins', 'Voc'],
+};
+
+function casesFor(lang?: Lang): [string, LabelKey][] {
+  const order = lang && CASE_ORDER[lang];
+  return order ? order.map((c) => CASES.find(([name]) => name === c)!) : CASES;
+}
+
 // Conjugation rows are named by personal pronouns (dictionary entries ja, ty, on, my, vy, oni).
 const PERSONS: [string, string, string][] = [
   ['1', 'Sing', 'ja'],
@@ -78,7 +96,7 @@ function cell(tokens: Token[], when: Feats, used: Marks): string {
  * where a single wide table would wrap.
  */
 function caseTables(tokens: Token[], columns: Column[], used: Marks, lang?: Lang): FormTable[] {
-  const cases = CASES.filter(([c]) => tokens.some((t) => feats(t).Case === c));
+  const cases = casesFor(lang).filter(([c]) => tokens.some((t) => feats(t).Case === c));
   return columns
     .filter((column) => tokens.some((t) => fits(t, column.when)))
     .map((column) => ({

@@ -1,10 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
 import { stem } from '@interslavic/stemmer';
-import { fold, type Lang } from './lang.ts';
+import { bare, fold, LANGS, letters, type Lang } from './lang.ts';
 import { paradigm } from './paradigm.ts';
-import type { Labels, Lemma, Match, Result, Search, WordCard } from './search.types.ts';
+import { WIKI_RESULTS, type Labels, type Lemma, type Match, type Result, type Search, type WordCard } from './search.types.ts';
 
-const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4 };
+const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4, redirect: 5 };
 const MAX_RESULTS = 25;
 const MAX_SUGGESTIONS = 25;
 /** Rows read per kind of match. */
@@ -43,7 +43,8 @@ export class SqliteSearch implements Search {
       if (isv) add(this.terms('form', '=', key, ['isv']), 'form');
       if (isv && !key.includes(' ')) add(this.terms('stem', '=', stem(key), ['isv']), 'stem');
     }
-    if (matches.size < MAX_RESULTS) {
+    // words that only start like the query, when it names no word, form or stem: вода is voda, not also водач
+    if (matches.size === 0) {
       for (const [key, langs] of this.keys(query, lang)) {
         if (key.length >= 2) add(this.terms('exact', 'prefix', key, langs), 'prefix');
       }
@@ -68,7 +69,54 @@ export class SqliteSearch implements Search {
       )
       .slice(0, MAX_RESULTS);
 
-    return order.map(({ sense, list }) => this.result(sense, list));
+    const results = order.map(({ sense, list }) => this.result(sense, list));
+    // Wikipedia only when the dictionary has no word of that name, form or stem: a prefix or a guess is not an answer.
+    if (results.some((r) => RANK[r.matched[0].how] <= RANK.stem)) return results;
+    // a name Wikipedia knows beats the dictionary's guesses: Krakow is the city, not krajowy or kratko
+    const wiki = this.wikipedia(query, lang);
+    return wiki.length ? wiki : results;
+  }
+
+  /** Wikidata items whose article title (without its bracket) or a redirect folds to the query. */
+  wikipedia(query: string, lang?: Lang): Result[] {
+    const hits = new Map<number, Match[]>();
+    if (letters(bare(query)) < 2) return [];
+    // a bracket is not part of a title's key (Avgust (měsec) is found as avgust)
+    for (const [key, langs] of this.keys(bare(query), lang)) {
+      // with a language: titles in it, redirects in any (a redirect is kept in one language only)
+      const langClause = langs.length ? ` AND (lang IN (${langs.map(() => '?').join(', ')}) OR redirect = 1)` : '';
+      const rows = this
+        .prepare(`SELECT qid, lang, redirect FROM wiki_key WHERE key = ?${langClause} LIMIT ${ROWS}`)
+        .all(key, ...langs) as { qid: number; lang: Lang; redirect: number }[];
+      for (const { qid, lang, redirect } of rows) {
+        const list = hits.get(qid) ?? [];
+        list.push({ lang, word: query.trim(), how: redirect ? 'redirect' : 'exact' });
+        hits.set(qid, list);
+      }
+    }
+    const items = [...hits].map(([qid, matched]) => {
+      const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Lang; title: string }[];
+      const labels: Labels = rows
+        .sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang))
+        // each title is its own article
+        .map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
+      matched = matched.sort((a, b) => RANK[a.how] - RANK[b.how]).map((m) => ({ ...m, word: m.how === 'exact' ? labels.find((l) => l.lang === m.lang)!.words[0] : m.word }));
+      // a whole title (Puchar UEFA) above one matched only without its bracket (Puchar UEFA (1977/1978))
+      const whole = matched.some((m) => m.how !== 'exact' || fold(m.word, m.lang) === fold(query, m.lang));
+      return { qid, whole, result: { id: `wd:Q${qid}`, source: 'wikipedia' as const, labels, matched, lemmas: [] } };
+    });
+    // the item known in more languages first (Albert Einstein, not einsteinium), then a whole title,
+    // then a title before a redirect
+    return items
+      .sort(
+        (a, b) =>
+          b.result.labels.length - a.result.labels.length ||
+          Number(b.whole) - Number(a.whole) ||
+          RANK[a.result.matched[0].how] - RANK[b.result.matched[0].how] ||
+          a.qid - b.qid,
+      )
+      .slice(0, WIKI_RESULTS)
+      .map((item) => item.result);
   }
 
   async suggest(prefix: string, lang?: Lang): Promise<string[]> {
@@ -83,15 +131,15 @@ export class SqliteSearch implements Search {
   }
 
   async word(lemmaKey: string): Promise<WordCard | undefined> {
-    const lemma = this.prepare('SELECT key, isv, upos, xpos, addition FROM lemma WHERE key = ?').get(lemmaKey) as
-      | Lemma
-      | undefined;
+    const lemma = this
+      .prepare('SELECT l.key, l.isv, l.upos, l.xpos, l.addition, w.title AS wiki FROM lemma l LEFT JOIN lemma_wiki w ON w.lemma = l.key WHERE l.key = ?')
+      .get(lemmaKey) as Lemma | undefined;
     if (!lemma) return undefined;
     const senses = this.prepare('SELECT sense FROM sense_lemma WHERE lemma = ? ORDER BY sense').all(lemmaKey) as {
       sense: number;
     }[];
     return {
-      lemma: { ...lemma },
+      lemma: plain(lemma),
       senses: senses.map(({ sense }) => this.result(sense, [])),
       paradigm: paradigm(lemma),
     };
@@ -143,24 +191,32 @@ export class SqliteSearch implements Search {
   }
 
   private result(sense: number, matched: Match[]): Result {
-    const rows = this.prepare('SELECT lang, word, checked FROM label WHERE sense = ? ORDER BY lang, ord').all(sense) as {
-      lang: Lang;
-      word: string;
-      checked: number;
-    }[];
+    const rows = this
+      .prepare(
+        'SELECT l.lang, l.word, l.checked, w.title FROM label l ' +
+          'LEFT JOIN label_wiki w ON w.sense = l.sense AND w.lang = l.lang AND w.ord = l.ord WHERE l.sense = ? ORDER BY l.lang, l.ord',
+      )
+      .all(sense) as { lang: Lang; word: string; checked: number; title: string | null }[];
     const labels: Labels = [];
-    for (const { lang, word, checked } of rows) {
+    for (const { lang, word, checked, title } of rows) {
       const entry = labels.find((l) => l.lang === lang) ?? (labels.push({ lang, words: [] }), labels.at(-1)!);
+      if (title) (entry.articles ??= [])[entry.words.length] = title;
       entry.words.push(word);
       if (!checked) entry.unchecked = true;
     }
     const lemmas = this
       .prepare(
-        'SELECT l.key, l.isv, l.upos, l.xpos, l.addition FROM sense_lemma s JOIN lemma l ON l.key = s.lemma WHERE s.sense = ? ORDER BY s.ord',
+        'SELECT l.key, l.isv, l.upos, l.xpos, l.addition, w.title AS wiki FROM sense_lemma s JOIN lemma l ON l.key = s.lemma ' +
+          'LEFT JOIN lemma_wiki w ON w.lemma = l.key WHERE s.sense = ? ORDER BY s.ord',
       )
       .all(sense) as unknown as Lemma[];
-    return { id: `steen:${sense}`, source: 'dictionary', labels, matched, lemmas: lemmas.map((l) => ({ ...l })) };
+    return { id: `steen:${sense}`, source: 'dictionary', labels, matched, lemmas: lemmas.map(plain) };
   }
+}
+
+/** A lemma row as a plain object, without `wiki` when the noun has no article. */
+function plain({ wiki, ...lemma }: Lemma): Lemma {
+  return wiki ? { ...lemma, wiki } : { ...lemma };
 }
 
 /** Number of languages with the best kind of match. */

@@ -1,16 +1,16 @@
-exports[`messages 1`] = `
+exports[`Wikipedia messages 1`] = `
 {
-  "results вода": {
+  "results Kraków": {
+    "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
       {
-        "title": "voda",
-        "url": "https://interslavic-dictionary.com/?text=id2537&lang=isv-ru",
-        "description": "*существительное, женский род*\\n\`bg\` вода\\n\`ru\` вода\\n\`en\` water\\n\`be\` вада\\n\`uk\` вода\\n\`pl\` woda\\n\`cs\` voda\\n\`sk\` voda\\n\`sl\` *voda*\\n\`hr\` voda\\n\`sr\` вода\\n\`mk\` вода"
-      },
-      {
-        "title": "provodnik",
-        "url": "https://interslavic-dictionary.com/?text=id22256&lang=isv-ru",
-        "description": "*существительное, мужской род, одуш.*\\n\`bg\` водач\\n\`ru\` проводник, гид, путеводитель\\n\`en\` guide\\n\`be\` правадыр, гід, даведнік\\n\`uk\` провідник, гід, путівник\\n\`pl\` przewodnik\\n\`cs\` průvodce\\n\`sk\` sprievodca\\n\`sl\` vodič\\n\`hr\` vodič\\n\`sr\` водич\\n\`mk\` водач"
+        "title": "Krakov",
+        "url": "https://www.wikidata.org/wiki/Q31487",
+        "color": 10660273,
+        "description": "\`isv\` [Krakov](https://isv.wikipedia.org/wiki/Krakov)\\n\`en\` [Kraków](https://en.wikipedia.org/wiki/Kraków)\\n\`ru\` [Краков](https://ru.wikipedia.org/wiki/Краков)\\n\`be\` [Кракаў](https://be.wikipedia.org/wiki/Кракаў)\\n\`uk\` [Краків](https://uk.wikipedia.org/wiki/Краків)\\n\`pl\` [Kraków](https://pl.wikipedia.org/wiki/Kraków)\\n\`cs\` [Krakov](https://cs.wikipedia.org/wiki/Krakov)\\n\`sk\` [Krakov](https://sk.wikipedia.org/wiki/Krakov)\\n\`sl\` [Krakov](https://sl.wikipedia.org/wiki/Krakov)\\n\`hr\` [Krakov](https://hr.wikipedia.org/wiki/Krakov)\\n\`sr\` [Краков](https://sr.wikipedia.org/wiki/Краков)\\n\`mk\` [Краков](https://mk.wikipedia.org/wiki/Краков)\\n\`bg\` [Краков](https://bg.wikipedia.org/wiki/Краков)",
+        "footer": {
+          "text": "Wikidata Q31487 (CC0)"
+        }
       }
     ],
     "components": [
@@ -18,24 +18,184 @@ exports[`messages 1`] = `
         "type": 1,
         "components": [
           {
-            "type": 3,
-            "custom_id": "slovo:word",
-            "options": [
-              {
-                "label": "voda (существительное, женский род)",
-                "value": "voda|NOUN"
-              },
-              {
-                "label": "provodnik (существительное, мужской род, одуш.)",
-                "value": "provodnik (1)|NOUN"
-              }
-            ]
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share::Kraków",
+            "label": "Pokaži vsim"
           }
         ]
-      },
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "results Gdańsk": {
+    "content": "**🌐 Najdeno v Vikipediji**",
+    "embeds": [
+      {
+        "title": "Гданьск",
+        "url": "https://www.wikidata.org/wiki/Q1792",
+        "color": 10660273,
+        "description": "\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
+        "footer": {
+          "text": "Wikidata Q1792 (CC0)"
+        }
+      }
+    ],
+    "components": [
       {
         "type": 1,
         "components": [
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share::Gdańsk",
+            "label": "Pokaži vsim"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "results Данциг": {
+    "content": "**🌐 Najdeno v Vikipediji**",
+    "embeds": [
+      {
+        "title": "Гданьск",
+        "url": "https://www.wikidata.org/wiki/Q1792",
+        "color": 10660273,
+        "description": "\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
+        "footer": {
+          "text": "Wikidata Q1792 (CC0) · redirekt: Wikipedia (CC BY-SA 4.0)"
+        }
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share::Данциг",
+            "label": "Pokaži vsim"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "results Mars": {
+    "content": "**🌐 Najdeno v Vikipediji**",
+    "embeds": [
+      {
+        "title": "Марс",
+        "url": "https://www.wikidata.org/wiki/Q111",
+        "color": 10660273,
+        "description": "\`en\` [Mars](https://en.wikipedia.org/wiki/Mars)\\n\`ru\` [Марс](https://ru.wikipedia.org/wiki/Марс)\\n\`be\` [Марс](https://be.wikipedia.org/wiki/Марс)\\n\`uk\` [Марс (планета)](https://uk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`pl\` [Mars](https://pl.wikipedia.org/wiki/Mars)\\n\`cs\` [Mars (planeta)](https://cs.wikipedia.org/wiki/Mars_%28planeta%29)\\n\`sk\` [Mars](https://sk.wikipedia.org/wiki/Mars)\\n\`sl\` [Mars](https://sl.wikipedia.org/wiki/Mars)\\n\`hr\` [Mars](https://hr.wikipedia.org/wiki/Mars)\\n\`sr\` [Марс](https://sr.wikipedia.org/wiki/Марс)\\n\`mk\` [Марс (планета)](https://mk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`bg\` [Марс](https://bg.wikipedia.org/wiki/Марс)",
+        "footer": {
+          "text": "Wikidata Q111 (CC0)"
+        }
+      },
+      {
+        "title": "Марс (мифология)",
+        "url": "https://www.wikidata.org/wiki/Q112",
+        "color": 10660273,
+        "description": "\`en\` [Mars (mythology)](https://en.wikipedia.org/wiki/Mars_%28mythology%29)\\n\`ru\` [Марс (мифология)](https://ru.wikipedia.org/wiki/Марс_%28мифология%29)\\n\`be\` [Марс (міфалогія)](https://be.wikipedia.org/wiki/Марс_%28міфалогія%29)\\n\`uk\` [Марс (міфологія)](https://uk.wikipedia.org/wiki/Марс_%28міфологія%29)\\n\`pl\` [Mars (mitologia)](https://pl.wikipedia.org/wiki/Mars_%28mitologia%29)\\n\`cs\` [Mars (mytologie)](https://cs.wikipedia.org/wiki/Mars_%28mytologie%29)\\n\`sk\` [Mars (boh)](https://sk.wikipedia.org/wiki/Mars_%28boh%29)\\n\`sl\` [Mars (mitologija)](https://sl.wikipedia.org/wiki/Mars_%28mitologija%29)\\n\`hr\` [Mars (mitologija)](https://hr.wikipedia.org/wiki/Mars_%28mitologija%29)\\n\`sr\` [Марс (бог)](https://sr.wikipedia.org/wiki/Марс_%28бог%29)\\n\`mk\` [Марс (митологија)](https://mk.wikipedia.org/wiki/Марс_%28митологија%29)\\n\`bg\` [Марс (бог)](https://bg.wikipedia.org/wiki/Марс_%28бог%29)",
+        "footer": {
+          "text": "Wikidata Q112 (CC0)"
+        }
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share::Mars",
+            "label": "Pokaži vsim"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "word kniga|NOUN": {
+    "embeds": [
+      {
+        "title": "kniga",
+        "url": "https://interslavic-dictionary.com/?text=id1981&lang=isv-pl",
+        "description": "*rzeczownik, rodzaj żeński*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
+        "fields": [
+          {
+            "name": "liczba pojedyncza",
+            "value": "\`\`\`\\nMian.  kniga\\nDop.   knigy\\nCel.   knigě\\nBier.  knigu\\nNarz.  knigoju\\nMiej.  knigě\\nWoł.   knigo\\n\`\`\`",
+            "inline": false
+          },
+          {
+            "name": "liczba mnoga",
+            "value": "\`\`\`\\nMian.  knigy\\nDop.   knig\\nCel.   knigam\\nBier.  knigy\\nNarz.  knigami\\nMiej.  knigah\\nWoł.   knigy\\n\`\`\`",
+            "inline": false
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "url": "https://isv.wikipedia.org/wiki/Kniga",
+            "label": "Vikipedija"
+          },
+          {
+            "type": 2,
+            "style": 2,
+            "custom_id": "slovo:share-word:kniga|NOUN",
+            "label": "Pokaži vsim"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  }
+}
+`;
+
+exports[`messages 1`] = `
+{
+  "results вода": {
+    "content": "**📖 Najdeno v slovniku**",
+    "embeds": [
+      {
+        "title": "voda",
+        "url": "https://interslavic-dictionary.com/?text=id2537&lang=isv-ru",
+        "description": "*существительное, женский род*\\n\\n\`isv\` voda\\n\`en\` water\\n\`ru\` вода\\n\`be\` вада\\n\`uk\` вода\\n\`pl\` woda\\n\`cs\` voda\\n\`sk\` voda\\n\`sl\` *voda*\\n\`hr\` voda\\n\`sr\` вода\\n\`mk\` вода\\n\`bg\` вода"
+      }
+    ],
+    "components": [
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 1,
+            "custom_id": "slovo:word:voda|NOUN",
+            "label": "Склонение"
+          },
           {
             "type": 2,
             "style": 2,
@@ -50,16 +210,17 @@ exports[`messages 1`] = `
     }
   },
   "results spasti": {
+    "content": "**📖 Najdeno v slovniku**",
     "embeds": [
       {
-        "title": "spasti",
+        "title": "spasti¹",
         "url": "https://interslavic-dictionary.com/?text=id5660&lang=isv-ru",
-        "description": "*глагол, совершенного вида*\\n\`ru\` спасть, упасть\\n\`en\` fall down\\n\`be\` спасці, сысці, адлегчы, зваліцца, упасці, паваліцца\\n\`uk\` спасти, впасти\\n\`pl\` spaść\\n\`cs\` spadnout\\n\`sk\` spadnúť\\n\`sl\` *pasti*\\n\`hr\` pasti\\n\`sr\` пасти\\n\`mk\` падна, опадна\\n\`bg\` падна"
+        "description": "*глагол, совершенного вида*\\n\\n\`isv\` spasti\\n\`en\` fall down\\n\`ru\` спасть, упасть\\n\`be\` спасці, сысці, адлегчы, зваліцца, упасці, паваліцца\\n\`uk\` спасти, впасти\\n\`pl\` spaść\\n\`cs\` spadnout\\n\`sk\` spadnúť\\n\`sl\` *pasti*\\n\`hr\` pasti\\n\`sr\` пасти\\n\`mk\` падна, опадна\\n\`bg\` падна"
       },
       {
-        "title": "spasti",
+        "title": "spasti²",
         "url": "https://interslavic-dictionary.com/?text=id21150&lang=isv-ru",
-        "description": "*глагол, совершенного вида*\\n\`ru\` спасти\\n\`en\` save, rescue\\n\`be\` выратаваць, уратаваць, паратаваць, адратаваць\\n\`uk\` врятувати\\n\`pl\` ocalić, wybawić\\n\`cs\` zachránit, spasit\\n\`sk\` zachrániť, spasiť\\n\`sl\` *rešiti*\\n\`hr\` spasiti\\n\`sr\` спасти\\n\`mk\` спаси, зачува\\n\`bg\` спася"
+        "description": "*глагол, совершенного вида*\\n\\n\`isv\` spasti\\n\`en\` save, rescue\\n\`ru\` спасти\\n\`be\` выратаваць, уратаваць, паратаваць, адратаваць\\n\`uk\` врятувати\\n\`pl\` ocalić, wybawić\\n\`cs\` zachránit, spasit\\n\`sk\` zachrániť, spasiť\\n\`sl\` *rešiti*\\n\`hr\` spasiti\\n\`sr\` спасти\\n\`mk\` спаси, зачува\\n\`bg\` спася"
       }
     ],
     "components": [
@@ -71,11 +232,11 @@ exports[`messages 1`] = `
             "custom_id": "slovo:word",
             "options": [
               {
-                "label": "spasti (глагол, совершенного вида)",
+                "label": "spasti¹ (глагол, совершенного вида)",
                 "value": "spasti (1)|VERB"
               },
               {
-                "label": "spasti (глагол, совершенного вида)",
+                "label": "spasti² (глагол, совершенного вида)",
                 "value": "spasti (2)|VERB"
               }
             ]
@@ -109,18 +270,18 @@ exports[`messages 1`] = `
   "word kamenj|NOUN": {
     "embeds": [
       {
-        "title": "kamenj — rzeczownik, rodzaj męski",
+        "title": "kamenj",
         "url": "https://interslavic-dictionary.com/?text=id1313&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) \`en\` stone · \`pl\` kamień",
+        "description": "*rzeczownik, rodzaj męski*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) \`en\` stone · \`pl\` kamień",
         "fields": [
           {
             "name": "liczba pojedyncza",
-            "value": "\`\`\`\\nMian.  kamenj/kamen*\\nBier.  kamenj/kamen*\\nDop.   kamenja/kamene*\\nMiej.  kamenju/kameni*\\nCel.   kamenju/kameni*\\nNarz.  kamenjem/kamenem*\\nWoł.   kamenju/kamen*\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  kamenj/kamen*\\nDop.   kamenja/kamene*\\nCel.   kamenju/kameni*\\nBier.  kamenj/kamen*\\nNarz.  kamenjem/kamenem*\\nMiej.  kamenju/kameni*\\nWoł.   kamenju/kamen*\\n\`\`\`",
             "inline": false
           },
           {
             "name": "liczba mnoga",
-            "value": "\`\`\`\\nMian.  kamenje/kameni*\\nBier.  kamenje/kameni*\\nDop.   kamenjev/kamenev*\\nMiej.  kamenjah/kamenah*\\nCel.   kamenjam/kamenam*\\nNarz.  kamenjami/kamenami*\\nWoł.   kamenje/kameni*\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  kamenje/kameni*\\nDop.   kamenjev/kamenev*\\nCel.   kamenjam/kamenam*\\nBier.  kamenje/kameni*\\nNarz.  kamenjami/kamenami*\\nMiej.  kamenjah/kamenah*\\nWoł.   kamenje/kameni*\\n\`\`\`",
             "inline": false
           },
           {
@@ -151,9 +312,9 @@ exports[`messages 1`] = `
   "word pisati|VERB": {
     "embeds": [
       {
-        "title": "pisati (piše) — czasownik, niedokonany",
+        "title": "pisati (piše)",
         "url": "https://interslavic-dictionary.com/?text=id141&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) \`en\` write · \`pl\` pisać",
+        "description": "*czasownik, niedokonany*\\n\\n[1.](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) \`en\` write · \`pl\` pisać",
         "fields": [
           {
             "name": "bezokolicznik",
@@ -203,28 +364,28 @@ exports[`messages 1`] = `
   "word dobry|ADJ": {
     "embeds": [
       {
-        "title": "dobry — przymiotnik",
+        "title": "dobry",
         "url": "https://interslavic-dictionary.com/?text=id1144&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) \`en\` good · \`pl\` dobry",
+        "description": "*przymiotnik*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) \`en\` good · \`pl\` dobry",
         "fields": [
           {
             "name": "rodzaj męski",
-            "value": "\`\`\`\\nMian.  dobry\\nBier.  dobrogo/dobry\\nDop.   dobrogo\\nMiej.  dobrom\\nCel.   dobromu\\nNarz.  dobrym\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobry\\nDop.   dobrogo\\nCel.   dobromu\\nBier.  dobrogo/dobry\\nNarz.  dobrym\\nMiej.  dobrom\\n\`\`\`",
             "inline": false
           },
           {
             "name": "rodzaj nijaki",
-            "value": "\`\`\`\\nMian.  dobro\\nBier.  dobro\\nDop.   dobrogo\\nMiej.  dobrom\\nCel.   dobromu\\nNarz.  dobrym\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobro\\nDop.   dobrogo\\nCel.   dobromu\\nBier.  dobro\\nNarz.  dobrym\\nMiej.  dobrom\\n\`\`\`",
             "inline": false
           },
           {
             "name": "rodzaj żeński",
-            "value": "\`\`\`\\nMian.  dobra\\nBier.  dobru\\nDop.   dobroj\\nMiej.  dobroj\\nCel.   dobroj\\nNarz.  dobroju\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobra\\nDop.   dobroj\\nCel.   dobroj\\nBier.  dobru\\nNarz.  dobroju\\nMiej.  dobroj\\n\`\`\`",
             "inline": false
           },
           {
             "name": "liczba mnoga",
-            "value": "\`\`\`\\nMian.  dobri/dobre\\nBier.  dobryh/dobre\\nDop.   dobryh\\nMiej.  dobryh\\nCel.   dobrym\\nNarz.  dobrymi\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobri/dobre\\nDop.   dobryh\\nCel.   dobrym\\nBier.  dobryh/dobre\\nNarz.  dobrymi\\nMiej.  dobryh\\n\`\`\`",
             "inline": false
           },
           {
@@ -255,13 +416,13 @@ exports[`messages 1`] = `
   "word on|PRON": {
     "embeds": [
       {
-        "title": "on (jego, jemu, njim) — zaimek",
+        "title": "on (jego, jemu, njim)",
         "url": "https://interslavic-dictionary.com/?text=id2150&lang=isv-pl",
-        "description": "[1.](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) \`en\` he · \`pl\` on",
+        "description": "*zaimek*\\n\\n[1.](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) \`en\` he · \`pl\` on",
         "fields": [
           {
             "name": "rodzaj męski",
-            "value": "\`\`\`\\nMian.  on\\nBier.  jego/njego/go*\\nDop.   jego/njego\\nMiej.  njem\\nCel.   jemu/njemu/mu*\\nNarz.  jim/njim\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  on\\nDop.   jego/njego\\nCel.   jemu/njemu/mu*\\nBier.  jego/njego/go*\\nNarz.  jim/njim\\nMiej.  njem\\n\`\`\`",
             "inline": false
           },
           {

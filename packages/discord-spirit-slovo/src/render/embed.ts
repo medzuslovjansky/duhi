@@ -1,6 +1,6 @@
 import { label, partOfSpeech, UNREVIEWED } from '../labels.ts';
 import { LANGS, standard, type Lang } from '../lang.ts';
-import type { Lemma, Result, WordCard } from '../search.types.ts';
+import { WIKI_RESULTS, type Lemma, type Result, type WordCard } from '../search.types.ts';
 import { formTables, tableText, VARIANTS, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
 
@@ -19,16 +19,23 @@ export const LIMITS = {
   selectOptions: 25,
   optionLabel: 100,
   buttonLabel: 80,
+  buttonsPerRow: 5,
+  rows: 5,
+  url: 512,
 } as const;
 
 /** Results per message; a narrower query reaches the rest. */
 export const RESULTS_SHOWN = 5;
 const DESCRIPTION_BUDGET = 900;
+/** Colour of a Wikipedia item, so it does not look like a dictionary entry (Wikipedia's grey). */
+const WIKI_COLOR = 0xa2a9b1;
+const WIKI_BUDGET = 500;
 const LINE_BUDGET = 200;
 
 export interface Embed {
   title?: string;
   url?: string;
+  color?: number;
   description?: string;
   fields?: { name: string; value: string; inline?: boolean }[];
   footer?: { text: string };
@@ -53,28 +60,57 @@ export interface ResultsContext {
 const cut = (text: string, max: number) => ([...text].length <= max ? text : [...text].slice(0, max - 1).join('') + '…');
 
 /** Translation languages in display order: the query's, the reader's, then dictionary order. */
-function order(first: (Lang | undefined)[]): Lang[] {
-  const head = first.filter((l): l is Lang => !!l && l !== 'isv');
-  return [...new Set([...head, ...LANGS.filter((l) => l !== 'isv')])];
+/** The languages of a card, always in the dictionary's column order: isv, en, ru, be, uk, pl, … */
+function order(only?: (Lang | undefined)[]): Lang[] {
+  return only ? LANGS.filter((l) => only.includes(l)) : [...LANGS];
 }
 
-function translations(result: Result, langs: Lang[], budget: number): string {
+/**
+ * An article of a language's Wikipedia. Discord takes Unicode in a link as it is; only what would
+ * end the link or the path is encoded: space as _, and ( ) ? # %.
+ */
+export function wikiUrl(lang: Lang, title: string): string {
+  const path = title.replace(/ /g, '_').replace(/[()?#%]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `https://${lang}.wikipedia.org/wiki/${path}`;
+}
+
+/** Text as Markdown that shows it as it is, inside a link's brackets. */
+export const escapeMarkdown = (text: string) => text.replace(/[[\]*_`\\]/g, '\\$&');
+
+/**
+ * Translations, one line per language, as many as the budget holds. With `links`, a word with a known
+ * article of its language's Wikipedia is a link to it; what fits is counted without the links, so a
+ * message shows the same words either way.
+ */
+function translations(result: Result, langs: Lang[], budget: number, links = false): string {
   const lines: string[] = [];
   let used = 0;
   for (const lang of langs) {
     const entry = result.labels.find((l) => l.lang === lang);
     if (!entry?.words.length) continue;
-    const text = cut(entry.words.join(', '), LINE_BUDGET - 10);
+    const whole = entry.words.join(', ');
+    const text = cut(whole, LINE_BUDGET - 10);
     const line = `\`${lang}\` ${entry.unchecked ? `*${text}*` : text}`;
     if (used + line.length + 1 > budget) break;
-    lines.push(line);
     used += line.length + 1;
+    if (!links || !entry.articles || text !== whole) {
+      lines.push(line);
+      continue;
+    }
+    const linked = entry.words
+      .map((word, i) => (entry.articles![i] ? `[${escapeMarkdown(word)}](${wikiUrl(lang, entry.articles![i]!)})` : word))
+      .join(', ');
+    lines.push(`\`${lang}\` ${entry.unchecked ? `*${linked}*` : linked}`);
   }
   return lines.join('\n');
 }
 
 const isvNames = (result: Result) => result.labels.find((l) => l.lang === 'isv')?.words ?? [];
 const lemmaName = (lemma: Lemma) => standard(lemma.isv.replace(/\s*\(\d+\)$/, ''));
+const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+/** A homonym's number as a superscript (spasti², from the dictionary's "spasti (2)"), so two that read alike differ. */
+const homonym = (lemma: Lemma) => (/\((\d+)\)$/.exec(lemma.isv)?.[1] ?? '').replace(/\d/g, (d) => SUPERSCRIPT[Number(d)]);
+const lemmaTitle = (lemma: Lemma) => lemmaName(lemma) + homonym(lemma);
 
 /**
  * The entry on interslavic-dictionary.com, the same link as its "Děliti se" button:
@@ -85,23 +121,32 @@ export function entryUrl(result: Result, reader?: Lang): string {
   return `https://interslavic-dictionary.com/?text=id${id}&lang=isv-${reader ?? 'en'}`;
 }
 
-function resultEmbed(result: Result, ctx: ResultsContext): Embed {
-  const matchedLang = result.matched[0]?.lang;
+/** With links the description is not cut: one too long breaks the limits, and the message goes without links. */
+function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   const pos = result.lemmas[0] ? partOfSpeech(result.lemmas[0], ctx.reader) : label('phrase', ctx.reader);
-  const body = translations(result, order([ctx.lang, matchedLang, ctx.reader]), DESCRIPTION_BUDGET);
+  const body = translations(result, order(), DESCRIPTION_BUDGET, links);
   const url = entryUrl(result, ctx.reader);
+  // a blank line between the part of speech and the translations
+  const description = `*${pos}*\n\n${body}`;
   return {
-    title: cut(isvNames(result).join(', ') || '—', LIMITS.title),
+    title: cut((isvNames(result)[0] ?? '—') + (result.lemmas[0] ? homonym(result.lemmas[0]) : ''), LIMITS.title),
     url,
-    description: cut(`*${pos}*\n${body}`, LIMITS.description),
+    description: links ? description : cut(description, LIMITS.description),
   };
+}
+
+/** A message with the translations linked to Wikipedia, unless that breaks a limit or leaves something out. */
+function linkedOrPlain(build: (links: boolean) => Payload): Payload {
+  const plain = build(false);
+  const linked = build(true);
+  return limitProblems(linked).length || linked.embeds.length !== plain.embeds.length ? plain : linked;
 }
 
 /** Menu of the results' lemmas; picking one opens its word card. */
 function wordMenu(lemmas: Lemma[], reader?: Lang) {
   const options = lemmas
     .slice(0, LIMITS.selectOptions)
-    .map((l) => ({ label: cut(`${lemmaName(l)} (${partOfSpeech(l, reader)})`, LIMITS.optionLabel), value: l.key }));
+    .map((l) => ({ label: cut(`${lemmaTitle(l)} (${partOfSpeech(l, reader)})`, LIMITS.optionLabel), value: l.key }));
   return { type: 3, custom_id: 'slovo:word', options };
 }
 
@@ -112,23 +157,68 @@ function formsButton(lemma: Lemma, reader?: Lang) {
   return { type: 2, style: 1, custom_id: `slovo:word:${lemma.key}`, label: cut(title, LIMITS.buttonLabel) };
 }
 
+/** An article of the Interslavic Wikipedia; every character outside [A-Za-z0-9-._~()!*] is percent-encoded. */
+export function isvWikiUrl(title: string): string {
+  return `https://isv.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_')).replace(/'/g, '%27')}`;
+}
+
+/** A link button to an isv article; none when the URL is over Discord's limit. */
+function wikiButton(title: string, label: string) {
+  const url = isvWikiUrl(title);
+  if (url.length > LIMITS.url) return undefined;
+  return { type: 2, style: 5, url, label: cut(label, LIMITS.buttonLabel) };
+}
+
+/**
+ * A Wikipedia item: titled by its Interslavic title, else by the one in the reader's language, else the
+ * English one; the title links to the Wikidata item. The titles of every language follow, each a link
+ * to its article. The line above the results already says they come from Wikipedia.
+ */
+function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
+  const title = (lang?: Lang) => result.labels.find((l) => l.lang === lang)?.words[0];
+  const heading = title('isv') ?? title(ctx.reader) ?? title('en') ?? result.labels[0]?.words[0] ?? '—';
+  const body = translations(result, order(), WIKI_BUDGET, links);
+  const qid = result.id.replace(/^wd:/, '');
+  const redirect = result.matched.some((m) => m.how === 'redirect');
+  return {
+    title: cut(heading, LIMITS.title),
+    url: `https://www.wikidata.org/wiki/${qid}`,
+    color: WIKI_COLOR,
+    description: links ? body : cut(body, LIMITS.description),
+    footer: { text: `Wikidata ${qid} (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
+  };
+}
+
 function shareButton(customId: string) {
   if (customId.length > LIMITS.customId) return undefined;
   return { type: 2, style: 2, custom_id: customId, label: UNREVIEWED.showAll };
 }
 
-/** Results of a query. */
+const notFound = (reader?: Lang) => `**${label('resultsNotFound', reader)}**\n${label('resultsNotFoundMessage', reader)}`;
+
+/** Results of a query: dictionary results first, then Wikipedia items, if find() gave any. */
 export function resultsPayload(results: Result[], ctx: ResultsContext): Payload {
+  return linkedOrPlain((links) => resultsMessage(results, ctx, links));
+}
+
+function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
   if (results.length === 0) {
     return {
-      content: `**${label('resultsNotFound', ctx.reader)}**\n${label('resultsNotFoundMessage', ctx.reader)}`,
+      content: notFound(ctx.reader),
       embeds: [],
       components: [],
       allowed_mentions: { parse: [] },
     };
   }
-  const shown = results.slice(0, RESULTS_SHOWN);
-  const embeds = shown.map((r) => resultEmbed(r, ctx));
+  const dictionary = results.filter((r) => r.source === 'dictionary');
+  const shown = dictionary.slice(0, RESULTS_SHOWN);
+  const embeds = shown.map((r) => resultEmbed(r, ctx, links));
+  // Wikipedia after the dictionary, as far as the message limits allow
+  for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
+    const embed = wikiEmbed(item, ctx, links);
+    if (embeds.length >= LIMITS.embeds || embedChars([...embeds, embed]) > LIMITS.embedTotal) break;
+    embeds.push(embed);
+  }
 
   const components: Payload['components'] = [];
   const seen = new Set<string>();
@@ -137,26 +227,37 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
     .filter((l) => !seen.has(l.key) && seen.add(l.key) && `slovo:word:${l.key}`.length <= LIMITS.customId);
   // several words: a menu of them; one word: a button to its forms
   const forms = lemmas.length === 1 ? formsButton(lemmas[0], ctx.reader) : undefined;
+  const article = lemmas.length === 1 && lemmas[0].wiki ? wikiButton(lemmas[0].wiki, UNREVIEWED.wikipedia) : undefined;
   if (lemmas.length > 1) components.push({ type: 1, components: [wordMenu(lemmas, ctx.reader)] });
   const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
-  const buttons = [forms, share].filter((b) => b !== undefined);
+  const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
 
-  return { embeds, components, allowed_mentions: { parse: [] } };
+  // where the results come from, above them
+  const wikipedia = embeds.length > shown.length;
+  // find() gives the dictionary's results or Wikipedia's, never both
+  const found = wikipedia ? UNREVIEWED.foundInWikipedia : UNREVIEWED.foundInDictionary;
+  return { content: `**${found}**`, embeds, components, allowed_mentions: { parse: [] } };
 }
 
 /** Word card: one lemma, all its senses, its forms. */
 export function wordPayload(card: WordCard, reader?: Lang, shared = false): Payload {
+  return linkedOrPlain((links) => wordMessage(card, reader, shared, links));
+}
+
+function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, links: boolean): Payload {
   const pos = partOfSpeech(card.lemma, reader);
-  const langs = order(['en', reader]).slice(0, reader && reader !== 'en' ? 2 : 1);
+  const langs = order(['en', reader]);
   const senses = card.senses
     .map((sense, i) => {
-      const synonyms = isvNames(sense).filter((name) => name !== lemmaName(card.lemma));
-      const words = translations(sense, langs, LINE_BUDGET * 2).replace(/\n/g, ' · ');
-      return `[${i + 1}.](${entryUrl(sense, reader)}) ${words}${synonyms.length ? ` (${synonyms.join(', ')})` : ''}`;
+      // a sense with several Interslavic names (altana, altanka) lists them as its first row
+      const shownLangs = isvNames(sense).length > 1 ? order(['isv', ...langs]) : langs;
+      const words = translations(sense, shownLangs, LINE_BUDGET * 2, links).replace(/\n/g, ' · ');
+      return `[${i + 1}.](${entryUrl(sense, reader)}) ${words}`;
     })
     .join('\n');
   const addition = card.lemma.addition ? ` ${standard(card.lemma.addition)}` : '';
+  const heading = pos ? `*${pos}*\n\n` : '';
 
   const used: Marks = new Map();
   const tables = formTables(card.paradigm, card.lemma.upos, reader, used);
@@ -172,18 +273,31 @@ export function wordPayload(card: WordCard, reader?: Lang, shared = false): Payl
   }
 
   const share = shared ? undefined : shareButton(`slovo:share-word:${card.lemma.key}`);
+  const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, UNREVIEWED.wikipedia) : undefined;
+  const buttons = [article, share].filter((b) => b !== undefined);
   return {
     embeds: [
       {
-        title: cut(`${lemmaName(card.lemma)}${addition} — ${pos}`, LIMITS.title),
+        title: cut(`${lemmaTitle(card.lemma)}${addition}`, LIMITS.title),
         ...(card.senses[0] ? { url: entryUrl(card.senses[0], reader) } : {}),
-        description: cut(senses, LIMITS.description),
+        // the part of speech in italics on its own line, as on a result card
+        description: links ? `${heading}${senses}` : cut(`${heading}${senses}`, LIMITS.description),
         fields,
       },
     ],
-    components: share ? [{ type: 1, components: [share] }] : [],
+    components: buttons.length ? [{ type: 1, components: buttons }] : [],
     allowed_mentions: { parse: [] },
   };
+}
+
+/** Characters Discord counts towards the 6000 of a message's embeds. */
+function embedChars(embeds: Embed[]): number {
+  let total = 0;
+  for (const e of embeds) {
+    total += (e.title ?? '').length + (e.description ?? '').length + (e.footer?.text ?? '').length;
+    for (const f of e.fields ?? []) total += f.name.length + f.value.length;
+  }
+  return total;
 }
 
 /** Violations of the limits above. */
@@ -191,22 +305,27 @@ export function limitProblems(payload: Payload): string[] {
   const problems: string[] = [];
   if ((payload.content ?? '').length > LIMITS.content) problems.push('content');
   if (payload.embeds.length > LIMITS.embeds) problems.push('embeds');
-  let total = 0;
+  const total = embedChars(payload.embeds);
   for (const e of payload.embeds) {
-    total += (e.title ?? '').length + (e.description ?? '').length + (e.footer?.text ?? '').length;
     if ((e.title ?? '').length > LIMITS.title) problems.push('title');
     if ((e.description ?? '').length > LIMITS.description) problems.push('description');
     if ((e.fields ?? []).length > LIMITS.fields) problems.push('fields');
+    if ((e.footer?.text ?? '').length > LIMITS.footer) problems.push('footer');
     for (const f of e.fields ?? []) {
-      total += f.name.length + f.value.length;
       if (f.name.length > LIMITS.fieldName) problems.push('field name');
       if (f.value.length > LIMITS.fieldValue) problems.push('field value');
     }
   }
   if (total > LIMITS.embedTotal) problems.push(`embed total ${total}`);
+  if (payload.components.length > LIMITS.rows) problems.push('rows');
   for (const row of payload.components) {
+    if (row.components.length > LIMITS.buttonsPerRow) problems.push('buttons per row');
     for (const c of row.components) {
-      if (String(c.custom_id).length > LIMITS.customId) problems.push('custom_id');
+      if (c.style === 5) {
+        // a link button: a URL, no custom_id
+        if (c.custom_id !== undefined || !/^https:\/\/[^\s]+$/.test(String(c.url)) || String(c.url).length > LIMITS.url) problems.push('link');
+      } else if (!c.custom_id || String(c.custom_id).length > LIMITS.customId) problems.push('custom_id');
+      if (typeof c.label === 'string' && [...c.label].length > LIMITS.buttonLabel) problems.push('button label');
       if (Array.isArray(c.options) && c.options.length > LIMITS.selectOptions) problems.push('select options');
     }
   }

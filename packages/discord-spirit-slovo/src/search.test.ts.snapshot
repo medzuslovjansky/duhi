@@ -58,11 +58,59 @@ exports[`suggestions 1`] = `
 }
 `;
 
+exports[`what Wikipedia adds 1`] = `
+{
+  "Kraków": [
+    "wd:Q31487 wikipedia Krakov [isv:Krakov:exact en:Kraków:exact pl:Kraków:exact]"
+  ],
+  "Krakow": [
+    "wd:Q31487 wikipedia Krakov [isv:Krakov:exact en:Kraków:exact pl:Kraków:exact]"
+  ],
+  "Gdańsk": [
+    "wd:Q1792 wikipedia - [cs:Gdaňsk:exact en:Gdańsk:exact pl:Gdańsk:exact sk:Gdansk:exact sl:Gdansk:exact]"
+  ],
+  "Пушкин": [
+    "wd:Q7200 wikipedia - [ru:Пушкин:redirect cs:Пушкин:redirect]",
+    "wd:Q7947 wikipedia - [bg:Пушкин (град):exact ru:Пушкин (город):exact sr:Пушкин (град):exact]"
+  ],
+  "Пушкин (ru)": [
+    "wd:Q7200 wikipedia - [ru:Пушкин:redirect]",
+    "wd:Q7947 wikipedia - [ru:Пушкин (город):exact]"
+  ],
+  "Чешская Республика (ru)": [
+    "wd:Q213 wikipedia Čehija [ru:Чешская Республика:redirect]"
+  ],
+  "ČR": [
+    "wd:Q213 wikipedia Čehija [ru:ČR:redirect]"
+  ],
+  "fjodor dostojevskij": [
+    "wd:Q991 wikipedia Фјодор Достојевскиј [isv:Фјодор Достојевскиј:exact]"
+  ],
+  "Mars": [
+    "wd:Q111 wikipedia - [cs:Mars (planeta):exact en:Mars:exact hr:Mars:exact pl:Mars:exact sk:Mars:exact sl:Mars:exact]",
+    "wd:Q112 wikipedia - [cs:Mars (mytologie):exact en:Mars (mythology):exact hr:Mars (mitologija):exact pl:Mars (mitologia):exact sk:Mars (boh):exact sl:Mars (mitologija):exact]"
+  ],
+  "Kijów (pl)": [
+    "wd:Q1899 wikipedia Кыјев [pl:Kijów:exact]"
+  ],
+  "Данциг": [
+    "wd:Q1792 wikipedia - [ru:Данциг:redirect]"
+  ],
+  "Puchar UEFA (pl)": [
+    "wd:Q18760 wikipedia - [pl:Puchar UEFA:redirect]",
+    "wd:Q164020 wikipedia - [pl:Puchar UEFA (1977/1978):exact]",
+    "wd:Q239660 wikipedia - [pl:Puchar UEFA (2003/2004):exact]"
+  ],
+  "Kopernik": [
+    "wd:Q619 wikipedia Mikołaj Kopernik [cs:Kopernik:redirect]"
+  ]
+}
+`;
+
 exports[`what each query finds 1`] = `
 {
   "вода": [
-    "steen:2537 voda [bg:вода:exact mk:вода:exact ru:вода:exact sr:вода:exact uk:вода:exact isv:voda:stem]",
-    "steen:22256 provodnik [bg:водач:prefix mk:водач:prefix]"
+    "steen:2537 voda [bg:вода:exact mk:вода:exact ru:вода:exact sr:вода:exact uk:вода:exact isv:voda:stem]"
   ],
   "voda": [
     "steen:2537 voda [cs:voda:exact hr:voda:exact isv:voda:exact sk:voda:exact sl:voda:exact]"
@@ -79,8 +127,7 @@ exports[`what each query finds 1`] = `
     "steen:32703 pojiti [en:water:exact]"
   ],
   "ključ": [
-    "steen:2240 ključ [hr:ključ:exact isv:ključ:exact sl:ključ:exact]",
-    "steen:788 kljuvati [hr:kljucati:prefix]"
+    "steen:2240 ključ [hr:ključ:exact isv:ključ:exact sl:ključ:exact]"
   ],
   "spasti": [
     "steen:5660 spasti [isv:spasti:exact]",
@@ -108,15 +155,10 @@ exports[`what each query finds 1`] = `
     "steen:27858 muška [cs:muška (živ.):fuzzy isv:muška:fuzzy sk:muška (živ.):fuzzy pl:muszka (fauna):fuzzy]"
   ],
   "Вода": [
-    "steen:2537 voda [bg:вода:exact mk:вода:exact ru:вода:exact sr:вода:exact uk:вода:exact isv:voda:stem]",
-    "steen:22256 provodnik [bg:водач:prefix mk:водач:prefix]"
+    "steen:2537 voda [bg:вода:exact mk:вода:exact ru:вода:exact sr:вода:exact uk:вода:exact isv:voda:stem]"
   ],
   "vod": [
-    "steen:2537 voda [isv:voda:form cs:voda:prefix hr:voda:prefix sk:voda:prefix sl:voda:prefix]",
-    "steen:2536 voditi [cs:vodit:prefix sk:vodiť:prefix hr:voditi:prefix isv:voditi:prefix sl:voditi:prefix]",
-    "steen:36769 vodny [hr:voden:prefix sl:voden:prefix cs:vodní:prefix isv:vodny:prefix sk:vodný:prefix]",
-    "steen:22258 provodnik [cs:vodič (elek.):prefix hr:vodič:prefix sk:vodič (elek.):prefix]",
-    "steen:22256 provodnik [hr:vodič:prefix sl:vodič:prefix]"
+    "steen:2537 voda [isv:voda:form]"
   ],
   "xqzw": [],
   "ⰲⱁⰴⰰ": [

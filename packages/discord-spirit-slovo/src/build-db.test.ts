@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import { SCHEMA } from './build-db.ts';
+import { buildWiki, TITLES_HEADER } from './build-wiki.ts';
 import { migrate } from './vendor/migrate.cjs';
 import { db, dump, rows } from './__fixtures__/sample.ts';
 
@@ -41,4 +44,55 @@ test('a leading ! marks an unchecked translation', () => {
   const unchecked = db.prepare("SELECT word FROM label WHERE sense = 198 AND lang = 'sl'").get() as { word: string };
   assert.equal(unchecked.word, 'glasba');
   assert.equal((db.prepare("SELECT checked FROM label WHERE sense = 198 AND lang = 'sl'").get() as { checked: number }).checked, 0);
+});
+
+test('wiki tables', (t) => {
+  t.assert.snapshot({
+    wiki: dump('SELECT * FROM wiki WHERE qid IN (213, 1792) ORDER BY qid, lang'),
+    wiki_key: dump('SELECT * FROM wiki_key WHERE qid IN (213, 1792) ORDER BY qid, redirect, lang, key'),
+    lemma_wiki: dump('SELECT * FROM lemma_wiki ORDER BY lemma'),
+  });
+});
+
+test('dropped from Wikipedia: other languages, disambiguation pages, Latin redirects of sr, redirects that repeat a key of the item', () => {
+  assert.deepEqual(dump('SELECT title FROM wiki WHERE qid = 416308'), [], 'Kopernik (disambiguation)');
+  assert.deepEqual(dump("SELECT DISTINCT lang FROM wiki WHERE lang NOT IN ('isv','en','ru','be','uk','pl','cs','sk','sl','hr','sr','mk','bg')"), []);
+  assert.deepEqual(dump("SELECT key FROM wiki_key WHERE lang = 'sr' AND redirect = 1 AND key GLOB '*[a-z]*'"), []);
+  assert.deepEqual(dump('SELECT key, qid FROM wiki_key GROUP BY key, qid HAVING count(*) > 1 AND sum(redirect) > 0'), []);
+});
+
+test('a changed dataset fails the build', async () => {
+  const header = TITLES_HEADER.join('\t');
+  const fresh = () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(SCHEMA);
+    return db;
+  };
+  await assert.rejects(buildWiki(fresh(), ['qid\tisv\ten'], []), /header changed/);
+  await assert.rejects(buildWiki(fresh(), [header], ['<html>']), /not qid, lang, title/);
+});
+
+test('a translation links to the one article of its name in its language, unless the sense agrees on another', async () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(SCHEMA);
+  const label = db.prepare('INSERT INTO label VALUES (?, ?, ?, ?, 1)');
+  // sense 1: steel; sense 2: a word two articles of cs are named after; sense 3: a verb named like the article
+  const sense = db.prepare('INSERT INTO sense VALUES (?, ?, ?)');
+  sense.run(1, 'n.', 'NOUN');
+  sense.run(2, 'n.', 'NOUN');
+  sense.run(3, 'v.', 'VERB');
+  for (const [lang, word] of [['en', 'steel'], ['ru', 'сталь'], ['uk', 'сталь'], ['pl', 'stal']]) label.run(1, lang, 0, word);
+  label.run(2, 'cs', 0, 'ocel');
+  label.run(3, 'en', 0, 'steel');
+  const header = TITLES_HEADER.join('\t');
+  const row = (qid: string, cells: Record<string, string>) => TITLES_HEADER.map((c) => (c === 'qid' ? qid : (cells[c] ?? ''))).join('\t');
+  await buildWiki(db, [
+    header,
+    row('Q1', { isv: 'Stalj', en: 'Steel', ru: 'Сталь', uk: 'Сталь', cs: 'Ocel' }),
+    row('Q2', { isv: 'Stal (film)', pl: 'Stal' }),
+    row('Q3', { isv: 'Ocel (film)', cs: 'Ocel (film)' }),
+  ], []);
+  const links = db.prepare('SELECT sense, lang, title FROM label_wiki ORDER BY sense, lang').all().map((r) => `${r.sense} ${r.lang} ${r.title}`);
+  // pl stal is only the film: dropped, three languages agree on Steel; cs ocel names two articles: no link; a verb: no link
+  assert.deepEqual(links, ['1 en Steel', '1 ru Сталь', '1 uk Сталь']);
 });

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { limitProblems, resultsPayload, wordPayload } from './render/embed.ts';
+import { escapeMarkdown, isvWikiUrl, limitProblems, resultsPayload, wikiUrl, wordPayload, type Payload } from './render/embed.ts';
+import { label } from './labels.ts';
+import type { Lang } from './lang.ts';
 import type { Result } from './search.types.ts';
-import { db, QUERIES, search } from './__fixtures__/sample.ts';
+import { db, QUERIES, search, WIKI_QUERIES } from './__fixtures__/sample.ts';
 
 test('messages', async (t) => {
   const messages: Record<string, unknown> = {};
@@ -20,7 +22,7 @@ test('unchecked translations are in italics', async () => {
 });
 
 test('within Discord limits for every query and every lemma of the sample', async () => {
-  for (const [q, lang] of QUERIES) {
+  for (const [q, lang] of [...QUERIES, ...WIKI_QUERIES]) {
     for (const reader of [undefined, 'ru', 'pl'] as const) {
       assert.deepEqual(limitProblems(resultsPayload(await search.find(q, lang as never), { query: q, reader })), [], q);
     }
@@ -46,4 +48,132 @@ test('overlong data is cut, not sent', () => {
 
 test('mentions are never parsed', async () => {
   assert.deepEqual(resultsPayload(await search.find('@everyone'), { query: '@everyone' }).allowed_mentions, { parse: [] });
+});
+
+const links = (payload: Payload) =>
+  payload.components.flatMap((row) => row.components).filter((c) => c.style === 5).map((c) => `${c.label} ${c.url}`);
+
+test('Wikipedia messages', async (t) => {
+  const messages: Record<string, unknown> = {};
+  for (const q of ['Kraków', 'Gdańsk', 'Данциг', 'Mars']) messages[`results ${q}`] = resultsPayload(await search.find(q), { query: q, reader: 'ru' });
+  messages['word kniga|NOUN'] = wordPayload((await search.word('kniga|NOUN'))!, 'pl');
+  t.assert.snapshot(messages);
+});
+
+test('only Wikipedia found it: said so, labelled and attributed', async () => {
+  const payload = resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'pl' });
+  assert.equal(payload.content, '**🌐 Najdeno v Vikipediji**', 'not "nothing found, try another word"');
+  assert.notEqual(payload.embeds[0].color, undefined, 'not coloured like a dictionary entry');
+  assert.equal(payload.embeds[0].url, 'https://www.wikidata.org/wiki/Q1792', 'the title links to the Wikidata item');
+  assert.match(payload.embeds[0].footer!.text, /^Wikidata Q1792 \(CC0\).*CC BY-SA 4\.0/, 'a redirect is CC BY-SA');
+  assert.doesNotMatch(resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk' }).embeds[0].footer!.text, /BY-SA/);
+  assert.deepEqual(links(payload), [], 'Gdańsk has no isv article: no link, no invented isv name');
+  assert.equal(payload.embeds[0].title, 'Gdańsk', 'no isv article: the title in the reader\'s language');
+  assert.equal(resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'en' }).embeds[0].title, 'Gdańsk');
+  assert.doesNotMatch(payload.embeds[0].description!, /`isv`/, 'no Interslavic row without an isv article');
+  // the dictionary's column order, whatever the reader's language
+  assert.match(payload.embeds[0].description!, /^`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)\n`be` /);
+});
+
+test('a link to the isv article: a row on a Wikipedia item, a button on a noun of exactly that name', async () => {
+  const krakow = resultsPayload(await search.find('Kraków'), { query: 'Kraków' });
+  assert.deepEqual(links(krakow), [], 'the isv row links to the article; no button repeats it');
+  assert.match(krakow.embeds[0].description!, /`isv` \[Krakov\]\(https:\/\/isv\.wikipedia\.org\/wiki\/Krakov\)/);
+  assert.deepEqual(links(wordPayload((await search.word('kniga|NOUN'))!)), ['Vikipedija https://isv.wikipedia.org/wiki/Kniga']);
+  assert.deepEqual(links(resultsPayload(await search.find('kniga', 'isv'), { query: 'kniga' })), ['Vikipedija https://isv.wikipedia.org/wiki/Kniga']);
+  assert.deepEqual(links(wordPayload((await search.word('kamenj|NOUN'))!)), []);
+});
+
+test('isv article URLs', () => {
+  for (const title of ['Фјодор Достојевскиј', "Mars (planeta)", 'AC/DC', 'C#', 'Kto? Čto?', '100%', "O'Brien", 'a_b']) {
+    const url = isvWikiUrl(title);
+    assert.match(url, /^https:\/\/isv\.wikipedia\.org\/wiki\/[A-Za-z0-9\-._~()!*%]+$/, title);
+    assert.equal(decodeURIComponent(url.slice('https://isv.wikipedia.org/wiki/'.length)).replace(/_/g, ' '), title.replace(/_/g, ' '));
+  }
+});
+
+test('Wikipedia items stay within the limits next to five long dictionary results', async () => {
+  const long = 'w'.repeat(3000);
+  const result = {
+    id: 'steen:1', source: 'dictionary' as const, lemmas: [],
+    labels: [{ lang: 'isv' as const, words: [long] }, ...(['en', 'ru', 'pl', 'cs'] as const).map((lang) => ({ lang, words: [long, long] }))],
+    matched: [{ lang: 'en' as const, word: long, how: 'prefix' as const }],
+  };
+  const items = await search.wikipedia('Mars');
+  const longItem = { ...items[0], labels: items[0].labels.map((l) => ({ ...l, words: ['я'.repeat(300)] })), matched: [{ lang: 'ru' as const, word: 'q', how: 'redirect' as const }] };
+  assert.deepEqual(limitProblems(resultsPayload([...Array(5).fill(result), longItem, ...items], { query: 'q' })), []);
+});
+
+test('Wikipedia URLs of translations: Unicode as it is; space, ( ) ? # % encoded', () => {
+  assert.equal(wikiUrl('ru', 'Сталь'), 'https://ru.wikipedia.org/wiki/Сталь');
+  assert.equal(wikiUrl('cs', 'Mars (planeta)'), 'https://cs.wikipedia.org/wiki/Mars_%28planeta%29');
+  assert.equal(wikiUrl('en', "O'Brien?"), "https://en.wikipedia.org/wiki/O'Brien%3F");
+  assert.equal(wikiUrl('en', 'C# 100%'), 'https://en.wikipedia.org/wiki/C%23_100%25');
+  assert.equal(wikiUrl('pl', 'Książka'), 'https://pl.wikipedia.org/wiki/Książka');
+});
+
+test('a linked translation shows as it is written', () => {
+  assert.equal(escapeMarkdown('a_b *c* [d] `e` \\f'), 'a\\_b \\*c\\* \\[d\\] \\`e\\` \\\\f');
+  const result: Result = {
+    id: 'steen:1', source: 'dictionary', matched: [{ lang: 'en', word: 'x', how: 'exact' }], lemmas: [],
+    labels: [
+      { lang: 'isv', words: ['x'] },
+      { lang: 'en', words: ['C_[x]', 'plain'], articles: ['C (x)'] },
+      { lang: 'pl', words: ['stal'], unchecked: true, articles: ['Stal'] },
+    ],
+  };
+  const description = resultsPayload([result], { query: 'x' }).embeds[0].description!;
+  assert.match(description, /`en` \[C\\_\\\[x\\\]\]\(https:\/\/en\.wikipedia\.org\/wiki\/C_%28x%29\), plain/);
+  assert.match(description, /`pl` \*\[stal\]\(https:\/\/pl\.wikipedia\.org\/wiki\/Stal\)\*/, 'unchecked stays italic');
+});
+
+test('translations link to Wikipedia on result and word cards', async () => {
+  const [kniga] = await search.find('kniga', 'isv');
+  assert.match(resultsPayload([kniga], { query: 'kniga', reader: 'pl' }).embeds[0].description!, /`pl` \[książka\]\(https:\/\/pl\.wikipedia\.org\/wiki\/Książka\)/);
+  assert.match(wordPayload((await search.word('kniga|NOUN'))!, 'pl').embeds[0].description!, /\[book\]\(https:\/\/en\.wikipedia\.org\/wiki\/Book\)/);
+});
+
+test('a message the links would push over a limit goes without them, its words unchanged', () => {
+  const words = Array.from({ length: 6 }, (_, i) => `słowo${i}`);
+  const linked: Result = {
+    id: 'steen:1', source: 'dictionary', matched: [{ lang: 'en', word: 'x', how: 'exact' }], lemmas: [],
+    labels: [{ lang: 'isv' as const, words: ['x'] }, ...(['en', 'ru', 'be', 'uk', 'pl', 'cs', 'sk', 'sl', 'hr', 'sr', 'mk', 'bg'] as const).map((lang) => ({
+      lang, words, articles: words.map((w) => `${w} ${'ą'.repeat(60)}`),
+    }))],
+  };
+  const plain: Result = { ...linked, labels: linked.labels.map(({ articles, ...rest }) => rest) };
+  const payload = resultsPayload(Array(5).fill(linked), { query: 'x' });
+  assert.deepEqual(limitProblems(payload), []);
+  assert.deepEqual(payload, resultsPayload(Array(5).fill(plain), { query: 'x' }));
+  // with three languages it fits, with its links
+  const short = { ...linked, labels: linked.labels.slice(0, 4) };
+  assert.match(resultsPayload([short], { query: 'x' }).embeds[0].description!, /wikipedia\.org/);
+});
+
+test('cases come in the order of the reader\'s grammar', async () => {
+  const card = (await search.word('voda|NOUN'))!;
+  const firstColumn = (reader: Lang) =>
+    wordPayload(card, reader).embeds[0].fields![0].value.split('\n').slice(1, -1).map((row) => row.split(/\s{2,}/)[0]);
+  assert.deepEqual(firstColumn('cs').slice(0, 4), ['1.pád', '2.pád', '3.pád', '4.pád']);
+  assert.deepEqual(firstColumn('isv').slice(0, 3), [label('caseNom', 'isv'), label('caseAcc', 'isv'), label('caseGen', 'isv')]);
+});
+
+test('a result card: the Interslavic names as a row of their own, then the dictionary\'s column order', async () => {
+  const payload = resultsPayload(await search.find('voda'), { query: 'voda', lang: 'pl', reader: 'pl' });
+  assert.equal(payload.content, '**📖 Najdeno v slovniku**');
+  const rows = payload.embeds[0].description!.split('\n').slice(2).map((row) => row.match(/^`(\w+)`/)?.[1]);
+  assert.deepEqual(rows.slice(0, 3), ['isv', 'en', 'ru']);
+});
+
+test('a word card lists a sense\'s other Interslavic names as an isv row, not in brackets', async () => {
+  const payload = wordPayload((await search.word('vladati|VERB'))!, 'ru');
+  assert.match(payload.embeds[0].description!, /`isv` vladati \(\+5\), vladěti \(\+5\) · `en` /);
+  assert.doesNotMatch(payload.embeds[0].description!, /\) \(vladěti/);
+});
+
+test('a Wikipedia card without an isv article is titled in the reader\'s language, else in English', async () => {
+  const title = async (reader?: Lang) => resultsPayload(await search.find('Mars'), { query: 'Mars', reader }).embeds[1].title;
+  assert.equal(await title('pl'), 'Mars (mitologia)');
+  assert.equal(await title('en'), 'Mars (mythology)');
+  assert.equal(await title(undefined), 'Mars (mythology)');
 });
