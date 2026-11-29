@@ -1,37 +1,26 @@
 {
-  "name": "@interslavic/discord-spirit-latin",
-  "version": "1.0.2",
-  "description": "Discord bot that provides Latin script transliteration for Cyrillic and Glagolitic messages",
+  "name": "@interslavic/discord-spirit-translit",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Discord bot that writes Interslavic messages in the channel's script: Latin, Cyrillic or Glagolitic",
   "main": "index.js",
   "type": "module",
-  "bin": "index.js",
-  "files": [
-    "index.js"
-  ],
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch src/index.ts",
     "build": "yarn run -T tsc --noEmit && node esbuild.config.js",
-    "test": "node --test src/**/*.test.ts",
+    "test": "node --test 'src/**/*.test.ts'",
     "clean": "rm -f index.js"
   },
-  "keywords": [
-    "discord",
-    "bot",
-    "interslavic",
-    "transliteration",
-    "cyrillic",
-    "glagolitic",
-    "latin"
-  ],
   "author": "Interslavic OSS <oss@interslavic.fun>",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/medzuslovjansky/duhi.git",
-    "directory": "packages/discord-spirit-latin"
+    "directory": "packages/discord-spirit-translit"
   },
   "dependencies": {
+    "@interslavic/discord-lib-prefs": "workspace:*",
     "@interslavic/translit": "^0.2.1",
     "@types/unist": "^3.0.3",
     "discord.js": "^14.27.0",
@@ -41,8 +30,5 @@
     "retext-stringify": "^4.0.0",
     "retext-syntax-urls": "^4.0.0",
     "unified": "^11.0.5"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

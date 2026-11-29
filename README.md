@@ -11,7 +11,7 @@ Interslavic bots for Discord.
 
 | Bot | What it does | User ID |
 | --- | --- | --- |
-| [![Add discord-spirit-latin to Discord](https://img.shields.io/badge/discord--spirit--latin-5865F2?logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1430518339821895750&scope=bot+applications.commands&permissions=84992) | Replies to Cyrillic and Glagolitic messages with the same text in Latin letters. [Commands](#discord-spirit-latin) | `1430518339821895750` |
+| [![Add discord-spirit-translit to Discord](https://img.shields.io/badge/discord--spirit--translit-5865F2?logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1430518339821895750&scope=bot+applications.commands&permissions=275414862848) | Writes messages in the channel's script, Latin, Cyrillic or Glagolitic, under the author's name. Formerly Duh Latinice. [Commands](#discord-spirit-translit) · [Terms](packages/discord-spirit-translit/TERMS.md) · [Privacy](packages/discord-spirit-translit/PRIVACY.md) | `1430518339821895750` |
 | [![Add discord-spirit-slovo to Discord](https://img.shields.io/badge/discord--spirit--slovo-5865F2?logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1441016941358878760&scope=bot+applications.commands) | Looks words up in the [Interslavic dictionary](https://interslavic-dictionary.com), from Interslavic or from any language it translates into. [Commands](#discord-spirit-slovo) · [Terms](packages/discord-spirit-slovo/TERMS.md) · [Privacy](packages/discord-spirit-slovo/PRIVACY.md) | `1441016941358878760` |
 
 These bots are used on the [official Interslavic Discord server](https://discord.com/invite/n3saqm27QW).
@@ -21,15 +21,15 @@ Problems and ideas: [open an issue](https://github.com/medzuslovjansky/duhi/issu
 
 ## Commands
 
-### discord-spirit-latin
+### discord-spirit-translit
 
-Silent until turned on in a channel. All commands need the Manage Channels permission.
+Silent until automatic transliteration is turned on for a channel in `/duh-transliteracije`. In such a channel, a message not written in the channel's script is posted again in it, under the author's name and avatar (Discord marks it APP); the original stays. Without the Manage Webhooks permission the bot replies to the message instead.
 
 | Command | Effect |
 | --- | --- |
-| `/enable` | Turns the bot on in the current channel |
-| `/disable` | Turns it off |
-| `/status` | Tells whether it is on |
+| `/duh-transliteracije` | Settings and the running version. Everyone: their own script, and whether their messages are transliterated. Manage Channels: each channel's script and automatic transliteration. |
+| `/translit tekst:<text> [pismo:<script>]` | The text in another script, visible only to you, with a menu to switch scripts |
+| «Transliterovati» (message menu → Apps) | Someone else's message in your script, visible only to you |
 
 ### discord-spirit-slovo
 
@@ -38,6 +38,9 @@ Replies are visible only to the person who asked; a button posts the reply to th
 | Command | Effect |
 | --- | --- |
 | `/gledaj tekst:<word> [jezyk:<language>]` | Finds the word in the dictionary, in any language or in the one given. Suggestions appear while typing. |
+| `/duh-slova` | Settings and the running version: your script and language; with Manage Channels, each channel's script |
+
+Interslavic words come in your script; a reply posted to the channel, in the channel's. The two bots share these settings: a channel's script set in one is the script in the other.
 
 Picking a word under the results opens its card: every meaning and the table of forms.
 

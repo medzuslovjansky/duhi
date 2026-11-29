@@ -15,6 +15,7 @@ function localized(key: LabelKey) {
 const SCOPE = { integration_types: [0], contexts: [0] };
 
 export const COMMANDS = [
+  { type: 1, name: 'duh-slova', description: 'Nastrojky i versija Duha Slova', ...SCOPE },
   {
     type: 1,
     name: 'gledaj',

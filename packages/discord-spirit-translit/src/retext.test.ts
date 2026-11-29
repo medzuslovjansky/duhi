@@ -68,4 +68,16 @@ https://news.rs/articles/српски-језик`
 
     assert.strictEqual(result, 'i čisla tož: 1234 i 19 knig, https://example.com/a·b tak ,kako,');
   });
+
+  test('should write Latin text in Cyrillic for a Cyrillic channel, keeping URLs and Cyrillic words', async () => {
+    const input = 'Pozdrav, pogledajte https://example.com/novina i слово';
+    assert.strictEqual(await transliterateWithUrlPreservation(input, 'cyrl'), 'Поздрав, погледајте https://example.com/novina и слово');
+    assert.strictEqual(await transliterateWithUrlPreservation('Поздрав', 'cyrl'), 'Поздрав');
+  });
+
+  test('should transliterate balanced text too when asked to (the /translit command)', async () => {
+    const input = 'hello хелло';
+    assert.strictEqual(await transliterateWithUrlPreservation(input), input);
+    assert.strictEqual(await transliterateWithUrlPreservation(input, 'latn', true), 'hello hello');
+  });
 });

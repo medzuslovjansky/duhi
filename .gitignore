@@ -127,6 +127,7 @@ credentials.json
 
 # Bot storage
 state.db
+prefs.db*
 
 # Mac
 .DS_Store

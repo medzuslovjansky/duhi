@@ -2,6 +2,17 @@ exports[`command definitions 1`] = `
 [
   {
     "type": 1,
+    "name": "duh-slova",
+    "description": "Nastrojky i versija Duha Slova",
+    "integration_types": [
+      0
+    ],
+    "contexts": [
+      0
+    ]
+  },
+  {
+    "type": 1,
     "name": "gledaj",
     "description": "Slovnik medžuslovjanskogo jezyka",
     "description_localizations": {

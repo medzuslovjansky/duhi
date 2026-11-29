@@ -1,4 +1,5 @@
 import { transliterate } from '@interslavic/translit';
+import type { Script } from '@interslavic/discord-lib-prefs';
 
 /** Languages in the order of the dictionary's columns. */
 export const LANGS = ['isv', 'en', 'ru', 'be', 'uk', 'pl', 'cs', 'sk', 'sl', 'hr', 'sr', 'mk', 'bg'] as const;
@@ -25,10 +26,18 @@ export const ENDONYMS: Record<Lang, string> = {
   bg: 'Български',
 };
 
-/** The dictionary uses etymological spelling (vodų, ględati); readers type standard Latin (vodu, gledati). */
-export function standard(isv: string): string {
-  return transliterate(isv, 'isv-Latn');
+const TAGS = { latn: 'isv-Latn', cyrl: 'isv-Cyrl', glag: 'isv-Glag' } as const;
+
+/**
+ * The dictionary uses etymological spelling (vodų, ględati); readers type standard Latin (vodu, gledati).
+ * A channel or a reader may want the standard Cyrillic or Glagolitic instead.
+ */
+export function standard(isv: string, script: Script = 'latn'): string {
+  return transliterate(isv, TAGS[script]);
 }
+
+/** Interslavic text that is already standard Latin, in another script if asked. */
+export const inScript = (isv: string, script?: Script) => (script && script !== 'latn' ? standard(isv, script) : isv);
 
 /**
  * Search key: lowercase, no diacritics. Interslavic goes through standard Latin first,

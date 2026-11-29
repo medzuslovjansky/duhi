@@ -1,0 +1,14 @@
+{
+  "name": "@interslavic/discord-lib-prefs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Settings the Discord spirits share: per-channel and per-user script, and the settings panel",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "build": "yarn run -T tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts'"
+  },
+  "author": "Interslavic OSS <oss@interslavic.fun>",
+  "license": "MIT"
+}

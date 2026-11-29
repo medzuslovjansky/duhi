@@ -1,6 +1,7 @@
 import type { Token } from '@interslavic/conllu';
 import { label, UNREVIEWED, type LabelKey } from '../labels.ts';
-import { standard, type Lang } from '../lang.ts';
+import type { Script } from '@interslavic/discord-lib-prefs';
+import { inScript, standard, type Lang } from '../lang.ts';
 
 /** A table of forms; the first cell of a row names it. */
 export interface FormTable {
@@ -75,11 +76,11 @@ const markOf = (marks: Marks, variant: Variant) => {
  * Forms of one cell: plain forms first, then variants with their mark.
  * A long and a short form side by side (osuđaješ/osuđaš) are equal alternatives and stay unmarked.
  */
-function cell(tokens: Token[], when: Feats, used: Marks): string {
+function cell(tokens: Token[], when: Feats, used: Marks, script?: Script): string {
   const forms: { form: string; variant?: Variant }[] = [];
   for (const token of tokens) {
     if (!fits(token, when)) continue;
-    const form = standard(token.form);
+    const form = standard(token.form, script);
     const variant = feats(token).Variant as Variant | undefined;
     if (!forms.some((f) => f.form === form)) forms.push({ form, variant: variant && variant in VARIANTS ? variant : undefined });
   }
@@ -98,7 +99,7 @@ function cell(tokens: Token[], when: Feats, used: Marks): string {
  * Discord shows them side by side on a computer and one under another on a phone,
  * where a single wide table would wrap.
  */
-function caseTables(tokens: Token[], columns: Column[], used: Marks, lang?: Lang): FormTable[] {
+function caseTables(tokens: Token[], columns: Column[], used: Marks, lang?: Lang, script?: Script): FormTable[] {
   const cases = casesFor(lang).filter(([c]) => tokens.some((t) => feats(t).Case === c));
   if (!cases.length) return []; // forms without a case (bratja) make no table
   return columns
@@ -106,21 +107,21 @@ function caseTables(tokens: Token[], columns: Column[], used: Marks, lang?: Lang
     .map((column) => ({
       title: label(column.key, lang),
       header: [],
-      rows: cases.map(([c, key]) => [label(key, lang), cell(tokens, { ...column.when, Case: c }, used)]),
+      rows: cases.map(([c, key]) => [label(key, lang), cell(tokens, { ...column.when, Case: c }, used, script)]),
     }));
 }
 
-/** Word-card tables: declension for nominal words, conjugation for verbs. */
-export function formTables(tokens: Token[], upos: string, lang?: Lang, used: Marks = new Map()): FormTable[] {
+/** Word-card tables: declension for nominal words, conjugation for verbs; forms in `script`, standard Latin by default. */
+export function formTables(tokens: Token[], upos: string, lang?: Lang, used: Marks = new Map(), script?: Script): FormTable[] {
   if (tokens.length === 0) return [];
 
   if (upos === 'VERB' || upos === 'AUX') {
     const tables: FormTable[] = [];
-    const infinitive = cell(tokens, { VerbForm: 'Inf' }, used);
+    const infinitive = cell(tokens, { VerbForm: 'Inf' }, used, script);
     if (infinitive !== '—') tables.push({ title: label('infinitive', lang), header: [], rows: [[infinitive]] });
     const present = PERSONS.map(([Person, Number, who]) => [
-      who,
-      cell(tokens, { VerbForm: 'Fin', Mood: 'Ind', Tense: 'Pres', Person, Number }, used),
+      inScript(who, script),
+      cell(tokens, { VerbForm: 'Fin', Mood: 'Ind', Tense: 'Pres', Person, Number }, used, script),
     ]);
     if (present.some(([, form]) => form !== '—')) tables.push({ title: label('present', lang), header: [], rows: present });
     const past = (
@@ -130,10 +131,10 @@ export function formTables(tokens: Token[], upos: string, lang?: Lang, used: Mar
         ['neuter', { Gender: 'Neut', Number: 'Sing' }],
         ['plural', { Number: 'Plur' }],
       ] as [LabelKey, Feats][]
-    ).map(([key, when]) => [label(key, lang), cell(tokens, { VerbForm: 'Part', Tense: 'Past', Voice: 'Act', ...when }, used)]);
+    ).map(([key, when]) => [label(key, lang), cell(tokens, { VerbForm: 'Part', Tense: 'Past', Voice: 'Act', ...when }, used, script)]);
     if (past.some(([, form]) => form !== '—')) tables.push({ title: label('past', lang), header: [], rows: past });
     const imperative = PERSONS.filter(([p, n]) => (p === '2' && n === 'Sing') || (p !== '3' && n === 'Plur')).map(
-      ([Person, Number, who]) => [who, cell(tokens, { Mood: 'Imp', Person, Number }, used)],
+      ([Person, Number, who]) => [inScript(who, script), cell(tokens, { Mood: 'Imp', Person, Number }, used, script)],
     );
     if (imperative.some(([, form]) => form !== '—'))
       tables.push({ title: label('imperative', lang), header: [], rows: imperative });
@@ -155,9 +156,9 @@ export function formTables(tokens: Token[], upos: string, lang?: Lang, used: Mar
   // adjectives: the positive degree; the short form (dobr) goes under the tables, not into a cell
   const positive = tokens.filter((t) => !feats(t).Degree || feats(t).Degree === 'Pos');
   const short = upos === 'ADJ' ? positive.filter((t) => feats(t).Variant === 'Short') : [];
-  const tables = caseTables(positive.filter((t) => !short.includes(t)), columns, used, lang);
+  const tables = caseTables(positive.filter((t) => !short.includes(t)), columns, used, lang, script);
   if (short.length) {
-    tables.push({ title: UNREVIEWED.shortForm, header: [], rows: [[[...new Set(short.map((t) => standard(t.form)))].join(', ')]] });
+    tables.push({ title: UNREVIEWED.shortForm, header: [], rows: [[[...new Set(short.map((t) => standard(t.form, script)))].join(', ')]] });
   }
   return tables;
 }

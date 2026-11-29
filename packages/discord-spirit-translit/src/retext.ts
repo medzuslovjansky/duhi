@@ -4,7 +4,8 @@ import retextSyntaxUrls from 'retext-syntax-urls';
 import retextStringify from 'retext-stringify';
 import type { Node, Parent } from 'unist';
 import type { Source } from 'nlcst';
-import { hasLatinOrBalancedNonLatinScript } from './detect-script.ts';
+import type { Script } from '@interslavic/discord-lib-prefs';
+import { isInScriptOrBalanced, UNICODE_SCRIPT } from './detect-script.ts';
 import { transliterate } from './transliterate.ts';
 
 function isSourceNode(node: Node): node is Source {
@@ -51,23 +52,22 @@ function urlRanges(node: Node, ranges: Array<[number, number]> = []): Array<[num
 }
 
 /**
- * Transliterates text with non-balanced Latin script to Latin script while preserving URLs
- * @param text - The input text to transliterate
- * @returns The transliterated text with URLs preserved
+ * Text in `target` script, with its URLs as they are.
+ * Unless `always`, text already in the target or balanced between scripts (a post with its copy) comes back unchanged.
  */
-export async function transliterateWithUrlPreservation(text: string): Promise<string> {
-  const pure = await purifier.process(text);
-  if (hasLatinOrBalancedNonLatinScript(String(pure))) {
+export async function transliterateWithUrlPreservation(text: string, target: Script = 'latn', always = false): Promise<string> {
+  if (!always && isInScriptOrBalanced(String(await purifier.process(text)), target)) {
     return text;
   }
 
-  // Latin words stay as they are (the engine would respell "world" as "vorld");
+  // Words in the target script stay as they are (the engine would respell "world" as "vorld");
   // the rest goes to the engine in runs, because punctuation needs its neighbours:
   // in Glagolitic, `;` after a word is the question mark
+  const own = new RegExp(`(\\p{Script=${UNICODE_SCRIPT[target]}}+)`, 'u');
   const convert = (part: string) =>
     part
-      .split(/(\p{Script=Latin}+)/u)
-      .map((run, i) => (i % 2 ? run : transliterate(run)))
+      .split(own)
+      .map((run, i) => (i % 2 ? run : transliterate(run, target)))
       .join('');
 
   const tree = await urlFinder.run(urlFinder.parse(text));

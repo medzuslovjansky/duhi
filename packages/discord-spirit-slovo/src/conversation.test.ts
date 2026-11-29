@@ -97,3 +97,18 @@ test('the dictionary has nothing, Wikipedia has it: shown and shared as it is', 
   assert.equal(shown.ephemeral, false);
   assert.deepEqual(shown.payload.embeds, results.payload.embeds);
 });
+
+test('settings from /duh-slova: my script and language for me, the channel script for everyone', async () => {
+  // a Polish client, but the person reads Russian in Cyrillic; the channel writes Glagolitic
+  const settings = { reader: 'ru', script: 'cyrl', channelScript: 'glag' } as const;
+  const results = reply(await ask({ kind: 'command', query: 'kamen', locale: 'pl', ...settings }));
+  assert.match(results.payload.embeds[0].title!, /^камењ/);
+  assert.match(results.payload.embeds[0].description!, /^\*существительное/);
+
+  const card = reply(await ask({ kind: 'button', customId: 'slovo:word:kamenj|NOUN', locale: 'pl', ...settings }));
+  assert.match(card.payload.embeds[0].fields![0].value, /камењ/);
+
+  const shown = reply(await ask({ kind: 'button', customId: controls(results.payload).share!.custom_id, locale: 'pl', ...settings }));
+  assert.equal(shown.ephemeral, false);
+  assert.match(shown.payload.embeds[0].title!, /^ⰽⰰⰿⰵⱀⱐ/);
+});
