@@ -55,7 +55,7 @@ function urlRanges(node: Node, ranges: Array<[number, number]> = []): Array<[num
  * Discord markup that is not words: mentions (<@1>, <@!1>, <@&1>, <#1>), custom emoji (<:kek:1>, <a:kek:1>),
  * timestamps (<t:1700000000:R>), command links (</translit:1>), and code, inline or in blocks.
  */
-const MARKUP = /<(?:@[!&]?\d+|#\d+|a?:\w+:\d+|t:-?\d+(?::[tTdDfFR])?|\/[\w -]+:\d+)>|```[\s\S]*?```|`[^`\n]+`/g;
+const MARKUP = /<(?:@[!&]?\d+|#\d+|a?:\w+:\d+|t:-?\d+(?::[tTdDfFR])?|\/[\p{L}\p{N}_ -]+:\d+)>|```[\s\S]*?```|`[^`\n]+`/gu;
 
 /** What stays as it is, as sorted, non-overlapping [start, end) offsets: URLs and Discord markup. */
 function keptRanges(text: string, tree: Node): Array<[number, number]> {

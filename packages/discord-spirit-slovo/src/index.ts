@@ -111,7 +111,9 @@ client.on('interactionCreate', async (interaction) => {
 // Write the running commit (GIT_SHA from the image) into the bot's profile; the deploy workflow reads it back.
 client.once('clientReady', async (ready) => {
   try {
-    prefs.present('slovo', [...client.guilds.cache.keys()]);
+    const guildIds = [...client.guilds.cache.keys()];
+    prefs.present('slovo', guildIds);
+    await prefs.sweep(client, guildIds);
   } catch (error) {
     console.error(`recording servers failed: ${codeOf(error)}`);
   }
@@ -140,6 +142,7 @@ client.on('guildDelete', (guild) => quietly('guildDelete', () => prefs.left('slo
 client.on('channelDelete', (channel) => {
   if ('guildId' in channel) quietly('channelDelete', () => prefs.forgetChannel(channel.guildId, channel.id));
 });
+client.on('threadDelete', (thread) => quietly('threadDelete', () => prefs.forgetChannel(thread.guildId, thread.id)));
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(signal, async () => {

@@ -23,7 +23,7 @@ Problems and ideas: [open an issue](https://github.com/medzuslovjansky/duhi/issu
 
 ### discord-spirit-translit
 
-Silent until automatic transliteration is turned on for a channel in `/duh-transliteracije`. In such a channel, a message not written in the channel's script is posted again in it, under the author's name and avatar (Discord marks it APP); the original stays. Without the Manage Webhooks permission the bot replies to the message instead.
+Silent until automatic transliteration is turned on for a channel in `/duh-transliteracije`. In such a channel, a message not written in the channel's script is posted again in it, under the author's name and avatar (Discord marks it APP); the original stays. When the original is edited or deleted, the copy follows, for messages posted since the bot last started; older copies are deleted by hand. Without the Manage Webhooks permission the bot replies to the message instead.
 
 | Command | Effect |
 | --- | --- |

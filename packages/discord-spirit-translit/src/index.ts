@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { join } from 'node:path';
 import * as DiscordJs from 'discord.js';
 import {
+  cut,
   isScript,
   onPanel,
   panel,
@@ -16,7 +17,7 @@ import {
 import { migrateStateDb } from './migrate.ts';
 import { transliterateWithUrlPreservation } from './retext.ts';
 
-const { Client, GatewayIntentBits, MessageFlags, PermissionFlagsBits, REST, Routes } = DiscordJs;
+const { Client, GatewayIntentBits, MessageFlags, Partials, PermissionFlagsBits, REST, Routes } = DiscordJs;
 
 const token = process.env.DISCORD_TOKEN;
 const applicationId = process.env.DISCORD_APPLICATION_ID;
@@ -28,6 +29,8 @@ const store = new PrefsStore(process.env.PREFS_DB ?? join(process.cwd(), 'prefs.
 const client = new Client({
   // Message Content: automatic transliteration reads messages in the channels where it is on
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
+  // deletes and edits of messages that have left discord.js's cache (200 per channel) still arrive
+  partials: [Partials.Message],
 });
 
 /** Guild installs and guild contexts only. */
@@ -63,21 +66,10 @@ const PANEL: PanelOptions = {
 /** An error as a code or its class name; never its message, which can quote the text sent. */
 const codeOf = (error: unknown) => String((error as { code?: unknown })?.code ?? (error as Error)?.name ?? 'unknown');
 
-/** Discord's 2000 characters, counted in UTF-16 (a Glagolitic letter takes two), without splitting one. */
-function cut(text: string, max = 2000): string {
-  if (text.length <= max) return text;
-  let out = '';
-  for (const ch of text) {
-    if (out.length + ch.length > max - 1) break;
-    out += ch;
-  }
-  return out + '…';
-}
-
 /** The answer of /translit and «Transliterovati»: the text alone, so «Copy Text» takes just it, and a menu of scripts. */
 async function translitPayload(text: string, script: Script) {
   return {
-    content: cut(await transliterateWithUrlPreservation(text, script, true)),
+    content: cut(await transliterateWithUrlPreservation(text, script, true), 2000),
     components: [
       {
         type: 1,
@@ -188,9 +180,11 @@ async function post(message: DiscordJs.Message<true>, content: string): Promise<
       const hook = await webhookOf(base);
       const sent = await hook.send({
         content,
+        // the original shows the link previews already, if its author may post them
         username: (message.member?.displayName ?? message.author.displayName).slice(0, 80),
         avatarURL: (message.member ?? message.author).displayAvatarURL(),
         threadId: thread?.id,
+        flags: MessageFlags.SuppressEmbeds,
         allowedMentions: { parse: [] },
       });
       return { message: sent, hook, threadId: thread?.id };
@@ -211,7 +205,7 @@ async function post(message: DiscordJs.Message<true>, content: string): Promise<
       }
     }
   }
-  return { message: await message.reply({ content, allowedMentions: { parse: [], repliedUser: false } }) };
+  return { message: await message.reply({ content, allowedMentions: { parse: [], repliedUser: false }, flags: MessageFlags.SuppressEmbeds }) };
 }
 
 /** The message in its channel's script, or undefined when it needs no copy. */
@@ -220,15 +214,21 @@ async function transliterated(message: DiscordJs.Message<true>): Promise<string 
   const settings = store.channelOrParent(message.guildId, message.channelId, parentId);
   if (!settings.translit?.transliterate || store.user(message.author.id).translit?.transliterate === false) return undefined;
   const text = await transliterateWithUrlPreservation(message.content, settings.common?.script ?? 'latn');
-  return text === message.content ? undefined : cut(text);
+  return text === message.content ? undefined : cut(text, 2000);
 }
+
+/** Originals deleted before their copy was posted (an anti-spam bot is quick); kept for a minute. */
+const gone = new Set<string>();
 
 client.on('messageCreate', async (message) => {
   // bots, and webhooks (ours included), are not transliterated
   if (message.author.bot || message.system || !message.inGuild() || !message.content) return;
   try {
     const text = await transliterated(message);
-    if (text) remember(message.id, await post(message, text));
+    if (!text) return;
+    const copy = await post(message, text);
+    if (gone.has(message.id)) await removeCopy(copy);
+    else remember(message.id, copy);
   } catch (error) {
     console.error(`transliteration failed: ${codeOf(error)}`);
   }
@@ -237,11 +237,20 @@ client.on('messageCreate', async (message) => {
 const removeCopy = (copy: Copy) => (copy.hook ? copy.hook.deleteMessage(copy.message, copy.threadId) : copy.message.delete());
 
 // A moderator deletes the original: its copy goes too; the author edits it: the copy follows
-client.on('messageDelete', async (message) => {
-  const copy = copies.get(message.id);
-  if (!copy) return;
-  copies.delete(message.id);
+async function originalDeleted(id: string) {
+  const copy = copies.get(id);
+  if (!copy) {
+    gone.add(id);
+    setTimeout(() => gone.delete(id), 60_000).unref();
+    return;
+  }
+  copies.delete(id);
   await removeCopy(copy).catch((error) => console.error(`deleting a copy failed: ${codeOf(error)}`));
+}
+client.on('messageDelete', (message) => originalDeleted(message.id));
+// a ban that removes the person's messages, or a purge, deletes them in bulk
+client.on('messageDeleteBulk', async (messages) => {
+  for (const id of messages.keys()) await originalDeleted(id);
 });
 
 client.on('messageUpdate', async (old, updated) => {
@@ -278,25 +287,19 @@ client.on('guildDelete', (guild) => quietly('guildDelete', () => store.left('tra
 client.on('channelDelete', (channel) => {
   if ('guildId' in channel) quietly('channelDelete', () => store.forgetChannel(channel.guildId, channel.id));
 });
+client.on('threadDelete', (thread) => quietly('threadDelete', () => store.forgetChannel(thread.guildId, thread.id)));
 
 client.once('clientReady', async (ready) => {
   try {
-    store.present('translit', [...client.guilds.cache.keys()]);
+    const guildIds = [...client.guilds.cache.keys()];
+    store.present('translit', guildIds);
+    await store.sweep(client, guildIds);
   } catch (error) {
     console.error(`recording servers failed: ${codeOf(error)}`);
   }
   console.log(`Listening as: ${ready.user.tag}`);
   try {
-    const moved = await migrateStateDb(join(process.cwd(), 'state.db'), store, async (guildId, channelId) => {
-      if (!client.guilds.cache.has(guildId)) return undefined;
-      try {
-        const channel = await client.channels.fetch(channelId);
-        return channel?.isThread() ? (channel.parentId ?? undefined) : channel?.id;
-      } catch (error) {
-        if (['10003', '50001'].includes(codeOf(error))) return undefined; // Unknown Channel, Missing Access
-        throw error;
-      }
-    });
+    const moved = await migrateStateDb(join(process.cwd(), 'state.db'), store, client);
     if (moved !== undefined) console.log(`${moved} channels moved from state.db`);
   } catch (error) {
     console.error(`moving state.db failed: ${codeOf(error)}`);

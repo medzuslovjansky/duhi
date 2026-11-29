@@ -31,7 +31,7 @@ for (const { key, upos, isv } of keys) {
   t.lemmas++;
   if (card.paradigm.length) t.withForms++;
   else if (INFLECTED.has(upos) && !/\s/.test(isv)) t.empty.push(isv);
-  // in Latin, and in Glagolitic, whose letters count twice towards Discord's limits
+  // in Latin, and in Glagolitic
   const problems = [...limitProblems(wordPayload(card, 'ru')), ...limitProblems(wordPayload(card, 'ru', false, 'glag')).map((p) => `glag ${p}`)];
   if (problems.length) broken.push(`${key}: ${problems.join(', ')}`);
 }

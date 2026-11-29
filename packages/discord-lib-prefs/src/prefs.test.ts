@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { onPanel, panel, parseSection, PrefsStore, type PanelOptions } from './index.ts';
+import { cut, onPanel, panel, parseSection, PrefsStore, type PanelOptions } from './index.ts';
 
 const opts: PanelOptions = { name: 'Duh', about: 'test', revision: { fields: [] }, translit: true };
 const ids = (p: { components: { components: Record<string, unknown>[] }[] }) =>
   p.components.flatMap((row) => row.components.map((c) => String(c.custom_id)));
 
-test('settings: set, merge, inherit, forget', () => {
+test('settings: set, merge, inherit, forget', async () => {
   const store = new PrefsStore(':memory:');
 
   const both = { common: { script: 'cyrl' }, translit: { transliterate: true } };
@@ -28,6 +28,18 @@ test('settings: set, merge, inherit, forget', () => {
   store.addChannel('g', 'old', migrated);
   assert.equal(store.channel('g', 'c').common?.script, 'cyrl');
   assert.equal(store.channel('g', 'old').common?.script, 'latn');
+
+  // a channel deleted while the bots were down goes on the next start
+  store.setChannel('g', 'deleted', 'common', { script: 'glag' });
+  const unknown = Object.assign(new Error('Unknown Channel'), { code: 10003 });
+  const discord = {
+    guilds: { cache: { has: () => true } },
+    channels: { fetch: async (id: string) => (id === 'deleted' ? Promise.reject(unknown) : { id }) },
+  };
+  await store.sweep(discord, ['g']);
+  assert.deepEqual(store.channel('g', 'deleted'), {});
+  assert.equal(cut('abcdef', 4), 'abc…');
+  assert.equal(cut('a😀b', 3), 'a…'); // an emoji takes two of Discord's characters and is not split
 
   // two bots in the server; the one that leaves takes its own section, the common one stays
   store.present('slovo', ['g']);

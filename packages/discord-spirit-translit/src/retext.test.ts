@@ -82,9 +82,9 @@ https://news.rs/articles/српски-језик`
   });
 
   test('should keep Discord markup and digits, and come back to the same text through every script', async () => {
-    const input = 'Pozdrav <@123456> <@&7> <#89> <:kek:123> <a:ok:4> <t:1700000000:R> `kod x` ```\nkod y\n``` Imam 2026 dnej';
+    const input = 'Pozdrav </гледај:42> <@123456> <@&7> <#89> <:kek:123> <a:ok:4> <t:1700000000:R> `kod x` ```\nkod y\n``` Imam 2026 dnej';
     const glag = await transliterateWithUrlPreservation(input, 'glag', true);
-    assert.strictEqual(glag, 'Ⱂⱁⰸⰴⱃⰰⰲ <@123456> <@&7> <#89> <:kek:123> <a:ok:4> <t:1700000000:R> `kod x` ```\nkod y\n``` Ⰻⰿⰰⰿ 2026 ⰴⱀⰵⰹ');
+    assert.strictEqual(glag, 'Ⱂⱁⰸⰴⱃⰰⰲ </гледај:42> <@123456> <@&7> <#89> <:kek:123> <a:ok:4> <t:1700000000:R> `kod x` ```\nkod y\n``` Ⰻⰿⰰⰿ 2026 ⰴⱀⰵⰹ');
     const back = await transliterateWithUrlPreservation(await transliterateWithUrlPreservation(glag, 'cyrl', true), 'latn', true);
     assert.strictEqual(back, input);
   });

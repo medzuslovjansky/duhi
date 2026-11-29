@@ -1,3 +1,4 @@
+import { stillThere, type Discord } from './discord.ts';
 import { DatabaseSync } from 'node:sqlite';
 
 export const SCRIPTS = ['latn', 'cyrl', 'glag'] as const;
@@ -96,17 +97,25 @@ export class PrefsStore {
 
   /** Merges `change` into one section; a field set to undefined is removed, an empty section is deleted. */
   #set<S extends Section>(scope: Scope, id: string, section: S, change: Prefs[S]): void {
-    const merged = compact({ ...this.#get(scope, id)[section], ...change });
-    if (!merged) {
-      this.#db.prepare('DELETE FROM prefs WHERE scope = ? AND id = ? AND section = ?').run(scope, id, section);
-      return;
+    // read and write in one transaction: both bots' panels write the common section
+    this.#db.exec('BEGIN IMMEDIATE');
+    try {
+      const merged = compact({ ...this.#get(scope, id)[section], ...change });
+      if (merged) {
+        this.#db
+          .prepare(
+            `INSERT INTO prefs (scope, id, section, data) VALUES (?, ?, ?, ?)
+             ON CONFLICT (scope, id, section) DO UPDATE SET data = excluded.data, updated_at = unixepoch()`,
+          )
+          .run(scope, id, section, JSON.stringify(merged));
+      } else {
+        this.#db.prepare('DELETE FROM prefs WHERE scope = ? AND id = ? AND section = ?').run(scope, id, section);
+      }
+      this.#db.exec('COMMIT');
+    } catch (error) {
+      this.#db.exec('ROLLBACK');
+      throw error;
     }
-    this.#db
-      .prepare(
-        `INSERT INTO prefs (scope, id, section, data) VALUES (?, ?, ?, ?)
-         ON CONFLICT (scope, id, section) DO UPDATE SET data = excluded.data, updated_at = unixepoch()`,
-      )
-      .run(scope, id, section, JSON.stringify(merged));
   }
 
   user(userId: string): Prefs {
@@ -158,6 +167,15 @@ export class PrefsStore {
     this.#db.prepare("DELETE FROM prefs WHERE scope = 'channel' AND id LIKE ?").run(`${guildId}:%`);
   }
 
+  /** On start: drops the settings of channels deleted while the bot was down, in the servers it is in. */
+  async sweep(discord: Discord, guildIds: string[]): Promise<void> {
+    for (const guildId of guildIds) {
+      for (const { channelId } of this.channels(guildId)) {
+        if (!(await stillThere(discord, guildId, channelId))) this.forgetChannel(guildId, channelId);
+      }
+    }
+  }
+
   /** The bot is in the server (it joined, or was there on start). */
   joined(bot: Bot, guildId: string): void {
     this.#db.prepare('INSERT OR IGNORE INTO presence (guild, bot) VALUES (?, ?)').run(guildId, bot);
@@ -181,4 +199,15 @@ export class PrefsStore {
   close(): void {
     this.#db.close();
   }
+}
+
+/** A text cut to Discord's limit, counted in UTF-16 (an emoji takes two), never inside a character. */
+export function cut(text: string, max: number): string {
+  if (text.length <= max) return text;
+  let out = '';
+  for (const ch of text) {
+    if (out.length + ch.length > max - 1) break;
+    out += ch;
+  }
+  return out + '…';
 }

@@ -103,8 +103,8 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
     components.push({
       type: 1,
       components: [
-        // text, announcement and forum channels; a thread follows its parent
-        { type: 8, custom_id: `prefs:pick:${picked}`, channel_types: [0, 5, 15], default_values: [{ id: picked, type: 'channel' }] },
+        // text, voice, announcement, stage and forum channels, and threads (one set apart from its parent)
+        { type: 8, custom_id: `prefs:pick:${picked}`, channel_types: [0, 2, 5, 10, 11, 12, 13, 15], default_values: [{ id: picked, type: 'channel' }] },
       ],
     });
   }
