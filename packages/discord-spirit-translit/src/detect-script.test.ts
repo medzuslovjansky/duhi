@@ -62,5 +62,7 @@ describe('isInScriptOrBalanced', () => {
     assert.strictEqual(isInScriptOrBalanced('привет мир', 'cyrl'), true);
     assert.strictEqual(isInScriptOrBalanced('privet mir', 'cyrl'), false);
     assert.strictEqual(isInScriptOrBalanced('ⰒⰓⰉⰂⰅⰕ privet', 'glag'), true);
+    assert.strictEqual(isInScriptOrBalanced('rųka', 'etym'), true);
+    assert.strictEqual(isInScriptOrBalanced('рѫка', 'etym'), false);
   });
 });

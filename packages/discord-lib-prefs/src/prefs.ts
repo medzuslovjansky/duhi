@@ -1,7 +1,8 @@
 import { stillThere, type Discord } from './discord.ts';
 import { DatabaseSync } from 'node:sqlite';
 
-export const SCRIPTS = ['latn', 'cyrl', 'glag'] as const;
+/** etym: etymological Latin (vodų, ględati, dělo). */
+export const SCRIPTS = ['latn', 'cyrl', 'glag', 'etym'] as const;
 export type Script = (typeof SCRIPTS)[number];
 export const isScript = (value: unknown): value is Script => SCRIPTS.includes(value as Script);
 

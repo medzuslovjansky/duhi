@@ -33,4 +33,10 @@ describe('transliterate', () => {
     assert.strictEqual(transliterate('поздрав', 'glag'), 'ⱂⱁⰸⰴⱃⰰⰲ');
     assert.strictEqual(transliterate('поздрав', 'cyrl'), 'поздрав');
   });
+
+  test('should keep etymological letters in etymological Latin, and leave Latin as it is', () => {
+    assert.strictEqual(transliterate('дѣло рѫка', 'etym'), 'dělo rųka');
+    assert.strictEqual(transliterate('дело рука', 'etym'), 'delo ruka');
+    assert.strictEqual(transliterate('ruka world', 'etym'), 'ruka world');
+  });
 });

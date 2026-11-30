@@ -1,28 +1,31 @@
 import { SCRIPTS, type Script } from '@interslavic/discord-lib-prefs';
 import { simplify } from './transliterate.ts';
 
-/** Unicode script names, for \p{Script=…}. */
-export const UNICODE_SCRIPT = { latn: 'Latin', cyrl: 'Cyrillic', glag: 'Glagolitic' } as const;
+/** Unicode script names, for \p{Script=…}; etymological Latin is Latin. */
+export const UNICODE_SCRIPT = { latn: 'Latin', cyrl: 'Cyrillic', glag: 'Glagolitic', etym: 'Latin' } as const;
 const HAS = Object.fromEntries(SCRIPTS.map((s) => [s, new RegExp(`\\p{Script=${UNICODE_SCRIPT[s]}}`, 'u')])) as Record<Script, RegExp>;
+/** The scripts Unicode tells apart. */
+const WRITTEN = SCRIPTS.filter((s) => s !== 'etym');
 
 export function hasScript(text: string | null | undefined, script: Script): boolean {
   return text != null && HAS[script].test(text);
 }
 
-const scriptOf = (word: string) => SCRIPTS.find((s) => hasScript(word, s));
+const scriptOf = (word: string) => WRITTEN.find((s) => hasScript(word, s));
 
 /**
  * Whether a message needs no transliteration into `target`: it is written in it, or it says the
  * same thing in several scripts, one of them `target` (a post in Cyrillic with its Latin copy below).
  */
 export function isInScriptOrBalanced(text: string, target: Script = 'latn'): boolean {
-  const present = SCRIPTS.filter((s) => hasScript(text, s));
+  if (target === 'etym') target = 'latn'; // in Latin letters, so Latin text needs no copy
+  const present = WRITTEN.filter((s) => hasScript(text, s));
 
   if (present.length === 0) return true; // no letters
   if (!present.includes(target)) return false;
   if (present.length === 1) return true; // only the target
 
-  const counts = Object.fromEntries(SCRIPTS.map((s) => [s, new Map<string, number>()])) as Record<Script, Map<string, number>>;
+  const counts = Object.fromEntries(WRITTEN.map((s) => [s, new Map<string, number>()])) as Record<Script, Map<string, number>>;
   const lemmas = new Set<string>();
   text.replace(/([\p{Script=Cyrillic}\p{Script=Glagolitic}\p{Script=Latin}\p{Mark}]+)/gu, (_match, word: string) => {
     const script = scriptOf(word);

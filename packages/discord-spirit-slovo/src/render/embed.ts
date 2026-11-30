@@ -1,5 +1,5 @@
 import { label, NAMES, partOfSpeech, type LabelKey } from '../labels.ts';
-import { ENDONYMS, inScript, LANGS, SCRIPT_LABELS, SCRIPTS, standard, type Lang, type Script } from '../lang.ts';
+import { ENDONYMS, inScript, LANGS, SCRIPT_NAMES, SCRIPTS, standard, type Lang, type Script } from '../lang.ts';
 import { parseQuery, WIKI_RESULTS, type Lemma, type Result, type Sources, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
@@ -205,7 +205,7 @@ function shareButton(customId: string, text: string) {
 }
 
 const LANG_OPTIONS = LANGS.map((l) => ({ label: ENDONYMS[l], value: l }));
-const SCRIPT_OPTIONS = SCRIPTS.map((s) => ({ label: SCRIPT_LABELS[s], value: s }));
+const SCRIPT_OPTIONS = SCRIPTS.map((s) => ({ label: SCRIPT_NAMES[s], value: s }));
 
 /**
  * The card's language (by endonym) or script: picking one redraws this card in it, and nothing else.
