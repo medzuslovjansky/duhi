@@ -11,7 +11,7 @@ Dictionary lookup bot. Commands: [repository README](../../README.md#discord-spi
 | `src/site-labels.json` | Interslavic labels the bot shows, with translations | `src/translations/data.json` of [sonic16x/interslavic](https://github.com/sonic16x/interslavic) (MIT, © Sergey Cherebedov) |
 | `wiki`, `wiki_key`, `wiki_stem`, `lemma_wiki` in `dist/slovnik.db` | Wikipedia article titles and redirects in the bot's languages, for the subjects known in at least `MIN_LANGS` of them | [interslavic/wiki-titles](https://huggingface.co/datasets/interslavic/wiki-titles): `titles.tsv` (CC0) and `redirects.tsv` (CC BY-SA 4.0) |
 
-Both datasets are read at the tag pinned in `datasets.json`, with the sha256 of each file: `scripts/fetch-datasets.ts` downloads them and checks it, and records URL, tag, sha256 and licence in `dist/SOURCE.tsv`; the build writes the tags into the database, for the bot's links. Every morning the Datasets workflow moves the pins to the latest tags, commits that to main and deploys it.
+Both datasets are read at the tag pinned in `datasets.json`, with the sha256 of each file: `scripts/fetch-datasets.ts` downloads them and checks it, and records URL, tag, sha256 and licence in `dist/SOURCE.tsv`; the build writes the tags into the database, for the bot's links. Every day the Datasets workflow moves the pins to the latest tags, commits that to main and deploys it.
 
 `src/__fixtures__/wiki-redirects-sample.tsv` is under CC BY-SA 4.0, `wiki-titles-sample.tsv` under CC0.
 
