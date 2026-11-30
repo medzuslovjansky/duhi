@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cut, onPanel, panel, parseSection, PrefsStore, type PanelOptions } from './index.ts';
+import { cut, onPanel, panel, parseSection, PrefsStore, revisionEmbed, type PanelOptions } from './index.ts';
 
 const opts: PanelOptions = { name: 'Duh', about: 'test', revision: { fields: [] }, translit: true, links: { terms: 'https://t', privacy: 'https://p' } };
 const ids = (p: { components: { components: Record<string, unknown>[] }[] }) =>
@@ -115,6 +115,8 @@ test('panel: in the reader\'s language when the bot offers one, redrawn as soon 
 
   // the Discord client's language, the bot's own text included
   assert.equal(text(panel(store, slovo, who)), 'Словник\n\n[Умови використання](https://t) · [Політика конфіденційності](https://p)\nНалаштування каналів\nЖоден канал ще не налаштовано.');
+  // a local build's version too
+  assert.deepEqual(panel(store, { ...slovo, revision: revisionEmbed() }, who).embeds[0].fields, [{ name: 'Версія', value: 'локальна', inline: true }]);
   // a client language the bot does not have: English
   assert.match(text(panel(store, slovo, { ...who, locale: 'de' })), /^Slovnik\n\n\[Terms of service\]/);
   // picked in the panel: the panel answers in it at once

@@ -106,7 +106,8 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
     {
       title: w(opts.name),
       description: `${w(opts.about)}\n\n${documents}`,
-      fields: opts.revision.fields.map((f) => ({ ...f, name: w(f.name) })),
+      // a value is a link or a time, except a local build's
+      fields: opts.revision.fields.map((f) => ({ ...f, name: w(f.name), value: f.value === 'lokalna' ? w(f.value) : f.value })),
     },
     {
       title: w('Konfiguracije kanalov'),
