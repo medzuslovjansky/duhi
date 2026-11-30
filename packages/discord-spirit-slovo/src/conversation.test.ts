@@ -1,5 +1,6 @@
 // Whole conversations with the bot, without Discord: handle() answers each event and the
-// test plays the person, pressing what the previous answer offered.
+// test plays the person, pressing what the previous answer offered. What handle() answers is
+// all index.ts does: reply, update the message, post to the channel, save the language.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -8,21 +9,33 @@ import type { Payload } from './render/embed.ts';
 import { search } from './__fixtures__/sample.ts';
 
 const ask = (event: BotEvent) => handle(event, search);
+type Button = Extract<BotEvent, { kind: 'button' }>;
+type Select = Extract<BotEvent, { kind: 'select' }>;
+/** A press on an answer only the presser sees, by someone who may post in the channel. */
+const press = (customId: string, more: Partial<Button> = {}) =>
+  ask({ kind: 'button', by: 'Jaroslav', customId, locale: 'ru', ephemeral: true, canPost: true, ...more });
+const pick = (customId: string, value: string, more: Partial<Select> = {}) =>
+  ask({ kind: 'select', customId, values: [value], locale: 'ru', ephemeral: true, ...more });
 
-function reply(reaction: Reaction): { ephemeral: boolean; payload: Payload } {
+function reply(reaction: Reaction): Extract<Reaction, { kind: 'reply' }> {
   assert.equal(reaction.kind, 'reply');
-  return reaction as { kind: 'reply'; ephemeral: boolean; payload: Payload };
+  return reaction as Extract<Reaction, { kind: 'reply' }>;
+}
+function posted(reaction: Reaction): Payload {
+  assert.equal(reaction.kind, 'post', 'a channel message of its own');
+  return (reaction as Extract<Reaction, { kind: 'post' }>).payload;
 }
 
 type Menu = { custom_id: string; options: { label: string; value: string; default?: boolean }[] };
 
-/** The components of a message, by type: the word menu, the language menu and the share button. */
+/** The components of a message, by type: the word menu, the language menu, the forms and share buttons. */
 function controls(payload: Payload) {
   const all = payload.components.flatMap((row) => row.components);
   const menu = all.find((c) => c.type === 3 && c.custom_id === 'slovo:word') as Menu | undefined;
   const langs = all.find((c) => c.type === 3 && String(c.custom_id).startsWith('slovo:lang')) as Menu | undefined;
-  const share = all.find((c) => c.type === 2 && String(c.custom_id).startsWith('slovo:share')) as { custom_id: string; label: string } | undefined;
-  return { menu, langs, share };
+  const forms = all.find((c) => c.type === 2 && String(c.custom_id).startsWith('slovo:word:')) as { custom_id: string; label: string } | undefined;
+  const share = all.find((c) => c.type === 2 && /^slovo:(show|share)/.test(String(c.custom_id))) as { custom_id: string; label: string } | undefined;
+  return { menu, langs, forms, share };
 }
 
 /** The interface of a results message: the card above, each result's part of speech, the buttons; not the translations. */
@@ -44,29 +57,24 @@ test('look up, open a word, show it to everyone', async () => {
   assert.match(results.payload.embeds[1].description!, /^\*глагол/);
 
   // picks the second one in the menu under the results
-  const { menu, share } = controls(results.payload);
-  assert.ok(menu && share);
+  const { menu } = controls(results.payload);
+  assert.ok(menu);
   assert.deepEqual(menu.options.slice(0, 2).map((o) => o.label.split(' ')[0]), ['spasti¹', 'spasti²']);
   const second = menu.options.find((o) => o.value === 'spasti (2)|VERB');
   assert.ok(second, 'spasti (2) is in the menu');
-  const card = reply(await ask({ kind: 'select', customId: menu.custom_id, values: [second.value], locale: 'ru' }));
+  const card = reply(await pick(menu.custom_id, second.value));
   assert.equal(card.ephemeral, true);
   assert.match(card.payload.embeds[0].title!, /^spasti²/);
   assert.match(card.payload.embeds[0].description!, /^\*глагол/);
   assert.ok(card.payload.embeds[0].fields!.length, 'the card has the forms');
 
-  // shows the card to the channel: a public copy, without a share button of its own
-  const cardShare = controls(card.payload).share;
-  assert.ok(cardShare);
-  const shown = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: cardShare.custom_id, locale: 'ru' }));
-  assert.equal(shown.ephemeral, false);
-  // the same card in Interslavic, which everyone in the channel reads, under one that says where it comes from and who shared it
-  assert.equal(shown.payload.embeds[0].title, 'Karta slova');
-  assert.match(shown.payload.embeds[0].description!, /^📖 Kde: \[Interslavic Dictionary \(2026-11-24\)\]\(.+\)\n🕵️ Kto: `Jaroslav`$/);
-  const inIsv = reply(await ask({ kind: 'select', customId: menu.custom_id, values: [second.value], locale: 'ru', reader: 'isv' }));
-  assert.deepEqual(shown.payload.embeds.slice(1), inIsv.payload.embeds);
-  assert.match(shown.payload.embeds[1].description!, /^\*glagol/);
-  assert.equal(controls(shown.payload).share, undefined);
+  // shows the card to the channel: a message of its own, without a share button
+  const shown = posted(await press(controls(card.payload).share!.custom_id));
+  // the same card, in the language it was shown in, under one that says where it comes from and who shared it
+  assert.equal(shown.embeds[0].title, 'Карточка слова');
+  assert.match(shown.embeds[0].description!, /^📖 Где: \[Interslavic Dictionary \(2026-11-24\)\]\(.+\)\n🕵️ Кто: `Jaroslav`$/);
+  assert.deepEqual(shown.embeds.slice(1), card.payload.embeds);
+  assert.equal(controls(shown).share, undefined);
 });
 
 test('one word found: a button to its forms instead of the menu', async () => {
@@ -74,21 +82,28 @@ test('one word found: a button to its forms instead of the menu', async () => {
   const buttons = results.payload.components.flatMap((row) => row.components).filter((c) => c.type === 2) as { custom_id: string; label: string }[];
   assert.equal(controls(results.payload).menu, undefined);
   assert.deepEqual(buttons.map((b) => b.label), ['Склонение', 'Показать всем']);
-  const card = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: buttons[0].custom_id, locale: 'ru' }));
+  const card = reply(await press(buttons[0].custom_id));
   assert.equal(card.ephemeral, true);
   assert.match(card.payload.embeds[0].title!, /^kamenj/);
 });
 
 test('the results can be shown to everyone as they are', async () => {
   const results = reply(await ask({ kind: 'command', query: 'spasti', lang: 'isv', locale: 'en-US' }));
-  assert.doesNotMatch(results.payload.embeds[0].description!, /Čas|Člankov/, 'found: no timing, that is for nothing found');
+  assert.doesNotMatch(results.payload.embeds[0].description!, /Time|Entries/, 'found: no timing, that is for nothing found');
   assert.match(results.payload.embeds[0].description!, /^🔍 What: `spasti`\n📖 Where: /);
-  const shown = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: controls(results.payload).share!.custom_id, locale: 'en-US' }));
-  assert.equal(shown.ephemeral, false);
-  // the same results in Interslavic; the card above also names who shared them
-  const inIsv = reply(await ask({ kind: 'command', query: 'spasti', lang: 'isv', locale: 'en-US', reader: 'isv' }));
-  assert.equal(shown.payload.embeds[0].description, `${inIsv.payload.embeds[0].description}\n🕵️ Kto: \`Jaroslav\``);
-  assert.deepEqual(shown.payload.embeds.slice(1), inIsv.payload.embeds.slice(1));
+  const shown = posted(await press(controls(results.payload).share!.custom_id, { locale: 'en-US' }));
+  // the same results; the card above also names who shared them
+  assert.equal(shown.embeds[0].description, `${results.payload.embeds[0].description}\n🕵️ Who: \`Jaroslav\``);
+  assert.deepEqual(shown.embeds.slice(1), results.payload.embeds.slice(1));
+});
+
+test('a public copy only where the presser may post, as a reply to a public answer', async () => {
+  const { share } = controls(reply(await ask({ kind: 'command', query: 'kamen', locale: 'ru' })).payload);
+  // rights taken away since the answer, a timeout, a thread they may not write in: the press does nothing
+  assert.deepEqual(await press(share!.custom_id, { canPost: false }), { kind: 'acknowledge' });
+  // a button on a message everyone sees: a public reply to it
+  const reaction = reply(await press(share!.custom_id, { ephemeral: false }));
+  assert.equal(reaction.ephemeral, false);
 });
 
 test('typing offers suggestions', async () => {
@@ -111,19 +126,24 @@ test('nothing found', async () => {
   assert.match(about.description!, /^🔍 Co: `xqzw`\n📖 Gdzie: Wszędzie\n⏱️ Czas: \d+ ms\n🗃️ Haseł: \[\d[\d ]*\]\(.+\) \(Dictionary\) \+ \[\d[\d ]*\]\(.+\) \(Wikipedia\)$/);
   assert.match(none.title!, /Nic nie znaleziono/);
 
-  // shown to everyone: the same in Interslavic, with who shared it instead of the timing
-  const shown = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: controls(results.payload).share!.custom_id, locale: 'pl' }));
-  assert.equal(shown.ephemeral, false);
-  assert.equal(shown.payload.embeds[0].description, '🔍 Čto: `xqzw`\n📖 Kde: Vsekde\n🕵️ Kto: `Jaroslav`');
-  assert.equal(shown.payload.embeds.length, 2);
-  assert.doesNotMatch(shown.payload.embeds[1].title!, /Nic nie znaleziono/);
-  assert.equal(controls(shown.payload).share, undefined);
+  // shown to everyone: the same, with who shared it instead of the timing
+  const shown = posted(await press(controls(results.payload).share!.custom_id, { locale: 'pl' }));
+  assert.equal(shown.embeds[0].description, '🔍 Co: `xqzw`\n📖 Gdzie: Wszędzie\n🕵️ Kto: `Jaroslav`');
+  assert.deepEqual(shown.embeds.slice(1), [none]);
+  assert.equal(controls(shown).share, undefined);
 });
 
 test('components of other bots and stale menus are ignored', async () => {
-  assert.deepEqual(await ask({ kind: 'button', by: 'Jaroslav', customId: 'other:thing' }), { kind: 'ignore' });
-  assert.deepEqual(await ask({ kind: 'select', customId: 'other', values: ['x'] }), { kind: 'ignore' });
-  assert.deepEqual(await ask({ kind: 'button', by: 'Jaroslav', customId: 'slovo:share-word:gone|NOUN' }), { kind: 'ignore' });
+  assert.deepEqual(await press('other:thing'), { kind: 'ignore' });
+  assert.deepEqual(await pick('other', 'x'), { kind: 'ignore' });
+  assert.deepEqual(await press('slovo:show-word:ru:gone|NOUN'), { kind: 'ignore' });
+  assert.deepEqual(await pick('slovo:lang-word:gone|NOUN', 'pl'), { kind: 'ignore' });
+});
+
+test('a share button drawn before the language was in its ID shares in the presser\'s language', async () => {
+  const shown = posted(await press('slovo:share-word:kamenj|NOUN', { locale: 'pl' }));
+  assert.equal(shown.embeds[0].title, 'Karta słowa');
+  assert.equal(posted(await press('slovo:share::kamen', { locale: 'pl' })).embeds[0].title, 'Wyniki wyszukiwania');
 });
 
 test('the dictionary has nothing, Wikipedia has it: shown and shared as it is', async () => {
@@ -131,12 +151,10 @@ test('the dictionary has nothing, Wikipedia has it: shown and shared as it is', 
   assert.equal(results.ephemeral, true);
   assert.equal(results.payload.embeds[0].title, 'Wyniki wyszukiwania');
   assert.match(results.payload.embeds[1].description!, /^`id` \[Q\d+\]\(https:\/\/www\.wikidata\.org\/wiki\/Q\d+\)\n`isv` \[Krakov\]\(https:\/\/isv\.wikipedia\.org\/wiki\/Krakov\)\n/);
-  const shown = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: controls(results.payload).share!.custom_id, locale: 'pl' }));
-  assert.equal(shown.ephemeral, false);
-  // the same results in Interslavic; the card above also names who shared them
-  assert.equal(shown.payload.embeds[0].title, 'Rezultaty gledanja');
-  assert.match(shown.payload.embeds[0].description!, /\n🕵️ Kto: `Jaroslav`$/);
-  assert.deepEqual(shown.payload.embeds.slice(1), results.payload.embeds.slice(1), 'a Wikipedia item has no interface words');
+  const shown = posted(await press(controls(results.payload).share!.custom_id, { locale: 'pl' }));
+  // the same results; the card above also names who shared them
+  assert.equal(shown.embeds[0].description, `${results.payload.embeds[0].description}\n🕵️ Kto: \`Jaroslav\``);
+  assert.deepEqual(shown.embeds.slice(1), results.payload.embeds.slice(1));
 });
 
 test('settings from /duh-slova: my script and language for me, the channel script for everyone', async () => {
@@ -146,12 +164,12 @@ test('settings from /duh-slova: my script and language for me, the channel scrip
   assert.match(results.payload.embeds[1].title!, /^камењ/);
   assert.match(results.payload.embeds[1].description!, /^\*существительное/);
 
-  const card = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: 'slovo:word:kamenj|NOUN', locale: 'pl', ...settings }));
+  const card = reply(await press('slovo:word:kamenj|NOUN', { locale: 'pl', ...settings }));
   assert.match(card.payload.embeds[0].fields![0].value, /камењ/);
 
-  const shown = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: controls(results.payload).share!.custom_id, locale: 'pl', ...settings }));
-  assert.equal(shown.ephemeral, false);
-  assert.match(shown.payload.embeds[1].title!, /^ⰽⰰⰿⰵⱀⱐ/);
+  const shown = posted(await press(controls(results.payload).share!.custom_id, { locale: 'pl', ...settings }));
+  assert.match(shown.embeds[1].title!, /^ⰽⰰⰿⰵⱀⱐ/);
+  assert.match(shown.embeds[1].description!, /^\*существительное/, 'in the language of the card');
 });
 
 test('a Ukrainian reader who writes Cyrillic: the whole answer in Ukrainian, Interslavic in Cyrillic', async () => {
@@ -173,40 +191,50 @@ test('a Ukrainian reader who writes Cyrillic: the whole answer in Ukrainian, Int
   assert.doesNotMatch(latin, /[a-z]/i, latin);
 });
 
-test('the language menu redraws the answer in place; what follows keeps the language', async () => {
+test('pick a language on the card, then show it to everyone in that language', async () => {
+  // the owner's way: a Russian client, a Czech friend in the channel
   const results = reply(await ask({ kind: 'command', query: 'kamen', locale: 'ru' }));
   const { langs } = controls(results.payload);
   assert.ok(langs);
   assert.equal(langs.options.find((o) => o.default)?.value, 'ru', 'the current language is the one picked');
   assert.equal(langs.options.length, 13, 'Interslavic, English and the Slavic languages');
 
-  // a Czech speaker with a Russian client picks Čeština
-  const redrawn = await ask({ kind: 'select', customId: langs.custom_id, values: ['cs'], locale: 'ru' });
-  assert.equal(redrawn.kind, 'redraw');
-  const { reader, payload } = redrawn as Extract<Reaction, { kind: 'redraw' }>;
-  assert.equal(reader, 'cs', 'index.ts keeps it as their /duh-slova language');
+  // picks Čeština: the answer is redrawn in place, and the language kept as their /duh-slova one
+  const redrawn = await pick(langs.custom_id, 'cs');
+  assert.equal(redrawn.kind, 'update');
+  const { remember, payload } = redrawn as Extract<Reaction, { kind: 'update' }>;
+  assert.equal(remember, 'cs');
   assert.equal(payload.embeds[0].title, 'Výsledky hledání');
   assert.match(payload.embeds[1].description!, /^\*podstatné jméno/);
   assert.deepEqual(payload.embeds.slice(1).map((e) => e.title), results.payload.embeds.slice(1).map((e) => e.title), 'the same results');
+  assert.equal(controls(payload).langs!.options.find((o) => o.default)?.value, 'cs');
 
-  // index.ts saved the choice, so the forms come in Czech, with a menu of their own
-  const forms = payload.components.flatMap((row) => row.components).find((c) => c.type === 2 && String(c.custom_id).startsWith('slovo:word:'))!;
+  // «Ukázat všem»: the channel gets it in Czech, whatever the presser's client or setting
+  const share = controls(payload).share!;
+  assert.equal(share.label, 'Ukázat všem');
+  const shown = posted(await press(share.custom_id, { reader: 'ru' }));
+  assert.equal(shown.embeds[0].title, 'Výsledky hledání');
+  assert.match(shown.embeds[0].description!, /🕵️ Kdo: `Jaroslav`$/);
+
+  // what follows is in Czech too: index.ts saved the language, which comes back as their setting
+  const forms = controls(payload).forms!;
   assert.equal(forms.label, 'Skloňování');
-  const card = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: String(forms.custom_id), locale: 'ru', reader: 'cs' }));
+  const card = reply(await press(forms.custom_id, { reader: 'cs' }));
   assert.equal(card.payload.embeds[0].fields![0].name, 'jednotné číslo');
-  const cardLangs = controls(card.payload).langs!;
-  const back = (await ask({ kind: 'select', customId: cardLangs.custom_id, values: ['ru'], locale: 'ru', reader: 'cs' })) as Extract<Reaction, { kind: 'redraw' }>;
+  const back = (await pick(controls(card.payload).langs!.custom_id, 'ru', { reader: 'cs' })) as Extract<Reaction, { kind: 'update' }>;
   assert.equal(back.payload.embeds[0].fields![0].name, 'ед. число');
-  assert.deepEqual(await ask({ kind: 'select', customId: cardLangs.custom_id, values: ['de'], locale: 'ru' }), { kind: 'ignore' }, 'not a language of the bot');
+  assert.deepEqual(await pick(controls(card.payload).langs!.custom_id, 'de'), { kind: 'ignore' }, 'not a language of the bot');
 });
 
-test('a public copy has the language menu too: it gives the picker their own answer', async () => {
+test('a public copy has the language menu too: it gives the picker their own answer, and keeps theirs', async () => {
   const results = reply(await ask({ kind: 'command', query: 'kamen', locale: 'ru' }));
-  const shown = reply(await ask({ kind: 'button', by: 'Jaroslav', customId: controls(results.payload).share!.custom_id, locale: 'ru' }));
-  const { langs } = controls(shown.payload);
-  assert.ok(langs);
-  assert.equal(langs.options.find((o) => o.default)?.value, 'isv');
-  const mine = (await ask({ kind: 'select', customId: langs.custom_id, values: ['pl'], locale: 'uk' })) as Extract<Reaction, { kind: 'redraw' }>;
+  const shown = posted(await press(controls(results.payload).share!.custom_id));
+  const { langs } = controls(shown);
+  assert.equal(langs?.options.find((o) => o.default)?.value, 'ru');
+  // someone else picks Polski on the message everyone sees: it stays as it is, they get their own
+  const mine = reply(await pick(langs!.custom_id, 'pl', { locale: 'uk', ephemeral: false }));
+  assert.equal(mine.ephemeral, true);
+  assert.equal(mine.remember, 'pl');
   // as if they had asked themselves: no one shared it, and it can be shared
   assert.equal(mine.payload.embeds[0].title, 'Wyniki wyszukiwania');
   assert.doesNotMatch(mine.payload.embeds[0].description!, /🕵️/);

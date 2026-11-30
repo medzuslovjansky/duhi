@@ -22,7 +22,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share::Kraków",
+            "custom_id": "slovo:show:ru::Kraków",
             "label": "Показать всем"
           }
         ]
@@ -121,7 +121,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share::Gdańsk",
+            "custom_id": "slovo:show:ru::Gdańsk",
             "label": "Показать всем"
           }
         ]
@@ -220,7 +220,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share::Данциг",
+            "custom_id": "slovo:show:ru::Данциг",
             "label": "Показать всем"
           }
         ]
@@ -326,7 +326,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share::Mars",
+            "custom_id": "slovo:show:ru::Mars",
             "label": "Показать всем"
           }
         ]
@@ -436,7 +436,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share-word:kniga|NOUN",
+            "custom_id": "slovo:show-word:pl:kniga|NOUN",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -544,7 +544,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share::вода",
+            "custom_id": "slovo:show:ru::вода",
             "label": "Показать всем"
           }
         ]
@@ -665,7 +665,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share::spasti",
+            "custom_id": "slovo:show:ru::spasti",
             "label": "Показать всем"
           }
         ]
@@ -761,7 +761,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share::xqzw",
+            "custom_id": "slovo:show:ru::xqzw",
             "label": "Показать всем"
           }
         ]
@@ -870,7 +870,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share-word:kamenj|NOUN",
+            "custom_id": "slovo:show-word:pl:kamenj|NOUN",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -989,7 +989,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share-word:pisati|VERB",
+            "custom_id": "slovo:show-word:pl:pisati|VERB",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -1108,7 +1108,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share-word:dobry|ADJ",
+            "custom_id": "slovo:show-word:pl:dobry|ADJ",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -1212,7 +1212,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:share-word:on|PRON",
+            "custom_id": "slovo:show-word:pl:on|PRON",
             "label": "Pokaż wszystkim"
           }
         ]

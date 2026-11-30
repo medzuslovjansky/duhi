@@ -70,12 +70,17 @@ function eventOf(interaction: DiscordJs.Interaction, settings: Settings = {}): B
   if (interaction.isChatInputCommand() && interaction.commandName === 'gledaj') {
     return { kind: 'command', query: interaction.options.getString('tekst', true), lang: interaction.options.getString('jezyk') ?? undefined, locale, ...settings };
   }
-  if (interaction.isStringSelectMenu()) return { kind: 'select', customId: interaction.customId, values: interaction.values, locale, ...settings };
+  if (!interaction.isMessageComponent()) return undefined;
+  const ephemeral = interaction.message.flags.has(MessageFlags.Ephemeral);
+  if (interaction.isStringSelectMenu()) return { kind: 'select', customId: interaction.customId, values: interaction.values, locale, ephemeral, ...settings };
   if (interaction.isButton()) {
     // the name on the server: a cached member's, else the nickname in the interaction, else the account's
     const { member } = interaction;
     const by = (member && 'displayName' in member ? member.displayName : member?.nick) ?? interaction.user.displayName;
-    return { kind: 'button', customId: interaction.customId, locale, by, ...settings };
+    // the rights come with the press: the presser's now, in this channel or thread
+    const right = interaction.channel?.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages;
+    const canPost = interaction.memberPermissions?.has(right) ?? false;
+    return { kind: 'button', customId: interaction.customId, locale, by, ephemeral, canPost, ...settings };
   }
   return undefined;
 }
@@ -103,27 +108,22 @@ client.on('interactionCreate', async (interaction) => {
   const event = eventOf(interaction, who && !interaction.isAutocomplete() ? settingsOf(who) : undefined);
   if (!event) return;
   try {
+    // handle() decides; this only carries it out
     const reaction = await handle(event, search);
+    if ('remember' in reaction && reaction.remember && who) {
+      const lang = reaction.remember;
+      quietly('saving the language', () => prefs.setUser(who.userId, 'slovo', { lang }));
+    }
     if (reaction.kind === 'choices' && interaction.isAutocomplete()) await interaction.respond(reaction.choices);
-    if (reaction.kind === 'redraw' && interaction.isStringSelectMenu()) {
-      // the language picked stays the person's own, as if set in /duh-slova
-      if (who) quietly('saving the language', () => prefs.setUser(who.userId, 'slovo', { lang: reaction.reader }));
-      // a public copy stays as it is for everyone: the picker gets their own
-      if (interaction.message.flags.has(MessageFlags.Ephemeral)) await interaction.update(reaction.payload);
-      else await interaction.reply({ ...reaction.payload, flags: MessageFlags.Ephemeral });
-      return;
-    }
-    // the bot posts with its own rights: a public copy only where the presser may post now (rights taken
-    // away since the answer, a timeout, a thread); the rights come with the press
-    const right = interaction.channel?.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages;
-    if (reaction.kind === 'reply' && !reaction.ephemeral && interaction.isButton() && !interaction.memberPermissions?.has(right)) {
-      // ponytail: the button does nothing; a message saying why, if anyone asks
-      await interaction.deferUpdate();
-      return;
-    }
-    // shared from an ephemeral answer: a plain channel message, which replies to nothing nobody else can open; then the ephemeral one goes
-    const channel = interaction.isButton() && interaction.message.flags.has(MessageFlags.Ephemeral) ? interaction.channel : null;
-    if (reaction.kind === 'reply' && !reaction.ephemeral && channel?.isSendable() && interaction.isButton()) {
+    if (!interaction.isRepliable()) return;
+    if (reaction.kind === 'reply') await interaction.reply({ ...reaction.payload, flags: reaction.ephemeral ? MessageFlags.Ephemeral : undefined });
+    if (!interaction.isMessageComponent()) return;
+    if (reaction.kind === 'acknowledge') await interaction.deferUpdate();
+    if (reaction.kind === 'update') await interaction.update(reaction.payload);
+    if (reaction.kind === 'post') {
+      const channel = interaction.channel;
+      // a channel the bot cannot send to: a public reply to the button
+      if (!channel?.isSendable()) return void (await interaction.reply(reaction.payload));
       await interaction.deferUpdate();
       // who shared it is in the payload's first card
       await channel.send(reaction.payload).then(
@@ -131,8 +131,6 @@ client.on('interactionCreate', async (interaction) => {
         // no right to post in the channel: shared as before, a reply to the button
         () => interaction.followUp(reaction.payload),
       );
-    } else if (reaction.kind === 'reply' && interaction.isRepliable()) {
-      await interaction.reply({ ...reaction.payload, flags: reaction.ephemeral ? MessageFlags.Ephemeral : undefined });
     }
   } catch (error) {
     // Only the kind and a code: a DiscordAPIError carries our request body, which quotes what the person typed.

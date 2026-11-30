@@ -13,22 +13,32 @@ export interface Settings {
   channelScript?: Script;
 }
 
+/**
+ * A menu or button press. `ephemeral`: the message it is on is seen by the presser only. `by`: the presser's
+ * name on the server, shown on what they share. `canPost`: the presser may post in the channel now.
+ */
+type Press = { customId: string; locale?: string; ephemeral: boolean } & Settings;
+
 /** What a Discord interaction asks of the bot, without discord.js. */
 export type BotEvent =
   | ({ kind: 'command'; query: string; lang?: string; locale?: string } & Settings)
   | { kind: 'autocomplete'; prefix: string; lang?: string }
-  | ({ kind: 'select'; customId: string; values: string[]; locale?: string } & Settings)
-  /** `by`: the presser's name on the server, shown on what they share. */
-  | ({ kind: 'button'; customId: string; locale?: string; by: string } & Settings);
+  | ({ kind: 'select'; values: string[] } & Press)
+  | ({ kind: 'button'; by: string; canPost: boolean } & Press);
 
-/** What the bot answers; index.ts turns it into the discord.js call. */
+/**
+ * What the bot answers; index.ts turns it into the discord.js call. `remember`: the language to keep as the
+ * person's /duh-slova one.
+ */
 export type Reaction =
-  | { kind: 'reply'; ephemeral: boolean; payload: Payload }
-  /**
-   * The answer redrawn in the language picked under it: in place when only the picker sees it, else a
-   * new answer only they see. index.ts keeps the language as their /duh-slova setting.
-   */
-  | { kind: 'redraw'; reader: Lang; payload: Payload }
+  /** A new message answering the interaction. */
+  | { kind: 'reply'; ephemeral: boolean; payload: Payload; remember?: Lang }
+  /** The message the menu is on, redrawn. */
+  | { kind: 'update'; payload: Payload; remember?: Lang }
+  /** A public copy of an answer only the presser sees: a channel message of its own, which replies to nothing; the private answer goes. */
+  | { kind: 'post'; payload: Payload }
+  /** A press that changes nothing, answered so that Discord shows no error. */
+  | { kind: 'acknowledge' }
   | { kind: 'choices'; choices: { name: string; value: string }[] }
   | { kind: 'ignore' };
 
@@ -38,8 +48,8 @@ const publicly = (payload: Payload): Reaction => ({ kind: 'reply', ephemeral: fa
 
 /**
  * Maps an event to a reaction. A lookup's state travels in the components' custom IDs; settings come in the event.
- * The interface is in the reader's language and script when only they see it; a public copy is in Interslavic,
- * in the channel's script, as everyone there reads it.
+ * The interface is in the reader's language and script when only they see it; a public copy keeps the language
+ * its card was shown in, in the channel's script.
  */
 export async function handle(event: BotEvent, search: Search): Promise<Reaction> {
   // a client in a language the bot does not have reads English
@@ -64,7 +74,9 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
       const picked = lang(event.values[0]);
       if (prefix === 'slovo' && (action === 'lang' || action === 'lang-word') && picked) {
         const payload = action === 'lang' ? await results(search, rest, { reader: picked, script }) : await word(search, rest, { reader: picked, script });
-        return payload ? { kind: 'redraw', reader: picked, payload } : { kind: 'ignore' };
+        if (!payload) return { kind: 'ignore' };
+        // redrawn in place when only the picker sees it; a public copy stays as it is for everyone, the picker gets their own
+        return event.ephemeral ? { kind: 'update', payload, remember: picked } : { kind: 'reply', ephemeral: true, payload, remember: picked };
       }
       if (event.customId !== 'slovo:word') return { kind: 'ignore' };
       const payload = await word(search, event.values, { reader, script });
@@ -75,14 +87,19 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
     case 'button': {
       const [prefix, action, ...rest] = event.customId.split(':');
       if (prefix !== 'slovo') return { kind: 'ignore' };
-      if (action === 'share') return publicly(await results(search, rest, { reader: 'isv', sharedBy: event.by, script: channelScript }));
+      // a public copy is in the language the card was in when the button was pressed, and in the channel's script;
+      // one from before the language was in the ID (slovo:share:…), in the presser's
+      const [shown, ...what] = action.startsWith('show') ? rest : [reader ?? '', ...rest];
+      const copy = { reader: lang(shown) ?? 'en', sharedBy: event.by, script: channelScript };
+      // the bot posts with its own rights: a public copy only where the presser may post now (rights taken
+      // away since the answer, a timeout, a thread); ponytail: the button does nothing, a message saying why if anyone asks
+      const share = (payload?: Payload): Reaction =>
+        !payload ? { kind: 'ignore' } : !event.canPost ? { kind: 'acknowledge' } : event.ephemeral ? { kind: 'post', payload } : publicly(payload);
+      if (action === 'show' || action === 'share') return share(await results(search, what, copy));
+      if (action === 'show-word' || action === 'share-word') return share(await word(search, what, copy));
       if (action === 'word') {
         const payload = await word(search, rest, { reader, script });
         return payload ? privately(payload) : { kind: 'ignore' };
-      }
-      if (action === 'share-word') {
-        const payload = await word(search, rest, { reader: 'isv', script: channelScript, sharedBy: event.by });
-        return payload ? publicly(payload) : { kind: 'ignore' };
       }
       return { kind: 'ignore' };
     }
