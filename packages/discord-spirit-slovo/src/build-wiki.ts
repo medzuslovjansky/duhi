@@ -14,12 +14,6 @@ import { DATASETS, downloads } from './datasets.ts';
 
 export const TITLES_HEADER = 'qid isv en ru be be-tarask uk rue pl csb szl cs sk hsb dsb sl hr bs sr sh mk bg cu rsk'.split(' ');
 
-/**
- * Items kept: those with an article in at least this many of the bot's 13 languages, or in
- * Interslavic: the better-known subjects, which keeps the database small.
- */
-export const MIN_LANGS = 7;
-
 /** The bracket each Wikipedia gives its disambiguation pages; an item with one is not kept. */
 const DISAMBIGUATION = /\((disambiguation|значения|значэнні|значення|ujednoznacznienie|rozcestník|rozlišovacia stránka|razločitev|razdvojba|вишезначна одредница|појаснување|пояснение)\)$/;
 
@@ -78,8 +72,8 @@ export async function buildWiki(
     if (!line) continue;
     rows++;
     const qid = qidOf(cells[0], rows + 1);
-    const langs = header.filter((lang, i) => i > 0 && cells[i] && isLang(lang)).length;
-    if (langs < MIN_LANGS && !cells[1]) continue;
+    // every item of the dataset with an article in one of the bot's languages; the search puts the one known in more languages first
+    if (!header.some((lang, i) => i > 0 && cells[i] && isLang(lang))) continue;
     if (cells.some((cell) => DISAMBIGUATION.test(cell))) {
       disambiguation++;
       continue;
