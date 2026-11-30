@@ -24,7 +24,7 @@ export interface Prefs {
     transliterate?: boolean;
   };
   slovo?: {
-    /** User: the reader's language (a Lang of discord-spirit-slovo; that bot checks it). */
+    /** User: the reader's language, picked in either bot's panel (a Lang of discord-spirit-slovo; that bot checks it). */
     lang?: string;
   };
 }

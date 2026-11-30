@@ -6,7 +6,6 @@ import { onPanel, panel, PrefsStore, revisionEmbed, withRevision, type PanelOpti
 import { OPTIONS } from './commands.ts';
 import { handle, type BotEvent, type Settings } from './handle.ts';
 import { UNREVIEWED } from './labels.ts';
-import { ENDONYMS, LANGS } from './lang.ts';
 import { SqliteSearch } from './search.ts';
 
 const { Client, GatewayIntentBits, MessageFlags, PermissionFlagsBits } = DiscordJs;
@@ -26,7 +25,7 @@ const PANEL: PanelOptions = {
   translations: { [UNREVIEWED.about.isv]: UNREVIEWED.about },
   revision: revisionEmbed(process.env.GIT_SHA, process.env.GIT_COMMIT_TIME, process.env.CI_RUN_URL),
   links: { terms: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-slovo/TERMS.md', privacy: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-slovo/PRIVACY.md' },
-  langs: LANGS.map((l) => ({ value: l, label: ENDONYMS[l] })),
+  langs: true,
 };
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });

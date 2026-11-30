@@ -66,6 +66,9 @@ const PANEL: PanelOptions = {
   revision: revisionEmbed(process.env.GIT_SHA, process.env.GIT_COMMIT_TIME, process.env.CI_RUN_URL),
   links: { terms: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-translit/TERMS.md', privacy: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-translit/PRIVACY.md' },
   translit: true,
+  // a reader can pick their language here too; one who did not, and whose client the bots lack, reads Interslavic
+  langs: true,
+  fallback: 'isv',
 };
 
 /** An error as a code or its class name; never its message, which can quote the text sent. */
@@ -131,7 +134,7 @@ client.on('interactionCreate', async (interaction) => {
     } else if (interaction.isMessageContextMenuCommand()) {
       const text = interaction.targetMessage.content;
       if (!text) {
-        const w = speak(readerLang(store, who.userId, interaction.locale), mine() ?? 'latn');
+        const w = speak(readerLang(store, who.userId, interaction.locale, PANEL.fallback), mine() ?? 'latn');
         await interaction.reply({ content: w('V tutom poslanju nema teksta.'), flags: MessageFlags.Ephemeral });
         return;
       }

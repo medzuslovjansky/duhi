@@ -109,7 +109,7 @@ test('panel: in the reader\'s language when the bot offers one, redrawn as soon 
     translit: false,
     about: 'Slovnik',
     translations: { Slovnik: { uk: 'Словник' } },
-    langs: ['isv', 'en', 'uk', 'pl'].map((value) => ({ value, label: value })),
+    langs: true,
   };
   const who = { guildId: 'g', userId: 'u', channelId: 'c', canManage: () => false, locale: 'uk' };
   const text = (p: ReturnType<typeof panel>) => [String(p.embeds[0].description), String(p.embeds[1].title), String(p.embeds[1].description)].join('\n');
@@ -125,9 +125,17 @@ test('panel: in the reader\'s language when the bot offers one, redrawn as soon 
   // Interslavic, in the reader's script
   onPanel(store, slovo, who, 'prefs:script:c', ['cyrl']);
   assert.match(text(onPanel(store, slovo, who, 'prefs:lang:c', ['isv'])!), /\nКонфигурације каналов\n/);
-  // a bot without the menu (Duh Transliteracije) speaks the same language: the pick, else the client's
-  assert.match(text(panel(store, opts, who)), /\nКонфигурације каналов\n/);
-  const pl = panel(store, opts, { ...who, userId: 'p', locale: 'pl' });
+  // Duh Transliteracije: the same pick, else the client's language, else Interslavic
+  const translit: PanelOptions = { ...opts, langs: true, fallback: 'isv' };
+  assert.match(text(panel(store, translit, who)), /\nКонфигурације каналов\n/);
+  const pl = panel(store, translit, { ...who, userId: 'p', locale: 'pl' });
   assert.match(text(pl), /^test\n\n\[Warunki korzystania\]/);
   assert.deepEqual(pl.components.at(-1)!.components.map((c) => c.label), ['Transliteruj moje wiadomości', 'Wyczyść moje ustawienia']);
+  assert.match(text(panel(store, translit, { ...who, userId: 's', locale: 'de' })), /^test\n\n\[Politika servisa\]/);
+  // a Serbian reader, whose client Discord does not have, picks the language in its menu; Duh Slova follows
+  const sr = { ...who, userId: 's', locale: 'de' };
+  assert.ok(ids(panel(store, translit, sr)).includes('prefs:lang:c'));
+  assert.match(text(onPanel(store, translit, sr, 'prefs:lang:c', ['sr'])!), /\nПодешавања канала\n/);
+  assert.match(text(panel(store, slovo, sr)), /\nПодешавања канала\n/);
+  assert.equal(onPanel(store, translit, sr, 'prefs:lang:c', ['de']) && store.user('s').slovo, undefined, 'not a language of the bots');
 });
