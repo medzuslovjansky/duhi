@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-29.
 
-Duh Transliteracije (formerly Duh Latinice) is a Discord bot that writes Interslavic text in Latin, Cyrillic or Glagolitic letters. It is run on the official Interslavic Discord server. Its source code is public: https://github.com/medzuslovjansky/duhi.
+Duh Transliteracije (formerly Duh Latinice) is a Discord bot that writes Interslavic text in Latin (standard or etymological), Cyrillic or Glagolitic letters. It is run on the official Interslavic Discord server. Its source code is public: https://github.com/medzuslovjansky/duhi.
 
 **What the bot receives.** Discord sends the bot the messages of the channels it can see (the Message Content intent). The bot reads a message's text only in a channel where automatic transliteration is turned on; elsewhere it looks only at the channel's settings and ignores the message. When you use `/translit`, «Transliterovati», `/duh-transliteracije` or their menus and buttons, Discord sends the bot that interaction: your user ID, the server and channel IDs and the text.
 
