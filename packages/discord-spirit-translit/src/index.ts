@@ -67,15 +67,18 @@ const PANEL: PanelOptions = {
 /** An error as a code or its class name; never its message, which can quote the text sent. */
 const codeOf = (error: unknown) => String((error as { code?: unknown })?.code ?? (error as Error)?.name ?? 'unknown');
 
-/** The answer of /translit and «Transliterovati»: the text alone, so «Copy Text» takes just it, and a menu of scripts. */
-async function translitPayload(text: string, script: Script) {
+/**
+ * The answer of /translit and «Transliterovati»: the text alone, so «Copy Text» takes just it, and a menu of scripts.
+ * `source` is the ID of the message transliterated, which the menu reads again.
+ */
+async function translitPayload(text: string, script: Script, source?: string) {
   return {
     content: cut(await transliterateWithUrlPreservation(text, script, true), 2000),
     components: [
       {
         type: 1,
         components: [
-          { type: 3, custom_id: 'translit:to', options: SCRIPTS.map((s) => ({ value: s, label: SCRIPT_NAMES[s], default: s === script })) },
+          { type: 3, custom_id: source ? `translit:to:${source}` : 'translit:to', options: SCRIPTS.map((s) => ({ value: s, label: SCRIPT_NAMES[s], default: s === script })) },
         ],
       },
     ],
@@ -126,12 +129,15 @@ client.on('interactionCreate', async (interaction) => {
         await interaction.reply({ content: 'V tom poslanju ne jest teksta.', flags: MessageFlags.Ephemeral });
         return;
       }
-      await interaction.reply({ ...(await translitPayload(text, mine() ?? 'latn')), flags: MessageFlags.Ephemeral });
-    } else if (interaction.isStringSelectMenu() && interaction.customId === 'translit:to') {
-      // the shown text, written anew: the three scripts go into each other and back unchanged (a text
-      // cut at Discord's 2000 characters stays cut); etymological letters do not survive the way through another script
+      await interaction.reply({ ...(await translitPayload(text, mine() ?? 'latn', interaction.targetId)), flags: MessageFlags.Ephemeral });
+    } else if (interaction.isStringSelectMenu() && interaction.customId.startsWith('translit:to')) {
+      // the original message read again, else (/translit, a message deleted or out of sight) the shown text written
+      // anew: the scripts go into each other and back unchanged, but etymological letters do not survive another
+      // script, and a text cut at Discord's 2000 characters stays cut
       const script = interaction.values[0];
-      if (isScript(script)) await interaction.update(await translitPayload(interaction.message.content, script));
+      const source = interaction.customId.split(':')[2];
+      const original = source && (await interaction.channel?.messages.fetch(source).catch(() => undefined))?.content;
+      if (isScript(script)) await interaction.update(await translitPayload(original || interaction.message.content, script, source));
     } else if (interaction.isMessageComponent()) {
       const values = 'values' in interaction ? interaction.values : [];
       const payload = onPanel(store, PANEL, who, interaction.customId, values);
