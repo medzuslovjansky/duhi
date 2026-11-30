@@ -1,7 +1,6 @@
 import type { Token } from '@interslavic/conllu';
 import { label, type LabelKey } from '../labels.ts';
-import type { Script } from '@interslavic/discord-lib-prefs';
-import { inScript, standard, type Lang } from '../lang.ts';
+import { inScript, standard, type Lang, type Script } from '../lang.ts';
 
 /** A table of forms; the first cell of a row names it. */
 export interface FormTable {

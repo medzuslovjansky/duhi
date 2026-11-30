@@ -32,7 +32,10 @@ const CASES: [string, () => Promise<Payload>, boolean?][] = [
   // the reader's language and script throughout: a Ukrainian reader who writes Cyrillic
   ['results-kamen-uk-cyrl', async () => resultsPayload(await search.find('kamen'), { query: 'kamen', reader: 'uk', script: 'cyrl', sources: search.sources })],
   ['word-kamenj-uk-cyrl', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'uk', script: 'cyrl', sources: search.sources })],
-  // public copies, in the language their card was shown in: the card above names who shared them
+  // Etimologičny, picked on the card: the dictionary's own spelling
+  ['results-gledati-en-etym', async () => resultsPayload(await search.find('gledati'), { query: 'gledati', reader: 'en', script: 'etym', sources: search.sources })],
+  ['word-gledati-en-etym', async () => wordPayload((await search.word('ględati|VERB'))!, { reader: 'en', script: 'etym', sources: search.sources })],
+  // public copies, in the language and script their card was shown in: the card above names who shared them
   ['shared-results-voda-uk', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
   ['shared-wiki-kyjiv-uk', async () => resultsPayload(await search.find('Київ kde:viki'), { query: 'Київ kde:viki', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
   ['shared-word-kamenj-uk', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],

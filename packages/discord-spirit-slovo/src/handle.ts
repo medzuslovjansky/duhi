@@ -1,11 +1,10 @@
-import type { Script } from '@interslavic/discord-lib-prefs';
-import { isLang, langOfLocale, type Lang } from './lang.ts';
+import { isLang, isScript, langOfLocale, type Lang, type Script } from './lang.ts';
 import { resultsPayload, wordPayload, type Payload, type ResultsContext, type WordContext } from './render/embed.ts';
 import { parseQuery, type Search } from './search.types.ts';
 
 /**
  * Settings of the person and the channel (/duh-slova): the reader's language, instead of the one of
- * their Discord client; the script for their own eyes and the one for the channel, for a public answer.
+ * their Discord client; the script for their own eyes, else the channel's. A card's menus change that card only.
  */
 export interface Settings {
   reader?: string;
@@ -26,15 +25,12 @@ export type BotEvent =
   | ({ kind: 'select'; values: string[] } & Press)
   | ({ kind: 'button'; by: string; canPost: boolean } & Press);
 
-/**
- * What the bot answers; index.ts turns it into the discord.js call. `remember`: the language to keep as the
- * person's /duh-slova one.
- */
+/** What the bot answers; index.ts turns it into the discord.js call. */
 export type Reaction =
   /** A new message answering the interaction. */
-  | { kind: 'reply'; ephemeral: boolean; payload: Payload; remember?: Lang }
+  | { kind: 'reply'; ephemeral: boolean; payload: Payload }
   /** The message the menu is on, redrawn. */
-  | { kind: 'update'; payload: Payload; remember?: Lang }
+  | { kind: 'update'; payload: Payload }
   /** A public copy of an answer only the presser sees: a channel message of its own, which replies to nothing; the private answer goes. */
   | { kind: 'post'; payload: Payload }
   /** A press that changes nothing, answered so that Discord shows no error. */
@@ -43,20 +39,22 @@ export type Reaction =
   | { kind: 'ignore' };
 
 const lang = (value?: string): Lang | undefined => (isLang(value) ? value : undefined);
-const privately = (payload: Payload): Reaction => ({ kind: 'reply', ephemeral: true, payload });
+const privately = (payload?: Payload): Reaction => (payload ? { kind: 'reply', ephemeral: true, payload } : { kind: 'ignore' });
 const publicly = (payload: Payload): Reaction => ({ kind: 'reply', ephemeral: false, payload });
 
+/** The language and script a card was shown in, from the start of the rest of its component's ID; then the rest. */
+const cardOf = ([reader, script, ...what]: string[]) => (isLang(reader) && isScript(script) ? { card: { reader, script }, what } : undefined);
+
 /**
- * Maps an event to a reaction. A lookup's state travels in the components' custom IDs; settings come in the event.
- * The interface is in the reader's language and script when only they see it; a public copy keeps the language
- * its card was shown in, in the channel's script.
+ * Maps an event to a reaction. A lookup's state travels in the components' custom IDs, the card's language and
+ * script included; settings come in the event. A new answer is in the reader's language and script; whatever is
+ * drawn from a card (its forms, a word of it, a public copy) keeps the card's.
  */
 export async function handle(event: BotEvent, search: Search): Promise<Reaction> {
   // a client in a language the bot does not have reads English
   const reader = 'locale' in event ? (lang(event.reader) ?? langOfLocale(event.locale) ?? 'en') : undefined;
-  // an answer only the person sees is in their script; one for everyone, in the channel's
+  // their script, else the channel's
   const script = 'locale' in event ? (event.script ?? event.channelScript) : undefined;
-  const channelScript = 'locale' in event ? event.channelScript : undefined;
 
   switch (event.kind) {
     case 'autocomplete': {
@@ -70,37 +68,45 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
       return privately(await results(search, [event.lang ?? '', event.query], { reader, script }));
 
     case 'select': {
+      // a word menu drawn before the card was in its ID: in the picker's language and script; a word gone
+      // from the dictionary (a stale menu), nothing
+      if (event.customId === 'slovo:word') return privately(await word(search, event.values, { reader, script }));
       const [prefix, action, ...rest] = event.customId.split(':');
-      const picked = lang(event.values[0]);
-      if (prefix === 'slovo' && (action === 'lang' || action === 'lang-word') && picked) {
-        const payload = action === 'lang' ? await results(search, rest, { reader: picked, script }) : await word(search, rest, { reader: picked, script });
-        if (!payload) return { kind: 'ignore' };
-        // redrawn in place when only the picker sees it; a public copy stays as it is for everyone, the picker gets their own
-        return event.ephemeral ? { kind: 'update', payload, remember: picked } : { kind: 'reply', ephemeral: true, payload, remember: picked };
-      }
-      if (event.customId !== 'slovo:word') return { kind: 'ignore' };
-      const payload = await word(search, event.values, { reader, script });
-      // a stale menu: the word is gone from the dictionary, as with a stale button
-      return payload ? privately(payload) : { kind: 'ignore' };
+      const shown = cardOf(rest);
+      if (prefix !== 'slovo' || !shown) return { kind: 'ignore' };
+      const { card, what } = shown;
+      const [value] = event.values;
+      if (action === 'card') return privately(await word(search, [value], card));
+      // the language or the script picked, the other as the card was
+      const picked = /^lang(-word)?$/.test(action)
+        ? isLang(value) && { ...card, reader: value }
+        : /^script(-word)?$/.test(action) && isScript(value) && { ...card, script: value };
+      if (!picked) return { kind: 'ignore' };
+      const payload = action.endsWith('-word') ? await word(search, what, picked) : await results(search, what, picked);
+      if (!payload) return { kind: 'ignore' };
+      // redrawn in place when only the picker sees it; a public copy stays as it is for everyone, the picker gets their own
+      return event.ephemeral ? { kind: 'update', payload } : privately(payload);
     }
 
     case 'button': {
       const [prefix, action, ...rest] = event.customId.split(':');
       if (prefix !== 'slovo') return { kind: 'ignore' };
-      // a public copy is in the language the card was in when the button was pressed, and in the channel's script;
-      // one from before the language was in the ID (slovo:share:…), in the presser's
-      const [shown, ...what] = action.startsWith('show') ? rest : [reader ?? '', ...rest];
-      const copy = { reader: lang(shown) ?? 'en', sharedBy: event.by, script: channelScript };
       // the bot posts with its own rights: a public copy only where the presser may post now (rights taken
       // away since the answer, a timeout, a thread); ponytail: the button does nothing, a message saying why if anyone asks
       const share = (payload?: Payload): Reaction =>
         !payload ? { kind: 'ignore' } : !event.canPost ? { kind: 'acknowledge' } : event.ephemeral ? { kind: 'post', payload } : publicly(payload);
-      if (action === 'show' || action === 'share') return share(await results(search, what, copy));
-      if (action === 'show-word' || action === 'share-word') return share(await word(search, what, copy));
-      if (action === 'word') {
-        const payload = await word(search, rest, { reader, script });
-        return payload ? privately(payload) : { kind: 'ignore' };
-      }
+      // buttons drawn before the card was in their ID: the presser's language; a public copy in the channel's script
+      const before = { reader, sharedBy: event.by, script: event.channelScript };
+      if (action === 'share') return share(await results(search, rest, before));
+      if (action === 'share-word') return share(await word(search, rest, before));
+      if (action === 'word') return privately(await word(search, rest, { reader, script }));
+      // a public copy, the forms: in the language and script the card was shown in
+      const shown = cardOf(rest);
+      if (!shown) return { kind: 'ignore' };
+      const { card, what } = shown;
+      if (action === 'show') return share(await results(search, what, { ...card, sharedBy: event.by }));
+      if (action === 'show-word') return share(await word(search, what, { ...card, sharedBy: event.by }));
+      if (action === 'card') return privately(await word(search, what, card));
       return { kind: 'ignore' };
     }
   }

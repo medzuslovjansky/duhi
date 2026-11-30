@@ -43,7 +43,7 @@ A card above the results says what was searched and where the answer comes from,
 | `/gledaj text:<word> [language:<language>]` | Finds the word in the dictionary, in any language or in the one given. Suggestions appear while typing. |
 | `/duh-slova` | Settings and the running version: your script and language; with Manage Channels, each channel's script |
 
-Interslavic words come in your script; a reply posted to the channel, in the channel's. The two bots share these settings: a channel's script set in one is the script in the other.
+Interslavic words come in your script, else the channel's; the menus under an answer change its language and script, and a copy shown to everyone keeps them. The two bots share these settings: a channel's script set in one is the script in the other.
 
 Picking a word under the results opens its card: every meaning and the table of forms.
 

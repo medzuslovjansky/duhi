@@ -59,7 +59,7 @@ export interface Result {
   /** Namespaced by source: 'steen:6997', 'wd:Q2'. */
   id: string;
   source: 'dictionary' | 'wikipedia';
-  /** Dictionary: Interslavic names in standard Latin, the rest as the dictionary writes them. Wikipedia: article titles as they are. */
+  /** Dictionary: names as the dictionary writes them, Interslavic ones etymological (standard() shows them). Wikipedia: article titles as they are. */
   labels: Labels;
   /** Best match first. */
   matched: Match[];

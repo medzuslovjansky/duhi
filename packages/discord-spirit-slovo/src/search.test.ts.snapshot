@@ -148,7 +148,7 @@ exports[`what each query finds 1`] = `
     "steen:17268 dobro [isv:dobro:stem]"
   ],
   "bojati": [
-    "steen:2465 bojati se [hr:bojati se:prefix isv:bojati se:prefix]"
+    "steen:2465 bojati sę [hr:bojati se:prefix isv:bojati se:prefix]"
   ],
   "muzka": [
     "steen:198 muzika [cs:muzika:fuzzy hr:muzika:fuzzy isv:muzika:fuzzy pl:muzyka:fuzzy]",
