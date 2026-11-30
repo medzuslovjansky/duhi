@@ -74,6 +74,11 @@ test('typing offers suggestions', async () => {
   const choices = (reaction as Extract<Reaction, { kind: 'choices' }>).choices;
   assert.ok(choices.length > 0 && choices.length <= 25);
   assert.ok(choices.every((c) => c.name === c.value && c.value.length <= 100));
+
+  // with kde:slovnik, the same words, and a picked one keeps it; with kde:viki, no dictionary words
+  const kde = (prefix: string) => ask({ kind: 'autocomplete', prefix }).then((r) => (r as Extract<Reaction, { kind: 'choices' }>).choices);
+  assert.deepEqual((await kde('vod kde:slovnik')).map((c) => c.value), choices.map((c) => `${c.value} kde:slovnik`));
+  assert.deepEqual(await kde('kde:viki vod'), []);
 });
 
 test('nothing found', async () => {

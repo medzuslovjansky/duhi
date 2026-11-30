@@ -3,7 +3,7 @@ import { stem } from '@interslavic/stemmer';
 import { bare, fold, LANGS, letters, type Lang } from './lang.ts';
 import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
-import { WIKI_RESULTS, type Labels, type Lemma, type Match, type Result, type Search, type Size, type WordCard } from './search.types.ts';
+import { parseQuery, WIKI_RESULTS, type Labels, type Lemma, type Match, type Result, type Search, type Size, type WordCard } from './search.types.ts';
 
 /** The living languages written in Cyrillic. */
 const CYRILLIC = new Set<Lang>(['ru', 'be', 'uk', 'mk', 'bg', 'sr']);
@@ -35,7 +35,10 @@ export class SqliteSearch implements Search {
     return this.db.prepare(sql);
   }
 
-  async find(query: string, lang?: Lang): Promise<Result[]> {
+  async find(text: string, lang?: Lang): Promise<Result[]> {
+    const { words: query, where } = parseQuery(text);
+    if (where === 'viki') return this.wikipedia(query, lang);
+    const wiki = where !== 'slovnik';
     const matches = new Map<number, Match[]>();
     const add = (rows: TermRow[], how: Match['how']) => {
       for (const { sense, lang, word } of rows) {
@@ -52,7 +55,7 @@ export class SqliteSearch implements Search {
       if (isv && !key.includes(' ')) add(this.terms('stem', '=', stem(key), ['isv']), 'stem');
     }
     // nothing named so: a Wikipedia title named so comes first (Mars)
-    if (matches.size === 0) {
+    if (wiki && matches.size === 0) {
       const named = this.wikipedia(query, lang, false);
       if (named.length) return named;
     }
@@ -94,11 +97,11 @@ export class SqliteSearch implements Search {
 
     const results = order.map(({ sense, list }) => this.result(sense, list));
     // Wikipedia only when the dictionary has no word of that name, form or stem: a prefix or a guess is not an answer.
-    if (results.some((r) => RANK[r.matched[0].how] <= RANK.stem)) return results;
+    if (!wiki || results.some((r) => RANK[r.matched[0].how] <= RANK.stem)) return results;
     // a name Wikipedia knows beats the dictionary's guesses: Krakow is the city, not krajowy or kratko
     // ...but a title found only by its stem does not beat words that start like the query
-    const wiki = this.wikipedia(query, lang, results[0]?.matched[0].how !== 'prefix');
-    return wiki.length ? wiki : results;
+    const titles = this.wikipedia(query, lang, results[0]?.matched[0].how !== 'prefix');
+    return titles.length ? titles : results;
   }
 
   /** Wikidata items whose article title (without its bracket) or a redirect folds to the query. */

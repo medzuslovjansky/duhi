@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { distance } from './search.ts';
-import type { Result } from './search.types.ts';
+import { parseQuery, type Result } from './search.types.ts';
 import { db, QUERIES, search, WIKI_QUERIES } from './__fixtures__/sample.ts';
 
 const line = (r: Result) =>
@@ -112,6 +112,17 @@ test('a toponym through a redirect, with and without an isv article', async () =
   // Київ is the uk title and a ru and sr redirect: the title only
   const [kyjiv] = search.wikipedia('Київ');
   assert.deepEqual(kyjiv.matched, [{ lang: 'uk', word: 'Київ', how: 'exact' }]);
+});
+
+test('kde: searches one source; the words are the rest of the query', async () => {
+  assert.ok((await search.find('Mars kde:slovnik')).every((r) => r.source === 'dictionary'));
+  const viki = await search.find('kde:viki Mars');
+  assert.ok(viki.length && viki.every((r) => r.source === 'wikipedia'));
+  assert.deepEqual(await search.find('voda kde:viki'), [], 'voda is a word, not a title');
+  assert.deepEqual(await search.find('kde:viki'), []);
+  assert.deepEqual(parseQuery('KDE:Viki  Mars'), { words: 'Mars', where: 'viki' });
+  assert.deepEqual(parseQuery('kde:viki kde:slovnik Mars'), { words: 'Mars', where: undefined }, 'both: everywhere');
+  assert.deepEqual(parseQuery('kde:wiki Mars'), { words: 'kde:wiki Mars' }, 'misspelt: a word like any other');
 });
 
 test('Wikipedia edge cases', async () => {
