@@ -1,5 +1,5 @@
 import type { Token } from '@interslavic/conllu';
-import { label, UNREVIEWED, type LabelKey } from '../labels.ts';
+import { label, type LabelKey } from '../labels.ts';
 import type { Script } from '@interslavic/discord-lib-prefs';
 import { inScript, standard, type Lang } from '../lang.ts';
 
@@ -59,16 +59,16 @@ const fits = (token: Token, when: Feats) =>
 
 /** Kinds of variant forms (CoNLL-U `Variant`) and the footnote that explains each. */
 const VARIANTS = {
-  Athematic: UNREVIEWED.athematic,
-  Short: UNREVIEWED.shortForm,
-  Long: UNREVIEWED.long,
-} as const;
+  Athematic: 'athematic',
+  Short: 'shortForm',
+  Long: 'long',
+} as const satisfies Record<string, LabelKey>;
 type Variant = keyof typeof VARIANTS;
 /** What a form is marked for: a variant, or the animate one of an animate/inanimate pair (dobrogo/dobry). */
 export type Mark = Variant | 'Anim';
 
-/** A mark's footnote; the animate one in the reader's language, as the dictionary labels it. */
-export const footnote = (mark: Mark, lang?: Lang) => (mark === 'Anim' ? label('masculineAnimate', lang) : VARIANTS[mark]);
+/** A mark's footnote in the reader's language; the animate one as the dictionary labels it. */
+export const footnote = (mark: Mark, lang?: Lang, script?: Script) => label(mark === 'Anim' ? 'masculineAnimate' : VARIANTS[mark], lang, script);
 
 /** Marks given out in reading order: the first kind met in a card gets *, the next **. */
 export type Marks = Map<Mark, string>;
@@ -113,9 +113,9 @@ function caseTables(tokens: Token[], columns: Column[], used: Marks, lang?: Lang
   return columns
     .filter((column) => tokens.some((t) => fits(t, column.when)))
     .map((column) => ({
-      title: label(column.key, lang),
+      title: label(column.key, lang, script),
       header: [],
-      rows: cases.map(([c, key]) => [label(key, lang), cell(tokens, { ...column.when, Case: c }, used, script)]),
+      rows: cases.map(([c, key]) => [label(key, lang, script), cell(tokens, { ...column.when, Case: c }, used, script)]),
     }));
 }
 
@@ -126,12 +126,12 @@ export function formTables(tokens: Token[], upos: string, lang?: Lang, used: Mar
   if (upos === 'VERB' || upos === 'AUX') {
     const tables: FormTable[] = [];
     const infinitive = cell(tokens, { VerbForm: 'Inf' }, used, script);
-    if (infinitive !== '—') tables.push({ title: label('infinitive', lang), header: [], rows: [[infinitive]] });
+    if (infinitive !== '—') tables.push({ title: label('infinitive', lang, script), header: [], rows: [[infinitive]] });
     const present = PERSONS.map(([Person, Number, who]) => [
       inScript(who, script),
       cell(tokens, { VerbForm: 'Fin', Mood: 'Ind', Tense: 'Pres', Person, Number }, used, script),
     ]);
-    if (present.some(([, form]) => form !== '—')) tables.push({ title: label('present', lang), header: [], rows: present });
+    if (present.some(([, form]) => form !== '—')) tables.push({ title: label('present', lang, script), header: [], rows: present });
     const past = (
       [
         ['masculine', { Gender: 'Masc', Number: 'Sing' }],
@@ -139,13 +139,13 @@ export function formTables(tokens: Token[], upos: string, lang?: Lang, used: Mar
         ['neuter', { Gender: 'Neut', Number: 'Sing' }],
         ['plural', { Number: 'Plur' }],
       ] as [LabelKey, Feats][]
-    ).map(([key, when]) => [label(key, lang), cell(tokens, { VerbForm: 'Part', Tense: 'Past', Voice: 'Act', ...when }, used, script)]);
-    if (past.some(([, form]) => form !== '—')) tables.push({ title: label('past', lang), header: [], rows: past });
+    ).map(([key, when]) => [label(key, lang, script), cell(tokens, { VerbForm: 'Part', Tense: 'Past', Voice: 'Act', ...when }, used, script)]);
+    if (past.some(([, form]) => form !== '—')) tables.push({ title: label('past', lang, script), header: [], rows: past });
     const imperative = PERSONS.filter(([p, n]) => (p === '2' && n === 'Sing') || (p !== '3' && n === 'Plur')).map(
       ([Person, Number, who]) => [inScript(who, script), cell(tokens, { Mood: 'Imp', Person, Number }, used, script)],
     );
     if (imperative.some(([, form]) => form !== '—'))
-      tables.push({ title: label('imperative', lang), header: [], rows: imperative });
+      tables.push({ title: label('imperative', lang, script), header: [], rows: imperative });
     return tables;
   }
 
