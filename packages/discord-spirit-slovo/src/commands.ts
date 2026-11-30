@@ -12,9 +12,12 @@ function localized(key: LabelKey) {
   };
 }
 
-/** An option's name in each locale's language; the name itself, Interslavic, is what the bot reads. */
+/** Names of the options, as the bot reads them: English, as for a client the bot has no language for. */
+export const OPTIONS = { text: label('textOption', 'en'), lang: label('langOption', 'en') };
+
+/** An option's name in English and in each locale's language. */
 function named(key: LabelKey) {
-  return { name: label(key), name_localizations: Object.fromEntries(Object.entries(LOCALES).map(([locale, lang]) => [locale, label(key, lang)])) };
+  return { name: label(key, 'en'), name_localizations: Object.fromEntries(Object.entries(LOCALES).map(([locale, lang]) => [locale, label(key, lang)])) };
 }
 
 /** Guild installs and guild contexts only. */
