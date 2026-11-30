@@ -290,10 +290,10 @@ test('a public copy has the menus too: they give the picker their own answer, an
   assert.match(cyrl.payload.embeds[1].title!, /^камењ/);
 });
 
-test('a client in a language the bot does not have reads English; names stay as they are', async () => {
+test('a client in a language the bot does not have reads English; language names stay as they are', async () => {
   const results = reply(await ask({ kind: 'command', query: 'kniga', lang: 'isv', locale: 'de', script: 'cyrl' }));
   assert.equal(results.payload.embeds[0].title, 'Search results');
   const buttons = results.payload.components.flatMap((row) => row.components).filter((c) => c.type === 2).map((c) => c.label);
-  assert.ok(buttons.includes('Vikipedija'), 'the name of isv.wikipedia.org, in no other script');
+  assert.ok(buttons.includes('Wikipedia'), 'the Wikipedia button, in English');
   assert.equal(controls(results.payload).langs?.options[0].label, 'Medžuslovjansky');
 });

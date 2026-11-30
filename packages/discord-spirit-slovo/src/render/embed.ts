@@ -288,7 +288,7 @@ function aboutEmbed(
     `📖 ${t('where')}: ${from.join(' · ')}`,
     by ? `🕵️ ${t('who')}: ${asCode(by)}` : undefined,
     // only the numbers are links: a footer would take none
-    took !== undefined ? `⏱️ ${t('took')}: ${Math.max(1, Math.round(took))} ms` : undefined,
+    took !== undefined ? `⏱️ ${t('took')}: ${Math.max(1, Math.round(took))} ${t('ms')}` : undefined,
     entries ? `🗃️ ${t('entries')}: ${entries.filter((e) => e !== undefined).join(' + ')}` : undefined,
   ];
   return { color: ABOUT_COLOR, title: t(title), description: rows.filter((r) => r !== undefined).join('\n') };
@@ -334,7 +334,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
     .filter((l) => !seen.has(l.key) && seen.add(l.key) && `slovo:card:${view(ctx.reader, ctx.script)}:${l.key}`.length <= LIMITS.customId);
   // several words: a menu of them; one word: a button to its forms
   const forms = lemmas.length === 1 ? formsButton(lemmas[0], ctx.reader, ctx.script) : undefined;
-  const article = lemmas.length === 1 && lemmas[0].wiki ? wikiButton(lemmas[0].wiki, NAMES.wikipedia) : undefined;
+  const article = lemmas.length === 1 && lemmas[0].wiki ? wikiButton(lemmas[0].wiki, t('wikipedia')) : undefined;
   if (lemmas.length > 1) components.push({ type: 1, components: [wordMenu(lemmas, ctx.reader, ctx.script)] });
   const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
@@ -389,7 +389,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: Word
 
   const state = `${view(reader, script)}:${card.lemma.key}`;
   const share = sharedBy !== undefined ? undefined : shareButton(`slovo:show-word:${state}`, t('showAll'));
-  const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, NAMES.wikipedia) : undefined;
+  const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, t('wikipedia')) : undefined;
   const buttons = [article, share].filter((b) => b !== undefined);
   const langRow = viewMenu(`slovo:lang-word:${state}`, LANG_OPTIONS, reader ?? 'isv', '🌐');
   const scriptRow = viewMenu(`slovo:script-word:${state}`, SCRIPT_OPTIONS, script ?? 'latn', '🔤');
