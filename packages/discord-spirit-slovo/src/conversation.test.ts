@@ -48,7 +48,7 @@ test('look up, open a word, show it to everyone', async () => {
   assert.equal(shown.ephemeral, false);
   // the same card, under one that says where it comes from and who shared it
   assert.equal(shown.payload.embeds[0].title, 'Karta slova');
-  assert.match(shown.payload.embeds[0].description!, /^📖 Kde: \[Interslavic Dictionary\]\(.+\)\n🕵️ Kto: `Jaroslav`$/);
+  assert.match(shown.payload.embeds[0].description!, /^📖 Kde: \[Interslavic Dictionary \(2026-11-24\)\]\(.+\)\n🕵️ Kto: `Jaroslav`$/);
   assert.deepEqual(shown.payload.embeds.slice(1), card.payload.embeds);
   assert.equal(controls(shown.payload).share, undefined);
 });

@@ -16,29 +16,30 @@ const db = new DatabaseSync(':memory:');
 buildDb(parseTsv(readFileSync(new URL('../src/__fixtures__/words-sample.tsv', import.meta.url), 'utf8')), db);
 const lines = (name: string) => readFileSync(new URL(`../src/__fixtures__/${name}`, import.meta.url), 'utf8').split('\n');
 await buildWiki(db, lines('wiki-titles-sample.tsv'), lines('wiki-redirects-sample.tsv'));
+db.exec("INSERT INTO meta VALUES ('dictionary-raw', '2026-11-24'), ('wiki-titles', '2026-11-01')");
 const search = new SqliteSearch(db);
 /** The longest title of the data (en, 211 characters with soft hyphens) and the longest isv one. */
 const LONGEST = (db.prepare("SELECT title FROM wiki WHERE qid = 101 AND lang = 'en'").get() as { title: string }).title;
 
 /** Name, message, and whether it is a public copy (not «Only you can see this»). */
 const CASES: [string, () => Promise<Payload>, boolean?][] = [
-  ['results-voda-ru', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'ru' })],
-  ['results-spasti', async () => resultsPayload(await search.find('spasti'), { query: 'spasti', reader: 'en' })],
-  ['results-nothing-pl', async () => resultsPayload(await search.find('xqzw'), { query: 'xqzw', reader: 'pl', stats: { took: 3, size: search.size } })],
-  ['word-kamenj-pl', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'pl' })],
-  ['word-pisati-ru', async () => wordPayload((await search.word('pisati|VERB'))!, { reader: 'ru' })],
-  ['word-dobry-cs', async () => wordPayload((await search.word('dobry|ADJ'))!, { reader: 'cs' })],
+  ['results-voda-ru', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'ru', sources: search.sources })],
+  ['results-spasti', async () => resultsPayload(await search.find('spasti'), { query: 'spasti', reader: 'en', sources: search.sources })],
+  ['results-nothing-pl', async () => resultsPayload(await search.find('xqzw'), { query: 'xqzw', reader: 'pl', sources: search.sources, took: 3 })],
+  ['word-kamenj-pl', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'pl', sources: search.sources })],
+  ['word-pisati-ru', async () => wordPayload((await search.word('pisati|VERB'))!, { reader: 'ru', sources: search.sources })],
+  ['word-dobry-cs', async () => wordPayload((await search.word('dobry|ADJ'))!, { reader: 'cs', sources: search.sources })],
   // public copies: the card above names who shared them
-  ['shared-results-voda-uk', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'uk', sharedBy: 'Jaroslav' }), true],
-  ['shared-wiki-kyjiv-uk', async () => resultsPayload(await search.find('Київ kde:viki'), { query: 'Київ kde:viki', reader: 'uk', sharedBy: 'Jaroslav' }), true],
-  ['shared-word-kamenj-uk', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'uk', sharedBy: 'Jaroslav' }), true],
+  ['shared-results-voda-uk', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
+  ['shared-wiki-kyjiv-uk', async () => resultsPayload(await search.find('Київ kde:viki'), { query: 'Київ kde:viki', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
+  ['shared-word-kamenj-uk', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
   // Wikipedia
-  ['wiki-isv-krakow-pl', async () => resultsPayload(await search.find('Kraków'), { query: 'Kraków', reader: 'pl' })],
-  ['wiki-titles-gdansk-pl', async () => resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk', reader: 'pl' })],
-  ['wiki-redirect-dancig-ru', async () => resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'ru' })],
-  ['word-kniga-wiki-pl', async () => wordPayload((await search.word('kniga|NOUN'))!, { reader: 'pl' })],
-  ['results-kniga-wiki-pl', async () => resultsPayload(await search.find('kniga', 'isv'), { query: 'kniga', lang: 'isv', reader: 'pl' })],
-  ['wiki-longest-en', async () => resultsPayload([...search.wikipedia(LONGEST), ...search.wikipedia('Млєко внутри пакета с млєком внутри пакета с млєком...')], { query: LONGEST.slice(0, 100), reader: 'en' })],
+  ['wiki-isv-krakow-pl', async () => resultsPayload(await search.find('Kraków'), { query: 'Kraków', reader: 'pl', sources: search.sources })],
+  ['wiki-titles-gdansk-pl', async () => resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk', reader: 'pl', sources: search.sources })],
+  ['wiki-redirect-dancig-ru', async () => resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'ru', sources: search.sources })],
+  ['word-kniga-wiki-pl', async () => wordPayload((await search.word('kniga|NOUN'))!, { reader: 'pl', sources: search.sources })],
+  ['results-kniga-wiki-pl', async () => resultsPayload(await search.find('kniga', 'isv'), { query: 'kniga', lang: 'isv', reader: 'pl', sources: search.sources })],
+  ['wiki-longest-en', async () => resultsPayload([...search.wikipedia(LONGEST), ...search.wikipedia('Млєко внутри пакета с млєком внутри пакета с млєком...')], { query: LONGEST.slice(0, 100), reader: 'en', sources: search.sources })],
 ];
 
 // A narrow phone: on a wider screen Discord keeps embeds at their own maximum width

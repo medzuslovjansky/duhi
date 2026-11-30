@@ -12,6 +12,7 @@ export const db = new DatabaseSync(':memory:');
 buildDb(rows, db);
 const lines = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8').split('\n');
 await buildWiki(db, lines('./wiki-titles-sample.tsv'), lines('./wiki-redirects-sample.tsv'));
+db.exec("INSERT INTO meta VALUES ('dictionary-raw', '2026-11-24'), ('wiki-titles', '2026-11-01')");
 export const search = new SqliteSearch(db);
 
 /** Every row of a table as one tab-separated line, so a snapshot diff shows the rows that changed. */

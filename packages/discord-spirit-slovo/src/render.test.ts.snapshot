@@ -5,7 +5,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "color": 5132376,
         "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`Kraków\`\\n📖 Kde: [Wiki Titles (2026-11-01)](https://huggingface.co/datasets/interslavic/wiki-titles/tree/2026-11-01)"
+        "description": "🔍 Čto: \`Kraków\`\\n📖 Kde: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
       },
       {
         "color": 10660273,
@@ -37,7 +37,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "color": 5132376,
         "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`Gdańsk\`\\n📖 Kde: [Wiki Titles (2026-11-01)](https://huggingface.co/datasets/interslavic/wiki-titles/tree/2026-11-01)"
+        "description": "🔍 Čto: \`Gdańsk\`\\n📖 Kde: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
       },
       {
         "color": 10660273,
@@ -69,7 +69,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "color": 5132376,
         "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`Данциг\`\\n📖 Kde: [Wiki Redirects (2026-11-01)](https://huggingface.co/datasets/interslavic/wiki-titles/tree/2026-11-01)"
+        "description": "🔍 Čto: \`Данциг\`\\n📖 Kde: [Wiki Redirects](https://huggingface.co/datasets/interslavic/wiki-titles)"
       },
       {
         "color": 10660273,
@@ -101,7 +101,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "color": 5132376,
         "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`Mars\`\\n📖 Kde: [Wiki Titles (2026-11-01)](https://huggingface.co/datasets/interslavic/wiki-titles/tree/2026-11-01)"
+        "description": "🔍 Čto: \`Mars\`\\n📖 Kde: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
       },
       {
         "color": 10660273,

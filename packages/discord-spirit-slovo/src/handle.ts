@@ -38,6 +38,7 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
   const script = 'locale' in event ? (event.script ?? event.channelScript) : undefined;
   const channelScript = 'locale' in event ? event.channelScript : undefined;
 
+  const { sources } = search;
   switch (event.kind) {
     case 'autocomplete': {
       // dictionary words for the words typed; a picked one keeps the kde: typed with it
@@ -49,16 +50,16 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
     case 'command': {
       const start = performance.now();
       const found = await search.find(event.query, lang(event.lang));
-      // only when nothing is found: how long the search took, and how much there was to search
-      const stats = found.length ? undefined : { took: performance.now() - start, size: search.size };
-      return privately(resultsPayload(found, { query: event.query, lang: lang(event.lang), reader, stats, script }));
+      // only when nothing is found: how long the search took (the card then gives how much there was to search)
+      const took = found.length ? undefined : performance.now() - start;
+      return privately(resultsPayload(found, { query: event.query, lang: lang(event.lang), reader, took, sources, script }));
     }
 
     case 'select': {
       if (event.customId !== 'slovo:word') return { kind: 'ignore' };
       const card = await search.word(event.values[0]);
       // a stale menu: the word is gone from the dictionary, as with a stale button
-      return card ? privately(wordPayload(card, { reader, script })) : { kind: 'ignore' };
+      return card ? privately(wordPayload(card, { reader, script, sources })) : { kind: 'ignore' };
     }
 
     case 'button': {
@@ -68,15 +69,15 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
         const [shareLang, ...query] = rest;
         const text = query.join(':');
         const found = await search.find(text, lang(shareLang));
-        return publicly(resultsPayload(found, { query: text, lang: lang(shareLang), reader, sharedBy: event.by, script: channelScript }));
+        return publicly(resultsPayload(found, { query: text, lang: lang(shareLang), reader, sharedBy: event.by, sources, script: channelScript }));
       }
       if (action === 'word') {
         const card = await search.word(rest.join(':'));
-        return card ? privately(wordPayload(card, { reader, script })) : { kind: 'ignore' };
+        return card ? privately(wordPayload(card, { reader, script, sources })) : { kind: 'ignore' };
       }
       if (action === 'share-word') {
         const card = await search.word(rest.join(':'));
-        return card ? publicly(wordPayload(card, { reader, script: channelScript, sharedBy: event.by })) : { kind: 'ignore' };
+        return card ? publicly(wordPayload(card, { reader, script: channelScript, sharedBy: event.by, sources })) : { kind: 'ignore' };
       }
       return { kind: 'ignore' };
     }
