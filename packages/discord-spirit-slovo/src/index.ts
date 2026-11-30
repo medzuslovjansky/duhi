@@ -105,6 +105,14 @@ client.on('interactionCreate', async (interaction) => {
   try {
     const reaction = await handle(event, search);
     if (reaction.kind === 'choices' && interaction.isAutocomplete()) await interaction.respond(reaction.choices);
+    // the bot posts with its own rights: a public copy only where the presser may post now (rights taken
+    // away since the answer, a timeout, a thread); the rights come with the press
+    const right = interaction.channel?.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages;
+    if (reaction.kind === 'reply' && !reaction.ephemeral && interaction.isButton() && !interaction.memberPermissions?.has(right)) {
+      // ponytail: the button does nothing; a message saying why, if anyone asks
+      await interaction.deferUpdate();
+      return;
+    }
     // shared from an ephemeral answer: a plain channel message, which replies to nothing nobody else can open; then the ephemeral one goes
     const channel = interaction.isButton() && interaction.message.flags.has(MessageFlags.Ephemeral) ? interaction.channel : null;
     if (reaction.kind === 'reply' && !reaction.ephemeral && channel?.isSendable() && interaction.isButton()) {
