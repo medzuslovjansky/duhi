@@ -4,6 +4,7 @@ import { inScript, LANGS, standard, type Lang } from '../lang.ts';
 import { WIKI_RESULTS, type Lemma, type Result, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
+import { WIKI } from '../wiki-dataset.ts';
 
 /** Discord message limits (discord.com/developers/docs/resources/message). */
 export const LIMITS = {
@@ -30,6 +31,8 @@ export const RESULTS_SHOWN = 5;
 const DESCRIPTION_BUDGET = 900;
 /** Colour of a Wikipedia item, so it does not look like a dictionary entry (Wikipedia's grey). */
 const WIKI_COLOR = 0xa2a9b1;
+/** Colour of the card above an answer: Discord's dark grey, apart from the results. */
+const ABOUT_COLOR = 0x4e5058;
 const WIKI_BUDGET = 500;
 const LINE_BUDGET = 200;
 
@@ -195,6 +198,32 @@ function shareButton(customId: string) {
   return { type: 2, style: 2, custom_id: customId, label: UNREVIEWED.showAll };
 }
 
+/** Where an answer comes from: the dictionary, or the Wikipedia dataset at its tag. */
+const DICTIONARY_URL = 'https://interslavic-dictionary.com';
+const DATASET_URL = `https://huggingface.co/datasets/interslavic/wiki-titles/tree/${WIKI.tag}`;
+const DICTIONARY = `[${UNREVIEWED.dictionary}](${DICTIONARY_URL})`;
+const dataset = (name: string) => `[${name} (${WIKI.tag})](${DATASET_URL})`;
+
+/** The sources of results: the dictionary, Wikipedia titles, Wikipedia redirects. */
+function sources(results: Result[]): string[] {
+  const matches = results.filter((r) => r.source === 'wikipedia').flatMap((r) => r.matched);
+  return [
+    results.some((r) => r.source === 'dictionary') ? DICTIONARY : undefined,
+    matches.some((m) => m.how !== 'redirect') ? dataset(UNREVIEWED.titles) : undefined,
+    matches.some((m) => m.how === 'redirect') ? dataset(UNREVIEWED.redirects) : undefined,
+  ].filter((s) => s !== undefined);
+}
+
+/** The first card of an answer: what was searched, where the answer comes from. */
+function aboutEmbed(title: string, { query, from }: { query?: string; from: string[] }): Embed {
+  const rows = [
+    // as code: neither a link nor Markdown in what someone typed works; a backquote would end the code
+    query ? `🔍 ${UNREVIEWED.what}: \`${query.replace(/`/g, 'ˋ')}\`` : undefined,
+    `📖 ${UNREVIEWED.where}: ${from.join(' · ')}`,
+  ];
+  return { color: ABOUT_COLOR, title, description: rows.filter((r) => r !== undefined).join('\n') };
+}
+
 const notFound = (reader?: Lang) => `**${label('resultsNotFound', reader)}**\n${label('resultsNotFoundMessage', reader)}`;
 
 /** Results of a query: dictionary results first, then Wikipedia items, if find() gave any. */
@@ -213,7 +242,8 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   }
   const dictionary = results.filter((r) => r.source === 'dictionary');
   const shown = dictionary.slice(0, RESULTS_SHOWN);
-  const embeds = shown.map((r) => resultEmbed(r, ctx, links));
+  // the card above first, so Wikipedia takes only the room it leaves
+  const embeds = [aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: sources(results) }), ...shown.map((r) => resultEmbed(r, ctx, links))];
   // Wikipedia after the dictionary, as far as the message limits allow
   for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
     const embed = wikiEmbed(item, ctx, links);
@@ -233,12 +263,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
-
-  // where the results come from, above them
-  const wikipedia = embeds.length > shown.length;
-  // find() gives the dictionary's results or Wikipedia's, never both
-  const found = wikipedia ? UNREVIEWED.foundInWikipedia : UNREVIEWED.foundInDictionary;
-  return { content: `**${found}**`, embeds, components, allowed_mentions: { parse: [] } };
+  return { embeds, components, allowed_mentions: { parse: [] } };
 }
 
 /** Word card: one lemma, all its senses, its forms. */

@@ -23,13 +23,18 @@ export const UNREVIEWED = {
   shortForm: 'kratka forma',
   /** Button that posts an answer to the channel, in every client language. */
   showAll: 'Pokaži vsim',
-  /** Above the results: where they were found. */
-  foundInDictionary: '📖 Najdeno v slovniku',
-  foundInWikipedia: '🌐 Najdeno v Vikipediji',
+  /** Title of the card above the results, and its rows: what was searched, where the answer comes from. */
+  results: 'Rezultaty gledanja',
+  what: 'Čto',
+  where: 'Kde',
   /** Marks what comes from Wikipedia, not the dictionary: the name of isv.wikipedia.org. */
   wikipedia: 'Vikipedija',
   /** A name Wikipedia redirects to the article. */
   redirect: 'redirekt',
+  /** The sources the card above the results names. */
+  dictionary: 'Interslavic Dictionary',
+  titles: 'Wiki Titles',
+  redirects: 'Wiki Redirects',
 } as const;
 
 const POS: Record<string, LabelKey> = {

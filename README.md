@@ -36,6 +36,8 @@ Silent until automatic transliteration is turned on for a channel in `/duh-trans
 
 Replies are visible only to the person who asked; a button posts the reply to the channel.
 
+A card above the results says what was searched and where the answer comes from, with a link to that source: the dictionary, or the Wikipedia titles and redirects of the dated release the bot was built with.
+
 | Command | Effect |
 | --- | --- |
 | `/gledaj tekst:<word> [jezyk:<language>]` | Finds the word in the dictionary, in any language or in the one given. Suggestions appear while typing. |
@@ -45,7 +47,7 @@ Interslavic words come in your script; a reply posted to the channel, in the cha
 
 Picking a word under the results opens its card: every meaning and the table of forms.
 
-When the dictionary has nothing of that name (a city, a person), the bot shows what Wikipedia calls it, marked «Vikipedija», with a link when the Interslavic Wikipedia has an article.
+When the dictionary has nothing of that name (a city, a person), the bot shows what Wikipedia calls it, with a link when the Interslavic Wikipedia has an article.
 
 ## More
 

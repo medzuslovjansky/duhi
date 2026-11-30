@@ -26,8 +26,8 @@ test('look up, open a word, show it to everyone', async () => {
   // A Russian reader types /gledaj spasti: two homonyms, told apart by a superscript
   const results = reply(await ask({ kind: 'command', query: 'spasti', locale: 'ru' }));
   assert.equal(results.ephemeral, true);
-  assert.deepEqual(results.payload.embeds.slice(0, 2).map((e) => e.title), ['spasti¹', 'spasti²']);
-  assert.match(results.payload.embeds[0].description!, /^\*глагол/);
+  assert.deepEqual(results.payload.embeds.slice(1, 3).map((e) => e.title), ['spasti¹', 'spasti²']);
+  assert.match(results.payload.embeds[1].description!, /^\*глагол/);
 
   // picks the second one in the menu under the results
   const { menu, share } = controls(results.payload);
@@ -90,8 +90,8 @@ test('components of other bots and stale menus are ignored', async () => {
 test('the dictionary has nothing, Wikipedia has it: shown and shared as it is', async () => {
   const results = reply(await ask({ kind: 'command', query: 'Kraków', locale: 'pl' }));
   assert.equal(results.ephemeral, true);
-  assert.equal(results.payload.content, '**🌐 Najdeno v Vikipediji**');
-  assert.match(results.payload.embeds[0].description!, /^`id` \[Q\d+\]\(https:\/\/www\.wikidata\.org\/wiki\/Q\d+\)\n`isv` \[Krakov\]\(https:\/\/isv\.wikipedia\.org\/wiki\/Krakov\)\n/);
+  assert.equal(results.payload.embeds[0].title, 'Rezultaty gledanja');
+  assert.match(results.payload.embeds[1].description!, /^`id` \[Q\d+\]\(https:\/\/www\.wikidata\.org\/wiki\/Q\d+\)\n`isv` \[Krakov\]\(https:\/\/isv\.wikipedia\.org\/wiki\/Krakov\)\n/);
   const shown = reply(await ask({ kind: 'button', customId: controls(results.payload).share!.custom_id, locale: 'pl' }));
   assert.equal(shown.ephemeral, false);
   assert.deepEqual(shown.payload.embeds, results.payload.embeds);
@@ -101,13 +101,13 @@ test('settings from /duh-slova: my script and language for me, the channel scrip
   // a Polish client, but the person reads Russian in Cyrillic; the channel writes Glagolitic
   const settings = { reader: 'ru', script: 'cyrl', channelScript: 'glag' } as const;
   const results = reply(await ask({ kind: 'command', query: 'kamen', locale: 'pl', ...settings }));
-  assert.match(results.payload.embeds[0].title!, /^камењ/);
-  assert.match(results.payload.embeds[0].description!, /^\*существительное/);
+  assert.match(results.payload.embeds[1].title!, /^камењ/);
+  assert.match(results.payload.embeds[1].description!, /^\*существительное/);
 
   const card = reply(await ask({ kind: 'button', customId: 'slovo:word:kamenj|NOUN', locale: 'pl', ...settings }));
   assert.match(card.payload.embeds[0].fields![0].value, /камењ/);
 
   const shown = reply(await ask({ kind: 'button', customId: controls(results.payload).share!.custom_id, locale: 'pl', ...settings }));
   assert.equal(shown.ephemeral, false);
-  assert.match(shown.payload.embeds[0].title!, /^ⰽⰰⰿⰵⱀⱐ/);
+  assert.match(shown.payload.embeds[1].title!, /^ⰽⰰⰿⰵⱀⱐ/);
 });

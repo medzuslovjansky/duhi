@@ -1,8 +1,12 @@
 exports[`Wikipedia messages 1`] = `
 {
   "results Kraków": {
-    "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
+      {
+        "color": 5132376,
+        "title": "Rezultaty gledanja",
+        "description": "🔍 Čto: \`Kraków\`\\n📖 Kde: [Wiki Titles (2026-11-01)](https://huggingface.co/datasets/interslavic/wiki-titles/tree/2026-11-01)"
+      },
       {
         "color": 10660273,
         "description": "\`id\` [Q31487](https://www.wikidata.org/wiki/Q31487)\\n\`isv\` [Krakov](https://isv.wikipedia.org/wiki/Krakov)\\n\`en\` [Kraków](https://en.wikipedia.org/wiki/Kraków)\\n\`ru\` [Краков](https://ru.wikipedia.org/wiki/Краков)\\n\`be\` [Кракаў](https://be.wikipedia.org/wiki/Кракаў)\\n\`uk\` [Краків](https://uk.wikipedia.org/wiki/Краків)\\n\`pl\` [Kraków](https://pl.wikipedia.org/wiki/Kraków)\\n\`cs\` [Krakov](https://cs.wikipedia.org/wiki/Krakov)\\n\`sk\` [Krakov](https://sk.wikipedia.org/wiki/Krakov)\\n\`sl\` [Krakov](https://sl.wikipedia.org/wiki/Krakov)\\n\`hr\` [Krakov](https://hr.wikipedia.org/wiki/Krakov)\\n\`sr\` [Краков](https://sr.wikipedia.org/wiki/Краков)\\n\`mk\` [Краков](https://mk.wikipedia.org/wiki/Краков)\\n\`bg\` [Краков](https://bg.wikipedia.org/wiki/Краков)",
@@ -29,8 +33,12 @@ exports[`Wikipedia messages 1`] = `
     }
   },
   "results Gdańsk": {
-    "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
+      {
+        "color": 5132376,
+        "title": "Rezultaty gledanja",
+        "description": "🔍 Čto: \`Gdańsk\`\\n📖 Kde: [Wiki Titles (2026-11-01)](https://huggingface.co/datasets/interslavic/wiki-titles/tree/2026-11-01)"
+      },
       {
         "color": 10660273,
         "description": "\`id\` [Q1792](https://www.wikidata.org/wiki/Q1792)\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
@@ -57,8 +65,12 @@ exports[`Wikipedia messages 1`] = `
     }
   },
   "results Данциг": {
-    "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
+      {
+        "color": 5132376,
+        "title": "Rezultaty gledanja",
+        "description": "🔍 Čto: \`Данциг\`\\n📖 Kde: [Wiki Redirects (2026-11-01)](https://huggingface.co/datasets/interslavic/wiki-titles/tree/2026-11-01)"
+      },
       {
         "color": 10660273,
         "description": "\`id\` [Q1792](https://www.wikidata.org/wiki/Q1792)\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
@@ -85,8 +97,12 @@ exports[`Wikipedia messages 1`] = `
     }
   },
   "results Mars": {
-    "content": "**🌐 Najdeno v Vikipediji**",
     "embeds": [
+      {
+        "color": 5132376,
+        "title": "Rezultaty gledanja",
+        "description": "🔍 Čto: \`Mars\`\\n📖 Kde: [Wiki Titles (2026-11-01)](https://huggingface.co/datasets/interslavic/wiki-titles/tree/2026-11-01)"
+      },
       {
         "color": 10660273,
         "description": "\`id\` [Q111](https://www.wikidata.org/wiki/Q111)\\n\`en\` [Mars](https://en.wikipedia.org/wiki/Mars)\\n\`ru\` [Марс](https://ru.wikipedia.org/wiki/Марс)\\n\`be\` [Марс](https://be.wikipedia.org/wiki/Марс)\\n\`uk\` [Марс (планета)](https://uk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`pl\` [Mars](https://pl.wikipedia.org/wiki/Mars)\\n\`cs\` [Mars (planeta)](https://cs.wikipedia.org/wiki/Mars_%28planeta%29)\\n\`sk\` [Mars](https://sk.wikipedia.org/wiki/Mars)\\n\`sl\` [Mars](https://sl.wikipedia.org/wiki/Mars)\\n\`hr\` [Mars](https://hr.wikipedia.org/wiki/Mars)\\n\`sr\` [Марс](https://sr.wikipedia.org/wiki/Марс)\\n\`mk\` [Марс (планета)](https://mk.wikipedia.org/wiki/Марс_%28планета%29)\\n\`bg\` [Марс](https://bg.wikipedia.org/wiki/Марс)",
@@ -168,8 +184,12 @@ exports[`Wikipedia messages 1`] = `
 exports[`messages 1`] = `
 {
   "results вода": {
-    "content": "**📖 Najdeno v slovniku**",
     "embeds": [
+      {
+        "color": 5132376,
+        "title": "Rezultaty gledanja",
+        "description": "🔍 Čto: \`вода\`\\n📖 Kde: [Interslavic Dictionary](https://interslavic-dictionary.com)"
+      },
       {
         "title": "voda",
         "url": "https://interslavic-dictionary.com/?text=id2537&lang=isv-ru",
@@ -200,8 +220,12 @@ exports[`messages 1`] = `
     }
   },
   "results spasti": {
-    "content": "**📖 Najdeno v slovniku**",
     "embeds": [
+      {
+        "color": 5132376,
+        "title": "Rezultaty gledanja",
+        "description": "🔍 Čto: \`spasti\`\\n📖 Kde: [Interslavic Dictionary](https://interslavic-dictionary.com)"
+      },
       {
         "title": "spasti¹",
         "url": "https://interslavic-dictionary.com/?text=id5660&lang=isv-ru",
