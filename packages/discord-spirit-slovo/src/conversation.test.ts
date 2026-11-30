@@ -120,6 +120,15 @@ test('typing offers suggestions', async () => {
   assert.deepEqual(await kde('kde:viki vod'), []);
 });
 
+test('the where option of /gledaj and /lookup: as if kde: were typed', async () => {
+  const mars = { kind: 'command', query: 'Mars', locale: 'pl' } as const;
+  const where = async (where: string) => reply(await ask({ ...mars, where })).payload;
+  assert.deepEqual(await where('slovnik'), reply(await ask({ ...mars, query: 'Mars kde:slovnik' })).payload);
+  assert.match((await where('slovnik')).embeds[0].description!, /Gdzie: \[Interslavic Dictionary/, 'the dictionary only');
+  assert.deepEqual(await where('viki'), reply(await ask({ ...mars, query: 'Mars kde:viki' })).payload);
+  assert.deepEqual(await where('vsekde'), reply(await ask(mars)).payload, 'everywhere: as without');
+});
+
 test('nothing found', async () => {
   const results = reply(await ask({ kind: 'command', query: 'xqzw', locale: 'pl' }));
   // what was searched, where, how long it took and how much there was to search; then a card saying nothing was found
