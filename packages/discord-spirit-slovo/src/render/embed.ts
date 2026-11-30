@@ -1,5 +1,5 @@
 import { label, NAMES, partOfSpeech, type LabelKey } from '../labels.ts';
-import { ENDONYMS, inScript, LANGS, SCRIPT_NAMES, SCRIPTS, standard, type Lang, type Script } from '../lang.ts';
+import { ENDONYMS, inScript, LANGS, SCRIPT_NAMES, SCRIPTS, standard, WIKI_ORDER, type Lang, type Script, type Wiki } from '../lang.ts';
 import { parseQuery, WIKI_RESULTS, type Lemma, type Result, type Sources, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
@@ -31,7 +31,9 @@ const DESCRIPTION_BUDGET = 900;
 const WIKI_COLOR = 0xa2a9b1;
 /** Colour of the card above an answer: Discord's dark grey, apart from the results. */
 const ABOUT_COLOR = 0x4e5058;
+/** A Wikipedia item's titles: 500 holds the bot's 13 languages of usual length, three items to a message, links and all; 1000 is that for all 23. */
 const WIKI_BUDGET = 500;
+const WIKI_ALL_BUDGET = 1000;
 const LINE_BUDGET = 200;
 
 export interface Embed {
@@ -80,7 +82,7 @@ function order(only?: (Lang | undefined)[]): Lang[] {
  * An article of a language's Wikipedia. Discord takes Unicode in a link as it is; only what would
  * end the link or the path is encoded: space as _, and ( ) ? # % ".
  */
-export function wikiUrl(lang: Lang, title: string): string {
+export function wikiUrl(lang: Wiki, title: string): string {
   const path = title.replace(/ /g, '_').replace(/[()?#%"]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
   return `https://${lang}.wikipedia.org/wiki/${path}`;
 }
@@ -93,7 +95,7 @@ export const escapeMarkdown = (text: string) => text.replace(/[[\]*_`\\]/g, '\\$
  * article of its language's Wikipedia is a link to it; what fits is counted without the links, so a
  * message shows the same words either way.
  */
-function translations(result: Result, langs: Lang[], budget: number, links = false, script?: Script): string {
+function translations(result: Result, langs: readonly Wiki[], budget: number, links = false, script?: Script): string {
   const lines: string[] = [];
   let used = 0;
   for (const lang of langs) {
@@ -186,11 +188,17 @@ function wikiButton(title: string, label: string) {
 
 /**
  * A Wikipedia item, untitled: its Wikidata id as the first row, as a word card's sense, then the
- * titles of every language, each a link to its article.
+ * titles of every language, each a link to its article. With `minor`, the minor Wikipedias' too,
+ * next to their kin, if they leave out no title of the bot's languages nor cut one short.
  */
-function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
+function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean, minor = false): Embed {
   const qid = result.id.replace(/^wd:/, '');
-  const body = `\`id\` [${qid}](https://www.wikidata.org/wiki/${qid})\n` + translations(result, order(), WIKI_BUDGET, links, ctx.script);
+  const lines = (langs: readonly Wiki[], budget: number) => translations(result, langs, budget, links, ctx.script);
+  const all = minor ? lines(WIKI_ORDER, WIKI_ALL_BUDGET) : '';
+  // the minor titles only if every line drawn without them is also drawn, whole, with them
+  const fits = all.split('\n');
+  const kept = minor && lines(order(), WIKI_ALL_BUDGET).split('\n').every((line) => fits.includes(line));
+  const body = `\`id\` [${qid}](https://www.wikidata.org/wiki/${qid})\n` + (kept ? all : lines(order(), WIKI_BUDGET));
   const redirect = result.matched.some((m) => m.how === 'redirect');
   return {
     color: WIKI_COLOR,
@@ -320,12 +328,25 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const shown = dictionary.slice(0, RESULTS_SHOWN);
   // the card above first, so Wikipedia takes only the room it leaves
   const embeds = [aboutEmbed(t, 'results', { query: ctx.query, from: sourcesOf(results, ctx.sources), by: ctx.sharedBy, sources: ctx.sources }), ...shown.map((r) => resultEmbed(r, ctx, links))];
-  // Wikipedia after the dictionary, as far as the message limits allow
-  for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
+  // Wikipedia after the dictionary, as far as the message limits allow: the items in the bot's
+  // languages first, then each item's minor Wikipedias, in order, while the message without links has
+  // room. Counted without links, as translations() counts, so a message shows the same titles either way
+  const items = results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS);
+  const wiki: Embed[] = [];
+  for (const item of items) {
     const embed = wikiEmbed(item, ctx, links);
-    if (embeds.length >= LIMITS.embeds || embedChars([...embeds, embed]) > LIMITS.embedTotal) break;
-    embeds.push(embed);
+    if (embeds.length + wiki.length >= LIMITS.embeds || embedChars([...embeds, ...wiki, embed]) > LIMITS.embedTotal) break;
+    wiki.push(embed);
   }
+  const plain = [embeds[0], ...shown.map((r) => resultEmbed(r, ctx, false)), ...wiki.map((_, i) => wikiEmbed(items[i], ctx, false))];
+  wiki.forEach((_, i) => {
+    const at = plain.length - wiki.length + i;
+    const all = wikiEmbed(items[i], ctx, false, true);
+    if (embedChars(plain) - embedChars([plain[at]]) + embedChars([all]) > LIMITS.embedTotal) return;
+    plain[at] = all;
+    wiki[i] = links ? wikiEmbed(items[i], ctx, true, true) : all;
+  });
+  embeds.push(...wiki);
 
   const components: Payload['components'] = [];
   const seen = new Set<string>();

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { escapeMarkdown, isvWikiUrl, limitProblems, resultsPayload, wikiUrl, wordPayload, type Payload } from './render/embed.ts';
 import { label } from './labels.ts';
-import type { Lang } from './lang.ts';
+import { isMinor, LANGS, WIKI_ORDER, type Lang } from './lang.ts';
 import type { Result } from './search.types.ts';
 import { db, QUERIES, search, WIKI_QUERIES } from './__fixtures__/sample.ts';
 
@@ -108,6 +108,39 @@ test('Wikipedia items stay within the limits next to five long dictionary result
   const items = await search.wikipedia('Mars');
   const longItem = { ...items[0], labels: items[0].labels.map((l) => ({ ...l, words: ['я'.repeat(300)] })), matched: [{ lang: 'ru' as const, word: 'q', how: 'redirect' as const }] };
   assert.deepEqual(limitProblems(resultsPayload([...Array(5).fill(result), longItem, ...items], { query: 'q' })), []);
+});
+
+test('a Wikipedia item shows every Slavic Wikipedia, each minor one after its kin, linked to its subdomain', async () => {
+  const [kyjiv] = search.wikipedia('Київ');
+  const codes = [...resultsPayload([kyjiv], { query: 'Київ' }).embeds[1].description!.matchAll(/^`([a-z-]+)`/gm)].map((m) => m[1]);
+  assert.deepEqual(codes, ['id', 'isv', 'en', 'ru', 'be', 'be-tarask', 'uk', 'rue', 'pl', 'csb', 'szl', 'cs', 'sk', 'hsb', 'dsb', 'sl', 'hr', 'bs', 'sr', 'sh', 'mk', 'bg', 'cu']);
+  assert.equal(wikiUrl('be-tarask', 'Кіеў'), 'https://be-tarask.wikipedia.org/wiki/Кіеў');
+});
+
+test('the minor Wikipedias give way first: an item, and then a message, keeps every title of the bot languages', () => {
+  const item = (qid: number, title: string, minor = title): Result => ({
+    id: `wd:Q${qid}`, source: 'wikipedia', lemmas: [],
+    labels: WIKI_ORDER.map((lang) => (isMinor(lang) ? { lang, words: [minor], articles: [minor] } : { lang, words: [title], articles: [title] })),
+    matched: [{ lang: 'en', word: title, how: 'exact' }],
+  });
+  const lines = (description: string) => [...description.matchAll(/^`([a-z-]+)`/gm)].map((m) => m[1]);
+  // one item: minor titles so long that all of them do not fit, the bot's languages alone do
+  const [, long] = resultsPayload([item(1, 'я'.repeat(10), 'я'.repeat(100))], { query: 'q' }).embeds;
+  assert.ok(lines(long.description!).some((code) => code === 'bg'), 'the last bot language is there');
+  assert.deepEqual(lines(long.description!).filter(isMinor), [], 'and no minor one');
+  // four long dictionary results and three items: room for one item's minor titles, counted without
+  // links, so the message shows the same titles with links or, as here, without
+  const w = 'w'.repeat(3000);
+  const word: Result = {
+    id: 'steen:1', source: 'dictionary', lemmas: [], matched: [{ lang: 'en', word: w, how: 'prefix' }],
+    labels: [{ lang: 'isv', words: [w] }, ...(['en', 'ru', 'pl', 'cs'] as const).map((lang) => ({ lang, words: [w, w] }))],
+  };
+  const payload = resultsPayload([...Array(4).fill(word), ...[1, 2, 3].map((q) => item(q, 'я'.repeat(20)))], { query: 'q' });
+  assert.deepEqual(limitProblems(payload), []);
+  const wiki = payload.embeds.filter((e) => e.footer).map((e) => lines(e.description!));
+  assert.equal(wiki.length, 3, 'every item');
+  for (const codes of wiki) assert.deepEqual(codes.filter((code) => !isMinor(code)), ['id', ...LANGS]);
+  assert.deepEqual(wiki.map((codes) => codes.filter(isMinor).length), [10, 0, 0]);
 });
 
 test('Wikipedia URLs of translations: Unicode as it is; space, ( ) ? # % encoded', () => {

@@ -42,6 +42,8 @@ const CASES: [string, () => Promise<Payload>, boolean?][] = [
   // Wikipedia
   ['wiki-isv-krakow-pl', async () => resultsPayload(await search.find('Kraków'), { query: 'Kraków', reader: 'pl', sources: search.sources })],
   ['wiki-titles-gdansk-pl', async () => resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk', reader: 'pl', sources: search.sources })],
+  // a minor Wikipedia's title found it; each minor title next to its kin
+  ['wiki-minor-janko-sk', async () => resultsPayload(await search.find('Янко Чеман'), { query: 'Янко Чеман', reader: 'sk', sources: search.sources })],
   ['wiki-redirect-dancig-ru', async () => resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'ru', sources: search.sources })],
   ['word-kniga-wiki-pl', async () => wordPayload((await search.word('kniga|NOUN'))!, { reader: 'pl', sources: search.sources })],
   ['results-kniga-wiki-pl', async () => resultsPayload(await search.find('kniga', 'isv'), { query: 'kniga', lang: 'isv', reader: 'pl', sources: search.sources })],
