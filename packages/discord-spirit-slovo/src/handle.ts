@@ -1,7 +1,7 @@
 import type { Script } from '@interslavic/discord-lib-prefs';
 import { isLang, langOfLocale, type Lang } from './lang.ts';
 import { resultsPayload, wordPayload, type Payload } from './render/embed.ts';
-import type { Search } from './search.types.ts';
+import { parseQuery, type Search } from './search.types.ts';
 
 /**
  * Settings of the person and the channel (/duh-slova): the reader's language, instead of the one of
@@ -39,8 +39,10 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
 
   switch (event.kind) {
     case 'autocomplete': {
-      const words = await search.suggest(event.prefix, lang(event.lang));
-      return { kind: 'choices', choices: words.map((word) => ({ name: word, value: word })) };
+      // dictionary words for the words typed; a picked one keeps the kde: typed with it
+      const { words: prefix, where } = parseQuery(event.prefix);
+      const words = where === 'viki' ? [] : await search.suggest(prefix, lang(event.lang));
+      return { kind: 'choices', choices: words.map((word) => ({ name: word, value: where ? `${word} kde:${where}` : word })) };
     }
 
     case 'command': {

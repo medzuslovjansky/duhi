@@ -49,6 +49,8 @@ Picking a word under the results opens its card: every meaning and the table of 
 
 When the dictionary has nothing of that name (a city, a person), the bot shows what Wikipedia calls it, with a link when the Interslavic Wikipedia has an article.
 
+`kde:slovnik` or `kde:viki` in the text searches the dictionary only, or Wikipedia only: `/gledaj tekst:Київ kde:viki`.
+
 ## More
 
 - [Contributing](CONTRIBUTING.md): run and test the bots locally, add a bot

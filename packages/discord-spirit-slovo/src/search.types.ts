@@ -1,8 +1,20 @@
 import type { Token } from '@interslavic/conllu';
 import type { Lang } from './lang.ts';
 
+/** The operator kde:viki / kde:slovnik, a word of the query of its own. */
+const KDE = /^kde:(viki|slovnik)$/iu;
+
+/** A query's words and the source its kde: names; with none, or both named, everywhere. A misspelt kde:wiki stays a word. */
+export function parseQuery(text: string): { words: string; where?: 'viki' | 'slovnik' } {
+  const tokens = text.trim().split(/\s+/);
+  const named = new Set(tokens.map((t) => KDE.exec(t)?.[1].toLowerCase() as 'viki' | 'slovnik' | undefined).filter((w) => w !== undefined));
+  if (!named.size) return { words: text };
+  return { words: tokens.filter((t) => !KDE.test(t)).join(' '), where: named.size === 1 ? [...named][0] : undefined };
+}
+
 /** Lookups the bot depends on. Implemented over a SQLite file in the image (src/search.ts). */
 export interface Search {
+  /** Results of a query, which may name its source with kde: (parseQuery). */
   find(query: string, lang?: Lang): Promise<Result[]>;
   suggest(prefix: string, lang?: Lang): Promise<string[]>;
   word(lemmaKey: string): Promise<WordCard | undefined>;

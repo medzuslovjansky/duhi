@@ -168,9 +168,22 @@ test('the card above the results: what was searched, where the answer comes from
   assert.match(await about('voda'), /^🔍 Čto: `voda`\n📖 Kde: \[Interslavic Dictionary\]\(https:\/\/interslavic-dictionary\.com\)$/);
   assert.match(await about('Gdańsk'), /📖 Kde: \[Wiki Titles \(2026-11-01\)\]\(https:\/\/huggingface\.co\/datasets\/interslavic\/wiki-titles\/tree\/2026-11-01\)$/);
   assert.match(await about('Данциг'), /📖 Kde: \[Wiki Redirects \(2026-11-01\)\]/);
+  assert.match(await about('kde:viki Mars'), /^🔍 Čto: `Mars`\n📖 Kde: \[Wiki Titles/, 'the words only; kde: is where');
   const typed = async (query: string) => resultsPayload(await search.find('voda'), { query }).embeds[0].description!;
   assert.match(await typed('*a* https://x.y'), /^🔍 Čto: `\*a\* https:\/\/x\.y`\n/, 'as typed: neither Markdown nor a link');
   assert.match(await typed('a`b'), /^🔍 Čto: `aˋb`\n/, 'a backquote does not end the code');
+});
+
+test('nothing found: where, as kde: names it', () => {
+  const where = (query: string) => resultsPayload([], { query }).embeds[0].description!.split('\n').find((row) => row.startsWith('📖'));
+  assert.equal(where('xqzw'), '📖 Kde: Vsekde');
+  assert.equal(where('xqzw kde:slovnik'), '📖 Kde: [Interslavic Dictionary](https://interslavic-dictionary.com)');
+  assert.match(where('xqzw kde:viki')!, /^📖 Kde: \[Wiki Titles .+ · \[Wiki Redirects /);
+  // the entries of the sources searched only
+  const entries = (query: string) => resultsPayload([], { query, stats: { took: 1, size: { dictionary: 19100, wikipedia: 143186 } } }).embeds[0].description!.split('\n').at(-1);
+  assert.match(entries('xqzw')!, /^🗃️ Člankov: \[19 100\]\(.+\) \(Dictionary\) \+ \[143 186\]\(.+\) \(Wikipedia\)$/);
+  assert.match(entries('xqzw kde:slovnik')!, /^🗃️ Člankov: \[19 100\]\(.+\) \(Dictionary\)$/);
+  assert.match(entries('xqzw kde:viki')!, /^🗃️ Člankov: \[143 186\]\(.+\) \(Wikipedia\)$/);
 });
 
 test('a word card lists a sense\'s other Interslavic names as an isv row, not in brackets', async () => {

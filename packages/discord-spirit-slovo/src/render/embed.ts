@@ -1,7 +1,7 @@
 import { label, partOfSpeech, UNREVIEWED } from '../labels.ts';
 import type { Script } from '@interslavic/discord-lib-prefs';
 import { inScript, LANGS, standard, type Lang } from '../lang.ts';
-import { WIKI_RESULTS, type Lemma, type Result, type Size, type WordCard } from '../search.types.ts';
+import { parseQuery, WIKI_RESULTS, type Lemma, type Result, type Size, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
 import { WIKI } from '../wiki-dataset.ts';
@@ -216,19 +216,31 @@ function sources(results: Result[]): string[] {
   ].filter((s) => s !== undefined);
 }
 
+/** Where a query that found nothing was searched: the source its kde: names, else everywhere. */
+function searchedIn(query: string): string[] {
+  const { where } = parseQuery(query);
+  if (where === 'slovnik') return [DICTIONARY];
+  return where === 'viki' ? [dataset(UNREVIEWED.titles), dataset(UNREVIEWED.redirects)] : [UNREVIEWED.everywhere];
+}
+
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /** The first card of an answer: what was searched, where the answer comes from; nothing found, how long it took. */
-function aboutEmbed(title: string, { query, from, stats }: { query?: string; from: string[]; stats?: ResultsContext['stats'] }): Embed {
+function aboutEmbed(title: string, { query: text, from, stats }: { query?: string; from: string[]; stats?: ResultsContext['stats'] }): Embed {
+  const { words: query, where } = parseQuery(text ?? '');
+  // the entries of the sources searched
+  const entries = stats && [
+    where !== 'viki' ? `[${thousands(stats.size.dictionary)}](${DICTIONARY_URL}) (${UNREVIEWED.inDictionary})` : undefined,
+    where !== 'slovnik' ? `[${thousands(stats.size.wikipedia)}](${DATASET_URL}) (${UNREVIEWED.inWikipedia})` : undefined,
+  ];
   const rows = [
-    // as code: neither a link nor Markdown in what someone typed works; a backquote would end the code
+    // the words only, kde: is the row below; as code: neither a link nor Markdown in what someone typed works,
+    // and a backquote would end the code
     query ? `🔍 ${UNREVIEWED.what}: \`${query.replace(/`/g, 'ˋ')}\`` : undefined,
     `📖 ${UNREVIEWED.where}: ${from.join(' · ')}`,
     // only the numbers are links: a footer would take none
     stats && `⏱️ ${UNREVIEWED.took}: ${Math.max(1, Math.round(stats.took))} ms`,
-    stats &&
-      `🗃️ ${UNREVIEWED.entries}: [${thousands(stats.size.dictionary)}](${DICTIONARY_URL}) (${UNREVIEWED.inDictionary})` +
-        ` + [${thousands(stats.size.wikipedia)}](${DATASET_URL}) (${UNREVIEWED.inWikipedia})`,
+    entries && `🗃️ ${UNREVIEWED.entries}: ${entries.filter((e) => e !== undefined).join(' + ')}`,
   ];
   return { color: ABOUT_COLOR, title, description: rows.filter((r) => r !== undefined).join('\n') };
 }
@@ -243,7 +255,7 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
   const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   if (results.length === 0) {
-    const about = aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: [UNREVIEWED.everywhere], stats: ctx.stats });
+    const about = aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: searchedIn(ctx.query), stats: ctx.stats });
     return {
       embeds: [about, notFound(ctx.reader)],
       // a word the dictionary lacks can be shown to everyone too
