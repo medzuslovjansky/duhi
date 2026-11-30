@@ -1,0 +1,38 @@
+# Every morning, after interslavic/datasets publishes (dictionary-raw daily at 04:00 UTC, wiki-titles at
+# 06:00 on the 3rd and the 22nd): moves packages/discord-spirit-slovo/datasets.json to the latest tags,
+# commits that to main and deploys it. Nothing new: no commit, no deploy.
+name: Datasets
+
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    concurrency: datasets
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Move the pins to the latest tags
+        run: node packages/discord-spirit-slovo/scripts/update-datasets.ts
+
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "chore(discord-spirit-slovo): datasets $(node -p "Object.entries(require('./packages/discord-spirit-slovo/datasets.json')).map(([n, d]) => n + ' ' + d.tag).join(', ')")"
+          git push
+          # a push with this token starts no workflow, so the deploy is started by hand
+          gh workflow run deploy.yml --ref main

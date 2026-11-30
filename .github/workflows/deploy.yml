@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # the datasets workflow, after it moved a tag: its push to main starts no workflow itself
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,7 +33,7 @@ jobs:
 
       - name: Push it to the registry
         id: push
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -40,7 +42,7 @@ jobs:
           echo "digest=$(docker buildx imagetools inspect "$REPOSITORY:$GITHUB_SHA" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
 
       - name: Attest that this digest was built here from this commit
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         uses: actions/attest-build-provenance@v4
         with:
           subject-name: ${{ env.REPOSITORY }}
@@ -48,7 +50,7 @@ jobs:
 
   deploy:
     needs: image
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: production
     concurrency: production
