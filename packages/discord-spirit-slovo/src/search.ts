@@ -3,10 +3,8 @@ import { stem } from '@interslavic/stemmer';
 import { bare, fold, LANGS, letters, type Lang } from './lang.ts';
 import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
-import { parseQuery, WIKI_RESULTS, type Labels, type Lemma, type Match, type Result, type Search, type Sources, type WordCard } from './search.types.ts';
-
-/** The living languages written in Cyrillic. */
-const CYRILLIC = new Set<Lang>(['ru', 'be', 'uk', 'mk', 'bg', 'sr']);
+import { parseQuery, type Labels, type Lemma, type Match, type Result, type Search, type Sources, type WordCard } from './search.types.ts';
+import { rank, stemKeys } from './wiki-rank.ts';
 
 const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4, redirect: 5 };
 const MAX_RESULTS = 25;
@@ -70,15 +68,9 @@ export class SqliteSearch implements Search {
         if (key.length >= 2) add(this.terms('exact', 'prefix', key, langs), 'prefix');
       }
     }
-    // then the stems of a translation in a living language (книгами, pisał in pl, Києві); with no
-    // language named, only the languages of the query's script and stems of four letters or more:
-    // eleven stemmers on one word cut it short somewhere (Казани is kaz in Serbian)
+    // then the stems of a translation in a living language (книгами, pisał in pl, Києві)
     if (matches.size === 0) {
-      const cyrillic = /\p{Script=Cyrillic}/u.test(query);
-      for (const l of lang ? [lang] : STEMMED.filter((l) => CYRILLIC.has(l) === cyrillic)) {
-        const key = stemKey(query, l);
-        if (key && (lang || key.replace(/ /g, '').length >= 4)) add(this.terms('stem', '=', key, [l]), 'stem');
-      }
+      for (const [key, l] of stemKeys(query, lang)) add(this.terms('stem', '=', key, [l]), 'stem');
     }
     if (matches.size === 0) {
       for (const [key, langs] of this.keys(query, lang)) add(this.fuzzy(key, langs), 'fuzzy');
@@ -109,9 +101,10 @@ export class SqliteSearch implements Search {
     return titles.length ? titles : results;
   }
 
-  /** Wikidata items whose article title (without its bracket) or a redirect folds to the query. */
+  /** Wikidata items whose article title (without its bracket) or a redirect folds to the query; wiki-rank.ts orders them. */
   wikipedia(query: string, lang?: Lang, stems = true): Result[] {
     const hits = new Map<number, Match[]>();
+    const add = (qid: number, match: Match) => hits.set(qid, [...(hits.get(qid) ?? []), match]);
     if (letters(bare(query)) < 2) return [];
     // a bracket is not part of a title's key (Avgust (měsec) is found as avgust)
     for (const [key, langs] of this.keys(bare(query), lang)) {
@@ -120,11 +113,7 @@ export class SqliteSearch implements Search {
       const rows = this
         .prepare(`SELECT qid, lang, redirect FROM wiki_key WHERE key = ?${langClause} LIMIT ${ROWS}`)
         .all(key, ...langs) as { qid: number; lang: Lang; redirect: number }[];
-      for (const { qid, lang, redirect } of rows) {
-        const list = hits.get(qid) ?? [];
-        list.push({ lang, word: query.trim(), how: redirect ? 'redirect' : 'exact' });
-        hits.set(qid, list);
-      }
+      for (const { qid, lang, redirect } of rows) add(qid, { lang, word: query.trim(), how: redirect ? 'redirect' : 'exact' });
     }
     // no title or redirect folds to the query: one whose stems are the query's (Krakowie is Kraków)
     if (!hits.size && stems) {
@@ -132,34 +121,21 @@ export class SqliteSearch implements Search {
         const key = stemKey(query, l);
         if (!key) continue;
         const rows = this.prepare(`SELECT qid FROM wiki_stem WHERE key = ? AND lang = ? LIMIT ${ROWS}`).all(key, l) as { qid: number }[];
-        for (const { qid } of rows) hits.set(qid, [...(hits.get(qid) ?? []), { lang: l, word: query.trim(), how: 'stem' }]);
+        for (const { qid } of rows) add(qid, { lang: l, word: query.trim(), how: 'stem' });
       }
     }
-    const items = [...hits].map(([qid, matched]) => {
+    const labels = new Map<number, Labels>();
+    const candidates = [...hits].map(([qid, matched]) => {
       const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Lang; title: string }[];
-      const labels: Labels = rows
+      const titles: Labels = rows
         .sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang))
         // each title is its own article
         .map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
-      matched = matched.sort((a, b) => RANK[a.how] - RANK[b.how]).map((m) => ({ ...m, word: m.how === 'exact' ? labels.find((l) => l.lang === m.lang)!.words[0] : m.word }));
-      // a whole title (Puchar UEFA) above one matched only without its bracket (Puchar UEFA (1977/1978))
-      const whole = matched.some((m) => m.how !== 'exact' || fold(m.word, m.lang) === fold(query, m.lang));
-      // a title named so needs no redirect, nor its CC BY-SA: Київ is the Ukrainian title, not also a Russian redirect
-      if (matched.some((m) => m.how === 'exact')) matched = matched.filter((m) => m.how !== 'redirect');
-      return { qid, whole, result: { id: `wd:Q${qid}`, source: 'wikipedia' as const, labels, matched, lemmas: [] } };
+      labels.set(qid, titles);
+      matched = matched.map((m) => ({ ...m, word: m.how === 'exact' ? titles.find((l) => l.lang === m.lang)!.words[0] : m.word }));
+      return { qid, known: titles.length, matched };
     });
-    // the item known in more languages first (Albert Einstein, not einsteinium), then a whole title,
-    // then a title before a redirect
-    return items
-      .sort(
-        (a, b) =>
-          b.result.labels.length - a.result.labels.length ||
-          Number(b.whole) - Number(a.whole) ||
-          RANK[a.result.matched[0].how] - RANK[b.result.matched[0].how] ||
-          a.qid - b.qid,
-      )
-      .slice(0, WIKI_RESULTS)
-      .map((item) => item.result);
+    return rank(query, candidates).map(({ qid, matched }) => ({ id: `wd:Q${qid}`, source: 'wikipedia', labels: labels.get(qid)!, matched, lemmas: [] }));
   }
 
   async suggest(prefix: string, lang?: Lang): Promise<string[]> {
