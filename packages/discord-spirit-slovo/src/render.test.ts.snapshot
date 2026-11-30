@@ -105,7 +105,7 @@ exports[`Wikipedia messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -235,7 +235,7 @@ exports[`Wikipedia messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -365,7 +365,7 @@ exports[`Wikipedia messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -502,7 +502,7 @@ exports[`Wikipedia messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -643,7 +643,7 @@ exports[`Wikipedia messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -782,7 +782,7 @@ exports[`messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -934,7 +934,7 @@ exports[`messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -1061,7 +1061,7 @@ exports[`messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -1201,7 +1201,7 @@ exports[`messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -1351,7 +1351,7 @@ exports[`messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -1501,7 +1501,7 @@ exports[`messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },
@@ -1636,7 +1636,7 @@ exports[`messages 1`] = `
                 "label": "Latinica",
                 "value": "latn",
                 "emoji": {
-                  "name": "✍️"
+                  "name": "🔤"
                 },
                 "default": true
               },

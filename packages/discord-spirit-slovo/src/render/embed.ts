@@ -306,7 +306,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const state = `${view(ctx.reader, ctx.script)}:${ctx.lang ?? ''}:${ctx.query}`;
   const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:show:${state}`, t('showAll'));
   const langRow = viewMenu(`slovo:lang:${state}`, LANG_OPTIONS, ctx.reader ?? 'isv', '🌐');
-  const scriptRow = viewMenu(`slovo:script:${state}`, SCRIPT_OPTIONS, ctx.script ?? 'latn', '✍️');
+  const scriptRow = viewMenu(`slovo:script:${state}`, SCRIPT_OPTIONS, ctx.script ?? 'latn', '🔤');
   if (results.length === 0) {
     const about = aboutEmbed(t, 'results', { query: ctx.query, from: searchedIn(ctx.query, t, ctx.sources), by: ctx.sharedBy, took: ctx.took, sources: ctx.sources });
     return {
@@ -392,7 +392,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: Word
   const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, NAMES.wikipedia) : undefined;
   const buttons = [article, share].filter((b) => b !== undefined);
   const langRow = viewMenu(`slovo:lang-word:${state}`, LANG_OPTIONS, reader ?? 'isv', '🌐');
-  const scriptRow = viewMenu(`slovo:script-word:${state}`, SCRIPT_OPTIONS, script ?? 'latn', '✍️');
+  const scriptRow = viewMenu(`slovo:script-word:${state}`, SCRIPT_OPTIONS, script ?? 'latn', '🔤');
   const about = sharedBy !== undefined ? [aboutEmbed(t, 'wordCard', { from: [sourceLinks(sources).dictionary], by: sharedBy })] : [];
   return {
     embeds: [
