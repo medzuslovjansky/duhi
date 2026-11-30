@@ -56,7 +56,7 @@ export interface ResultsContext {
   lang?: Lang;
   /** The language of the interface and the reader's translations: theirs (/duh-slova, else the Discord client), Interslavic on a public copy. */
   reader?: Lang;
-  /** A public copy: who shared it, by their name on the server; it has no share button. */
+  /** A public copy: who shared it, by their name on the server; it has no share button, and keeps the language it was shown in. */
   sharedBy?: string;
   /** What there is to search: the tags its links name. */
   sources?: Sources;
@@ -297,7 +297,7 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 
 function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
   const t = labelsIn(ctx.reader, ctx.script);
-  const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`, t('showAll'));
+  const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:show:${ctx.reader ?? 'isv'}:${ctx.lang ?? ''}:${ctx.query}`, t('showAll'));
   const langRow = langMenu(`slovo:lang:${ctx.lang ?? ''}:${ctx.query}`, ctx.reader);
   if (results.length === 0) {
     const about = aboutEmbed(t, 'results', { query: ctx.query, from: searchedIn(ctx.query, t, ctx.sources), by: ctx.sharedBy, took: ctx.took, sources: ctx.sources });
@@ -378,7 +378,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: Word
     fields.push({ name: '​', value: notes.join('\n'), inline: false });
   }
 
-  const share = sharedBy !== undefined ? undefined : shareButton(`slovo:share-word:${card.lemma.key}`, t('showAll'));
+  const share = sharedBy !== undefined ? undefined : shareButton(`slovo:show-word:${reader ?? 'isv'}:${card.lemma.key}`, t('showAll'));
   const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, NAMES.wikipedia) : undefined;
   const buttons = [article, share].filter((b) => b !== undefined);
   const langRow = langMenu(`slovo:lang-word:${card.lemma.key}`, reader);
