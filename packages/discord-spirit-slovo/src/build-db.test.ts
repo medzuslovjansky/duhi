@@ -54,11 +54,18 @@ test('wiki tables', (t) => {
   });
 });
 
-test('dropped from Wikipedia: other languages, disambiguation pages, Latin redirects of sr, redirects that repeat a key of the item', () => {
+const BOT = "('isv','en','ru','be','uk','pl','cs','sk','sl','hr','sr','mk','bg')";
+
+test('dropped from Wikipedia: disambiguation pages, Latin redirects of sr, Cyrillic of sh, keys that repeat a key of the item', () => {
   assert.deepEqual(dump('SELECT title FROM wiki WHERE qid = 416308'), [], 'Kopernik (disambiguation)');
-  assert.deepEqual(dump("SELECT DISTINCT lang FROM wiki WHERE lang NOT IN ('isv','en','ru','be','uk','pl','cs','sk','sl','hr','sr','mk','bg')"), []);
   assert.deepEqual(dump("SELECT key FROM wiki_key WHERE lang = 'sr' AND redirect = 1 AND key GLOB '*[a-z]*'"), []);
-  assert.deepEqual(dump('SELECT key, qid FROM wiki_key GROUP BY key, qid HAVING count(*) > 1 AND sum(redirect) > 0'), []);
+  assert.deepEqual(dump("SELECT key FROM wiki_key WHERE lang = 'sh' AND redirect = 1"), ['knjige'], 'not Град, a mirror; Mars is a key already');
+  // the bot's languages as if there were no minor Wikipedias
+  assert.deepEqual(dump(`SELECT key, qid FROM wiki_key WHERE lang IN ${BOT} GROUP BY key, qid HAVING count(*) > 1 AND sum(redirect) > 0`), []);
+  // a minor key, title or redirect, is no title of its item nor another minor key (a bot redirect may repeat it: cs Gdunsk, csb Gduńsk)
+  const other = `SELECT m.key FROM wiki_key m JOIN wiki_key o ON o.key = m.key AND o.qid = m.qid AND o.lang != m.lang WHERE m.lang NOT IN ${BOT}`;
+  assert.deepEqual(dump(`${other} AND (o.redirect = 0 OR o.lang NOT IN ${BOT})`), []);
+  assert.deepEqual(dump(`SELECT DISTINCT lang FROM wiki_stem WHERE lang NOT IN ${BOT}`), [], 'no stems');
 });
 
 test('a titles.tsv cell with a quote is CSV-quoted: stored without the quoting', () => {

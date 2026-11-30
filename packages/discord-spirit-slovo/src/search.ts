@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { stem } from '@interslavic/stemmer';
-import { bare, fold, LANGS, letters, type Lang } from './lang.ts';
+import { bare, fold, isLang, letters, MINOR, WIKI_ORDER, type Lang, type Wiki } from './lang.ts';
 import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
 import { parseQuery, type Labels, type Lemma, type Match, type Result, type Search, type Sources, type WordCard } from './search.types.ts';
@@ -108,11 +108,12 @@ export class SqliteSearch implements Search {
     if (letters(bare(query)) < 2) return [];
     // a bracket is not part of a title's key (Avgust (měsec) is found as avgust)
     for (const [key, langs] of this.keys(bare(query), lang)) {
-      // with a language: titles in it, redirects in any (a redirect is kept in one language only)
-      const langClause = langs.length ? ` AND (lang IN (${langs.map(() => '?').join(', ')}) OR redirect = 1)` : '';
+      // with a language: titles in it, redirects and minor titles in any (each kept in one language only)
+      const named = langs.length ? [...langs, ...MINOR] : [];
+      const langClause = named.length ? ` AND (lang IN (${named.map(() => '?').join(', ')}) OR redirect = 1)` : '';
       const rows = this
         .prepare(`SELECT qid, lang, redirect FROM wiki_key WHERE key = ?${langClause} LIMIT ${ROWS}`)
-        .all(key, ...langs) as { qid: number; lang: Lang; redirect: number }[];
+        .all(key, ...named) as { qid: number; lang: Wiki; redirect: number }[];
       for (const { qid, lang, redirect } of rows) add(qid, { lang, word: query.trim(), how: redirect ? 'redirect' : 'exact' });
     }
     // no title or redirect folds to the query: one whose stems are the query's (Krakowie is Kraków)
@@ -130,7 +131,7 @@ export class SqliteSearch implements Search {
         const titles = labels.get(qid) ?? this.titles(qid);
         labels.set(qid, titles);
         matched = matched.map((m) => ({ ...m, word: m.how === 'exact' ? titles.find((l) => l.lang === m.lang)!.words[0] : m.word }));
-        return { qid, known: titles.length, read: this.read(qid), titles: Object.fromEntries(titles.map((l) => [l.lang, l.words[0]])), matched };
+        return { qid, known: titles.filter((l) => isLang(l.lang)).length, read: this.read(qid), titles: Object.fromEntries(titles.map((l) => [l.lang, l.words[0]])), matched };
       });
     // only redirects of lesser-known items are named so: the stems too, which may name a better-known one (Казани); also on the named path of find()
     if (needsStems(candidates())) {
@@ -148,10 +149,11 @@ export class SqliteSearch implements Search {
     return (this.prepare('SELECT read FROM wiki_views WHERE qid = ?').get(qid) as { read: number } | undefined)?.read ?? 0;
   }
 
-  /** An item's titles in the bot's languages, each its own article. */
+  /** An item's titles in WIKI_ORDER, each its own article. */
   private titles(qid: number): Labels {
-    const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Lang; title: string }[];
-    return rows.sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang)).map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
+    const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Wiki; title: string }[];
+    const at = (lang: Wiki) => WIKI_ORDER.indexOf(lang);
+    return rows.sort((a, b) => at(a.lang) - at(b.lang)).map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
   }
 
   async suggest(prefix: string, lang?: Lang): Promise<string[]> {

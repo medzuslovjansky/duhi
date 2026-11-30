@@ -1,19 +1,23 @@
 // What the search keeps of the Wikipedia items it found, and in what order. Pure: search.ts gathers
 // the candidates from SQL and calls this. Each rule says what it protects against.
 
-import { bare, fold, type Lang } from './lang.ts';
+import { bare, fold, type Lang, type Wiki } from './lang.ts';
 import { STEMMED, stemKey } from './stems.ts';
 import { WIKI_RESULTS, type Match } from './search.types.ts';
 
 /** A Wikidata item the query found: in how many languages it has a title, and how the query matched it. */
 export type Candidate = {
   qid: number;
-  /** languages with a title */
+  /**
+   * The bot's languages with a title. Not the minor Wikipedias: counting them would move every item
+   * with an hsb or szl title up against the same match of a less-documented item, and WELL_KNOWN
+   * would change meaning.
+   */
   known: number;
   /** how much people read it: popularity() of its monthly views */
   read: number;
-  /** its title in each of those languages */
-  titles: Partial<Record<Lang, string>>;
+  /** its title in each language, the minor Wikipedias too */
+  titles: Partial<Record<Wiki, string>>;
   /** exact: `word` is that language's title; redirect and stem: `word` is the query */
   matched: Match[];
 };
@@ -75,7 +79,7 @@ export const ENDING = 1;
  * more than an ending (алабаи, a dog breed, would be Alabama; кеметару Egypt), and drops numbers
  * (Boeing 248 would be the Boeing 247).
  */
-export function declines(query: string, title: string, lang: Lang): boolean {
+export function declines(query: string, title: string, lang: Wiki): boolean {
   const q = fold(bare(query), lang);
   const t = fold(bare(title), lang);
   let same = 0;

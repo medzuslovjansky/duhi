@@ -7,7 +7,7 @@ import { createReadStream } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
-import { bare, fold, isLang, letters, standard, type Lang } from './lang.ts';
+import { bare, fold, isLang, isMinor, LANGS, letters, standard, type Lang, type Wiki } from './lang.ts';
 import { stemKey } from './stems.ts';
 import { popularity } from './wiki-rank.ts';
 import { lemmaKey } from './vendor/migrate.cjs';
@@ -24,16 +24,19 @@ const DISAMBIGUATION = /\((disambiguation|значения|значэнні|зн
 export const unquote = (cell: string) => (/^"(.*)"$/s.test(cell) ? cell.slice(1, -1).replace(/""/g, '"') : cell);
 
 /** Search key of a title or redirect; keys shorter than two letters are not kept. */
-export function wikiKey(title: string, lang: Lang): string | undefined {
+export function wikiKey(title: string, lang: Wiki): string | undefined {
   const key = fold(bare(title), lang);
   return letters(bare(title)) >= 2 && [...key].length >= 2 ? key : undefined;
 }
 
 /**
- * Fills wiki, wiki_key and lemma_wiki (created empty by buildDb). Only the bot's languages
- * are kept; the Serbo-Croatian and the other Wikipedias are dropped. A redirect is dropped when
- * its key is already a key of the same item in any language, and so are the Latin redirects of
- * the Serbian Wikipedia, which mirror its Cyrillic ones. Fills wiki_views from the views of the kept items.
+ * Fills wiki, wiki_key and lemma_wiki (created empty by buildDb). An item is kept when it has a
+ * title in one of the bot's languages; its titles in the minor Wikipedias (MINOR) are kept beside
+ * them, as keys but not stems. A redirect is dropped when its key is already a key of the same item:
+ * in one of the bot's languages for theirs, so the minor Wikipedias change nothing of theirs; in any
+ * language for a minor one, and so is a minor title named like one of the bot's. The Latin redirects
+ * of the Serbian Wikipedia are dropped too, as they mirror its Cyrillic ones, and the Cyrillic ones of
+ * the Serbo-Croatian, which mirror its Latin ones. Fills wiki_views from the views of the kept items.
  */
 export async function buildWiki(
   db: DatabaseSync,
@@ -45,6 +48,8 @@ export async function buildWiki(
   disambiguation: number;
   titles: number;
   redirects: number;
+  /** of them, of the minor Wikipedias */
+  minor: { titles: number; redirects: number };
   links: Record<string, number>;
   labels: LabelLinks;
 }> {
@@ -57,6 +62,8 @@ export async function buildWiki(
     if (key) insertStem.run(key, lang, qid);
   };
   const knownKey = db.prepare('SELECT 1 FROM wiki_key WHERE key = ? AND qid = ? LIMIT 1');
+  const knownBotKey = db.prepare(`SELECT 1 FROM wiki_key WHERE key = ? AND qid = ? AND lang IN (${LANGS.map((l) => `'${l}'`).join(', ')}) LIMIT 1`);
+  const minor = { titles: 0, redirects: 0 };
   const items = new Set<number>();
   const qidOf = (cell: string, line: number) => {
     if (!/^Q\d+$/.test(cell)) throw new Error(`line ${line}: '${cell.slice(0, 20)}' is not a Wikidata id`);
@@ -86,9 +93,12 @@ export async function buildWiki(
       continue;
     }
     items.add(qid);
+    const minorTitles: [Wiki, string][] = [];
     header.forEach((lang, i) => {
       const title = cells[i];
-      if (i === 0 || !title || !isLang(lang)) return;
+      if (i === 0 || !title) return;
+      if (isMinor(lang)) minorTitles.push([lang, title]);
+      if (!isLang(lang)) return;
       insertTitle.run(qid, lang, title);
       kept++;
       const key = wikiKey(title, lang);
@@ -99,6 +109,14 @@ export async function buildWiki(
         isvTitles.set(whole, [...(isvTitles.get(whole) ?? []), { qid, title, en: cells[2] }]);
       }
     });
+    // after the bot's languages, so a minor title named like one of theirs adds no key
+    for (const [lang, title] of minorTitles) {
+      insertTitle.run(qid, lang, title);
+      kept++;
+      minor.titles++;
+      const key = wikiKey(title, lang);
+      if (key && !knownKey.get(key, qid)) insertKey.run(key, lang, qid, 0);
+    }
   }
 
   let redirectRows = 0;
@@ -109,10 +127,18 @@ export async function buildWiki(
     const [qid, lang, title, extra] = line.split('\t');
     if (title === undefined || extra !== undefined) throw new Error(`redirects.tsv line ${redirectRows}: not qid, lang, title`);
     const item = qidOf(qid, redirectRows);
-    if (!isLang(lang) || !items.has(item) || (lang === 'sr' && /\p{Script=Latin}/u.test(title))) continue;
-    stemmed(title, lang, item);
-    const key = wikiKey(title, lang);
-    if (key && !knownKey.get(key, item) && insertKey.run(key, lang, item, 1).changes) redirectKept++;
+    if (!items.has(item) || (lang === 'sr' && /\p{Script=Latin}/u.test(title)) || (lang === 'sh' && /\p{Script=Cyrillic}/u.test(title))) continue;
+    if (isLang(lang)) {
+      stemmed(title, lang, item);
+      const key = wikiKey(title, lang);
+      if (key && !knownBotKey.get(key, item) && insertKey.run(key, lang, item, 1).changes) redirectKept++;
+    } else if (isMinor(lang)) {
+      const key = wikiKey(title, lang);
+      if (key && !knownKey.get(key, item) && insertKey.run(key, lang, item, 1).changes) {
+        redirectKept++;
+        minor.redirects++;
+      }
+    }
   }
 
   const insertViews = db.prepare('INSERT INTO wiki_views VALUES (?, ?)');
@@ -166,7 +192,7 @@ export async function buildWiki(
   const labels = linkLabels(db);
   db.exec('COMMIT');
   db.exec('ANALYZE');
-  return { items: items.size, disambiguation, titles: kept, redirects: redirectKept, links, labels };
+  return { items: items.size, disambiguation, titles: kept, redirects: redirectKept, minor, links, labels };
 }
 
 export interface LabelLinks {
@@ -252,5 +278,5 @@ if (import.meta.main) {
   const { hit, ambiguous, dropped, kept } = counts.labels;
   const total = Object.values(kept).reduce((a, b) => a + b, 0);
   console.log(`translations linked to their Wikipedia: ${total} (${Object.entries(kept).map(([l, n]) => `${l} ${n}`).join(', ')}); ${hit} matched a title, ${ambiguous} of several articles, ${dropped} dropped against the sense's majority`);
-  console.log(`${target}: ${counts.items} Wikipedia items (${counts.disambiguation} disambiguation pages dropped), ${counts.titles} titles, ${counts.redirects} redirects kept; dictionary nouns linked to an isv article: ${links}`);
+  console.log(`${target}: ${counts.items} Wikipedia items (${counts.disambiguation} disambiguation pages dropped), ${counts.titles} titles, ${counts.redirects} redirects kept (of the minor Wikipedias: ${counts.minor.titles} titles, ${counts.minor.redirects} redirects); dictionary nouns linked to an isv article: ${links}`);
 }
