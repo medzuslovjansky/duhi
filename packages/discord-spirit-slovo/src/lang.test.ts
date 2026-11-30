@@ -10,6 +10,11 @@ test('folds Interslavic spellings together', () => {
   assert.equal(standard('język'), 'jezyk');
 });
 
+test('a soft hyphen or a zero-width space is not part of a key: nobody can type it', () => {
+  assert.equal(fold('Lopado\u00ADtemacho', 'en'), 'lopadotemacho');
+  assert.equal(fold('Кы\u200Bѥвъ', 'ru'), 'кыѥвъ');
+});
+
 test('reader language from the Discord locale', () => {
   assert.equal(langOfLocale('en-US'), 'en');
   assert.equal(langOfLocale('pl'), 'pl');

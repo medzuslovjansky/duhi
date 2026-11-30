@@ -26,12 +26,13 @@ export function standard(isv: string, script: Script = 'latn'): string {
 export const inScript = (isv: string, script?: Script) => (script === 'cyrl' || script === 'glag' ? standard(isv, script) : isv);
 
 /**
- * Search key: lowercase, no diacritics. Interslavic goes through standard Latin first,
+ * Search key: lowercase, no diacritics, no invisible format characters (a soft hyphen cannot be
+ * typed). Interslavic goes through standard Latin first,
  * so etymological, Latin and Cyrillic spellings give the same key.
  */
 export function fold(text: string, lang: Lang): string {
   const base = lang === 'isv' ? standard(text) : text;
-  return base.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return base.normalize('NFD').replace(/[\p{M}\p{Cf}]/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 /** Dictionary language of a Discord client locale: "en-US" gives en, "de" gives nothing. */
