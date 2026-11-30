@@ -9,25 +9,8 @@ export function isLang(value: unknown): value is Lang {
   return typeof value === 'string' && (LANGS as readonly string[]).includes(value);
 }
 
-/** Endonyms for the command's language option. */
-export const ENDONYMS: Record<Lang, string> = {
-  isv: 'Medžuslovjansky',
-  en: 'English',
-  ru: 'Русский',
-  be: 'Беларуская',
-  uk: 'Українська',
-  pl: 'Polski',
-  cs: 'Čeština',
-  sk: 'Slovenčina',
-  sl: 'Slovenščina',
-  hr: 'Hrvatski',
-  sr: 'Српски',
-  mk: 'Македонски',
-  bg: 'Български',
-};
-
-/** Scripts of a card are those of /duh-slova; etym is the dictionary's own etymological Latin (vodų, ględati). */
-export { isScript, SCRIPT_NAMES, SCRIPTS, type Script } from '@interslavic/discord-lib-prefs';
+/** Scripts of a card are those of /duh-slova; etym is the dictionary's own etymological Latin (vodų, ględati). Endonyms name the languages in the menus. */
+export { ENDONYMS, isScript, SCRIPT_NAMES, SCRIPTS, type Script } from '@interslavic/discord-lib-prefs';
 
 const TAGS = { latn: 'isv-Latn', cyrl: 'isv-Cyrl', glag: 'isv-Glag' } as const;
 

@@ -16,8 +16,10 @@ export interface PanelOptions {
   revision: ReturnType<typeof revisionEmbed>;
   /** Duh Transliteracije: switches for automatic transliteration. */
   translit?: boolean;
-  /** Duh Slova: the reader's languages to choose from, a menu in the panel. */
-  langs?: { value: string; label: string }[];
+  /** A menu of the readers' languages (ENDONYMS); the pick is shared by both bots. */
+  langs?: boolean;
+  /** The language for a reader who picked none and whose Discord client's the bots lack; English unless given. */
+  fallback?: string;
   /** The bot's own text (`about`) in other languages, by its Interslavic. */
   translations?: Translations;
   /** The bot's terms of service and privacy policy. */
@@ -37,12 +39,27 @@ export function inScript(text: string, script: Script): string {
     .join('');
 }
 
-const LANGS = ['isv', 'en', 'ru', 'be', 'uk', 'pl', 'cs', 'sk', 'sl', 'hr', 'sr', 'mk', 'bg'];
-const known = (code?: string) => (code && LANGS.includes(code) ? code : undefined);
+/** The readers' languages by their own names, in the dictionary's column order. */
+export const ENDONYMS: Record<string, string> = {
+  isv: 'Medžuslovjansky',
+  en: 'English',
+  ru: 'Русский',
+  be: 'Беларуская',
+  uk: 'Українська',
+  pl: 'Polski',
+  cs: 'Čeština',
+  sk: 'Slovenčina',
+  sl: 'Slovenščina',
+  hr: 'Hrvatski',
+  sr: 'Српски',
+  mk: 'Македонски',
+  bg: 'Български',
+};
+const known = (code?: string) => (code && code in ENDONYMS ? code : undefined);
 
-/** The language the bots speak to a person: their pick in Duh Slova, else their Discord client's, else English. */
-export function readerLang(store: PrefsStore, userId: string, locale?: string): string {
-  return known(store.user(userId).slovo?.lang) ?? known(locale?.split('-')[0]) ?? 'en';
+/** The language the bots speak to a person: their pick in either panel, else their Discord client's, else the bot's fallback. */
+export function readerLang(store: PrefsStore, userId: string, locale?: string, fallback = 'en'): string {
+  return known(store.user(userId).slovo?.lang) ?? known(locale?.split('-')[0]) ?? fallback;
 }
 
 /** The bots' Interslavic text in a language, else (Interslavic, or no translation) in the reader's script; with the number for {n}. */
@@ -107,7 +124,7 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
   const configured = store.channels(who.guildId);
   // the reader's script, else that of the channel they opened the panel in
   const script = mine.common?.script ?? store.channel(who.guildId, who.channelId).common?.script ?? 'latn';
-  const w = speak(readerLang(store, who.userId, who.locale), script, opts.translations);
+  const w = speak(readerLang(store, who.userId, who.locale, opts.fallback), script, opts.translations);
   const documents = `[${w('Politika servisa')}](${opts.links.terms}) · [${w('Politika privatnosti')}](${opts.links.privacy})`;
   const embeds = [
     {
@@ -137,7 +154,7 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
     components.push(
       select(`prefs:lang:${picked}`, mine.slovo?.lang ?? NOT_SET, [
         [NOT_SET, w('Moj jezyk: kako v Discordu')],
-        ...opts.langs.map((l): [string, string] => [l.value, `${w('Moj jezyk')}: ${l.label}`]),
+        ...Object.entries(ENDONYMS).map(([code, name]): [string, string] => [code, `${w('Moj jezyk')}: ${name}`]),
       ]),
     );
   }
@@ -193,7 +210,7 @@ export function onPanel(store: PrefsStore, opts: PanelOptions, who: PanelUser, c
       store.setUser(who.userId, 'common', { script: isScript(value) ? value : undefined });
       return panel(store, opts, who, picked);
     case 'lang':
-      store.setUser(who.userId, 'slovo', { lang: opts.langs?.some((l) => l.value === value) ? value : undefined });
+      store.setUser(who.userId, 'slovo', { lang: opts.langs ? known(value) : undefined });
       return panel(store, opts, who, picked);
     case 'mine':
       store.setUser(who.userId, 'translit', { transliterate: store.user(who.userId).translit?.transliterate === false ? undefined : false });
