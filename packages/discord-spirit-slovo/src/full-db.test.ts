@@ -54,7 +54,7 @@ test('every card with a Wikipedia link, and the answer for every isv title, fits
   };
 
   for (const { lemma } of db.prepare('SELECT lemma FROM lemma_wiki').all() as { lemma: string }[]) {
-    check(lemma, wordPayload((await search.word(lemma))!, 'ru'));
+    check(lemma, wordPayload((await search.word(lemma))!, { reader: 'ru' }));
   }
   for (const { title } of db.prepare("SELECT title FROM wiki WHERE lang = 'isv'").all() as { title: string }[]) {
     const back = decodeURIComponent(isvWikiUrl(title).slice(PREFIX.length)).replace(/_/g, ' ');
@@ -88,7 +88,7 @@ test('every card with translations linked to Wikipedia fits Discord, and every l
   };
 
   const lemmas = db.prepare('SELECT DISTINCT s.lemma FROM label_wiki w JOIN sense_lemma s ON s.sense = w.sense').all() as { lemma: string }[];
-  for (const { lemma } of lemmas) check(lemma, wordPayload((await search.word(lemma))!, 'ru'));
+  for (const { lemma } of lemmas) check(lemma, wordPayload((await search.word(lemma))!, { reader: 'ru' }));
   const senses = db.prepare("SELECT DISTINCT l.word FROM label_wiki w JOIN label l ON l.sense = w.sense AND l.lang = 'isv' AND l.ord = 0").all() as { word: string }[];
   for (const { word } of senses) check(word, resultsPayload(await search.find(word, 'isv'), { query: word, lang: 'isv', reader: 'ru' }));
   console.log(`cards with links to Wikipedia: ${linked}; without (no linked word in the languages shown, or over a limit): ${plain}`);

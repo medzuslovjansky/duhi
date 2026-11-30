@@ -23,10 +23,12 @@ export const UNREVIEWED = {
   shortForm: 'kratka forma',
   /** Button that posts an answer to the channel, in every client language. */
   showAll: 'Pokaži vsim',
-  /** Title of the card above the results, and its rows: what was searched, where the answer comes from. */
+  /** Title of the card above the results, and above a shared word card; its rows: what was searched, where the answer comes from, who shared it. */
   results: 'Rezultaty gledanja',
+  wordCard: 'Karta slova',
   what: 'Čto',
   where: 'Kde',
+  who: 'Kto',
   /** Nothing found: where it was searched, how long it took, among how many entries of each source. */
   everywhere: 'Vsekde',
   took: 'Čas',

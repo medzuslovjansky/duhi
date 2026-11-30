@@ -11,7 +11,7 @@ test('messages', async (t) => {
   for (const q of ['вода', 'spasti', 'xqzw']) messages[`results ${q}`] = resultsPayload(await search.find(q), { query: q, reader: 'ru' });
   for (const key of ['kamenj|NOUN', 'pisati|VERB', 'dobry|ADJ', 'on|PRON']) {
     const card = await search.word(key);
-    if (card) messages[`word ${key}`] = wordPayload(card, 'pl');
+    if (card) messages[`word ${key}`] = wordPayload(card, { reader: 'pl' });
   }
   t.assert.snapshot(messages);
 });
@@ -21,14 +21,20 @@ test('unchecked translations are in italics', async () => {
   assert.match(resultsPayload([muzika], { query: 'muzika' }).embeds[1].description!, /`sl` \*glasba\*/);
 });
 
+/** A name longer than Discord allows (32), so the card above is longer than it can be. */
+const NAME = 'n'.repeat(100);
+
 test('within Discord limits for every query and every lemma of the sample', async () => {
   for (const [q, lang] of [...QUERIES, ...WIKI_QUERIES]) {
     for (const reader of [undefined, 'ru', 'pl'] as const) {
       assert.deepEqual(limitProblems(resultsPayload(await search.find(q, lang as never), { query: q, reader })), [], q);
     }
+    // a public copy, with the longest name above it
+    assert.deepEqual(limitProblems(resultsPayload(await search.find(q, lang as never), { query: q, sharedBy: NAME })), [], q);
   }
   for (const { key } of db.prepare('SELECT key FROM lemma').all() as { key: string }[]) {
-    assert.deepEqual(limitProblems(wordPayload((await search.word(key))!, 'ru')), [], key);
+    assert.deepEqual(limitProblems(wordPayload((await search.word(key))!, { reader: 'ru' })), [], key);
+    assert.deepEqual(limitProblems(wordPayload((await search.word(key))!, { reader: 'ru', sharedBy: NAME })), [], key);
   }
 });
 
@@ -56,7 +62,7 @@ const links = (payload: Payload) =>
 test('Wikipedia messages', async (t) => {
   const messages: Record<string, unknown> = {};
   for (const q of ['Kraków', 'Gdańsk', 'Данциг', 'Mars']) messages[`results ${q}`] = resultsPayload(await search.find(q), { query: q, reader: 'ru' });
-  messages['word kniga|NOUN'] = wordPayload((await search.word('kniga|NOUN'))!, 'pl');
+  messages['word kniga|NOUN'] = wordPayload((await search.word('kniga|NOUN'))!, { reader: 'pl' });
   t.assert.snapshot(messages);
 });
 
@@ -128,7 +134,7 @@ test('a linked translation shows as it is written', () => {
 test('translations link to Wikipedia on result and word cards', async () => {
   const [kniga] = await search.find('kniga', 'isv');
   assert.match(resultsPayload([kniga], { query: 'kniga', reader: 'pl' }).embeds[1].description!, /`pl` \[książka\]\(https:\/\/pl\.wikipedia\.org\/wiki\/Książka\)/);
-  assert.match(wordPayload((await search.word('kniga|NOUN'))!, 'pl').embeds[0].description!, /\[book\]\(https:\/\/en\.wikipedia\.org\/wiki\/Book\)/);
+  assert.match(wordPayload((await search.word('kniga|NOUN'))!, { reader: 'pl' }).embeds[0].description!, /\[book\]\(https:\/\/en\.wikipedia\.org\/wiki\/Book\)/);
 });
 
 test('a message the links would push over a limit goes without them, its words unchanged', () => {
@@ -151,7 +157,7 @@ test('a message the links would push over a limit goes without them, its words u
 test('cases come in the order of the reader\'s grammar', async () => {
   const card = (await search.word('voda|NOUN'))!;
   const firstColumn = (reader: Lang) =>
-    wordPayload(card, reader).embeds[0].fields![0].value.split('\n').slice(1, -1).map((row) => row.split(/\s{2,}/)[0]);
+    wordPayload(card, { reader }).embeds[0].fields![0].value.split('\n').slice(1, -1).map((row) => row.split(/\s{2,}/)[0]);
   assert.deepEqual(firstColumn('cs').slice(0, 4), ['1.pád', '2.pád', '3.pád', '4.pád']);
   assert.deepEqual(firstColumn('isv').slice(0, 3), [label('caseNom', 'isv'), label('caseAcc', 'isv'), label('caseGen', 'isv')]);
 });
@@ -174,6 +180,11 @@ test('the card above the results: what was searched, where the answer comes from
   assert.match(await typed('a`b'), /^🔍 Čto: `aˋb`\n/, 'a backquote does not end the code');
 });
 
+test('the name of who shared it shows as it is, not as a mention of someone else', async () => {
+  const about = resultsPayload(await search.find('voda'), { query: 'voda', sharedBy: '<@1234>`||*Ja*||' }).embeds[0].description!;
+  assert.match(about, /\n🕵️ Kto: `<@1234>ˋ\|\|\*Ja\*\|\|`$/);
+});
+
 test('nothing found: where, as kde: names it', () => {
   const where = (query: string) => resultsPayload([], { query }).embeds[0].description!.split('\n').find((row) => row.startsWith('📖'));
   assert.equal(where('xqzw'), '📖 Kde: Vsekde');
@@ -187,7 +198,7 @@ test('nothing found: where, as kde: names it', () => {
 });
 
 test('a word card lists a sense\'s other Interslavic names as an isv row, not in brackets', async () => {
-  const payload = wordPayload((await search.word('vladati|VERB'))!, 'ru');
+  const payload = wordPayload((await search.word('vladati|VERB'))!, { reader: 'ru' });
   assert.match(payload.embeds[0].description!, /`isv` vladati \(\+5\), vladěti \(\+5\) · `en` /);
   assert.doesNotMatch(payload.embeds[0].description!, /\) \(vladěti/);
 });
