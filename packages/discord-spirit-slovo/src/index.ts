@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import * as DiscordJs from 'discord.js';
 import { onPanel, panel, PrefsStore, revisionEmbed, withRevision, type PanelOptions, type PanelUser } from '@interslavic/discord-lib-prefs';
 import { handle, type BotEvent, type Settings } from './handle.ts';
+import { UNREVIEWED } from './labels.ts';
 import { ENDONYMS, LANGS } from './lang.ts';
 import { SqliteSearch } from './search.ts';
 
@@ -20,10 +21,8 @@ const prefs = new PrefsStore(process.env.PREFS_DB ?? join(process.cwd(), 'prefs.
 
 const PANEL: PanelOptions = {
   name: 'Duh Slova',
-  about: [
-    '`/gledaj` — slovo v medžuslovjanskom slovniku, iz medžuslovjanskogo ili iz drugogo jezyka.',
-    'Pismo: vaše dlja odgovorov jedino vam, kanala dlja pokazanyh vsim.',
-  ].join('\n'),
+  about: UNREVIEWED.about.isv,
+  translations: { [UNREVIEWED.about.isv]: UNREVIEWED.about },
   revision: revisionEmbed(process.env.GIT_SHA, process.env.GIT_COMMIT_TIME, process.env.CI_RUN_URL),
   links: { terms: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-slovo/TERMS.md', privacy: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-slovo/PRIVACY.md' },
   langs: LANGS.map((l) => ({ value: l, label: ENDONYMS[l] })),
@@ -39,6 +38,7 @@ function panelUser(interaction: DiscordJs.Interaction<'cached' | 'raw'>): PanelU
     guildId: interaction.guildId,
     userId: interaction.user.id,
     channelId: channel?.isThread() ? (channel.parentId ?? channelId) : channelId,
+    locale: interaction.locale,
     // Manage Channels in a given channel, overrides included; the opener's own channel is not enough
     canManage: (id) => {
       try {
