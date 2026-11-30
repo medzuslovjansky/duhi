@@ -112,7 +112,7 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
   }
 }
 
-/** Results of a query, or of the rest of a share or language component's ID: the language filter, then the query. */
+/** Results of a query, or of the rest of a component's ID after the card's language and script: the language filter, then the query. */
 async function results(search: Search, [filter, ...query]: string[], ctx: Omit<ResultsContext, 'query' | 'lang'>): Promise<Payload> {
   const text = query.join(':');
   const start = performance.now();
