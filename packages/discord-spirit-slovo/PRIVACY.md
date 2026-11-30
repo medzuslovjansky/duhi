@@ -6,7 +6,7 @@ Duh Slova is a Discord bot that looks up words in the Interslavic dictionary. It
 
 **What the bot receives.** When you use `/gledaj` or `/duh-slova`, press one of its buttons or pick from its menu, Discord sends the bot that interaction: your user ID and name, the server and channel IDs, your Discord language and the text you typed. The bot does not read messages in channels.
 
-**What the bot keeps.** Only the settings made in `/duh-slova`, and nothing else: no queries, no messages.
+**What the bot keeps.** Only the settings made in `/duh-slova`, or with the language menu under an answer, and nothing else: no queries, no messages.
 
 - Your settings, under your user ID: the script and the language you chose. Nothing is stored for you until you change one of them; «Očisti moje izbory» deletes them.
 - A channel's settings, under the server and channel IDs: its script, set by someone with the Manage Channels permission.
