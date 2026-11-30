@@ -19,7 +19,7 @@ export const UNREVIEWED = {
   /** Footnotes for the kinds of variant forms (Variant=Athematic, Short, Long), the owner's wording. */
   athematic: 'atematična forma',
   long: 'dolga forma',
-  /** Title of an adjective's short form (dobr); from kråtky + forma in the dictionary. */
+  /** Footnote of an adjective's short form (dobr*); from kråtky + forma in the dictionary. */
   shortForm: 'kratka forma',
   /** Button that posts an answer to the channel, in every client language. */
   showAll: 'Pokaži vsim',
