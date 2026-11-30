@@ -20,6 +20,7 @@ export const TRANSLATIONS: Translations = {
   'Politika privatnosti': { en: 'Privacy policy', ru: 'Политика конфиденциальности', be: 'Палітыка прыватнасці', uk: 'Політика конфіденційності', pl: 'Polityka prywatności', cs: 'Zásady ochrany soukromí', sk: 'Zásady ochrany súkromia', sl: 'Politika zasebnosti', hr: 'Pravila privatnosti', sr: 'Политика приватности', mk: 'Политика за приватност', bg: 'Политика за поверителност' },
   // the fields of revisionEmbed()
   Versija: { en: 'Version', ru: 'Версия', be: 'Версія', uk: 'Версія', pl: 'Wersja', cs: 'Verze', sk: 'Verzia', sl: 'Različica', hr: 'Verzija', sr: 'Верзија', mk: 'Верзија', bg: 'Версия' },
+  lokalna: { en: 'local', ru: 'локальная', be: 'лакальная', uk: 'локальна', pl: 'lokalna', cs: 'lokální', sk: 'lokálna', sl: 'lokalna', hr: 'lokalna', sr: 'локална', mk: 'локална', bg: 'локална' },
   Data: { en: 'Date', ru: 'Дата', be: 'Дата', uk: 'Дата', pl: 'Data', cs: 'Datum', sk: 'Dátum', sl: 'Datum', hr: 'Datum', sr: 'Датум', mk: 'Датум', bg: 'Дата' },
   Sostavjenje: { en: 'Build', ru: 'Сборка', be: 'Зборка', uk: 'Збірка', pl: 'Kompilacja', cs: 'Sestavení', sk: 'Zostavenie', sl: 'Gradnja', hr: 'Izgradnja', sr: 'Изградња', mk: 'Изградба', bg: 'Компилация' },
 };
