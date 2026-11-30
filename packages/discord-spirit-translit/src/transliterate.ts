@@ -1,12 +1,12 @@
 import { transliterate as translit } from '@interslavic/translit';
 import { SCRIPTS, type Script } from '@interslavic/discord-lib-prefs';
 
-import { hasScript } from './detect-script.ts';
+import { hasScript, UNICODE_SCRIPT } from './detect-script.ts';
 
-const TAGS = { latn: 'isv-Latn', cyrl: 'isv-Cyrl', glag: 'isv-Glag' } as const;
+const TAGS = { latn: 'isv-Latn', cyrl: 'isv-Cyrl', glag: 'isv-Glag', etym: 'isv-Latn-x-etymolog' } as const;
 
 export function transliterate(value: string, target: Script = 'latn'): string {
-  if (!SCRIPTS.some((s) => s !== target && hasScript(value, s))) {
+  if (!SCRIPTS.some((s) => UNICODE_SCRIPT[s] !== UNICODE_SCRIPT[target] && hasScript(value, s))) {
     return value; // the engine would otherwise respell text already in the target ("world" -> "vorld")
   }
 

@@ -55,7 +55,7 @@ const COMMANDS = [
 const PANEL: PanelOptions = {
   name: 'Duh Transliteracije',
   about: [
-    'V kanalah, kde je aktivovana avtomatična transliteracija, bot povtarja poslanja v izbranom pismu kanala (latinica, kirilica, glagolica), od imena avtora.',
+    'V kanalah, kde je aktivovana avtomatična transliteracija, bot povtarja poslanja v izbranom pismu kanala (latinica, kirilica, glagolica, etimologično), od imena avtora.',
     '`/translit` — podgled teksta v drugom pismu, jedino dlja vas.',
     '«Transliterovati» v menu poslanja (Apps) — podgled čudžego poslanja v izbranom pismu.',
   ].join('\n'),
@@ -129,7 +129,7 @@ client.on('interactionCreate', async (interaction) => {
       await interaction.reply({ ...(await translitPayload(text, mine() ?? 'latn')), flags: MessageFlags.Ephemeral });
     } else if (interaction.isStringSelectMenu() && interaction.customId === 'translit:to') {
       // the shown text, written anew: the three scripts go into each other and back unchanged (a text
-      // cut at Discord's 2000 characters stays cut)
+      // cut at Discord's 2000 characters stays cut); etymological letters do not survive the way through another script
       const script = interaction.values[0];
       if (isScript(script)) await interaction.update(await translitPayload(interaction.message.content, script));
     } else if (interaction.isMessageComponent()) {

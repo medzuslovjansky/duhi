@@ -6,7 +6,7 @@ import { isScript, SCRIPTS, type Prefs, type PrefsStore, type Script } from './p
 import type { revisionEmbed } from './revision.ts';
 import { TRANSLATIONS, type Translations } from './panel-translations.ts';
 
-export const SCRIPT_NAMES: Record<Script, string> = { latn: 'Latinica', cyrl: 'Кирилица', glag: 'Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ' };
+export const SCRIPT_NAMES: Record<Script, string> = { latn: 'Latinica', cyrl: 'Кирилица', glag: 'Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ', etym: 'Etimologičny' };
 
 export interface PanelOptions {
   /** The bot's name, the panel's title. */
@@ -33,7 +33,7 @@ const KEEP = /(`[^`]*`|«[^»]*»|<[^>]*>|\]\([^)]*\)|\bAPP\b|\bApps\b|\bDiscord
 
 /** The panel's Interslavic text, written in Latin, in the reader's script. */
 export function inScript(text: string, script: Script): string {
-  if (script === 'latn') return text;
+  if (script === 'latn' || script === 'etym') return text; // the panel's text has no etymological letters
   return text
     .split(KEEP)
     .map((part, i) => (i % 2 ? part : transliterate(part, TAGS[script])))

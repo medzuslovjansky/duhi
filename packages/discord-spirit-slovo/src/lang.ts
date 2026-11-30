@@ -1,5 +1,5 @@
 import { transliterate } from '@interslavic/translit';
-import { SCRIPT_NAMES, SCRIPTS as SETTING_SCRIPTS } from '@interslavic/discord-lib-prefs';
+import type { Script } from '@interslavic/discord-lib-prefs';
 
 /** Languages in the order of the dictionary's columns. */
 export const LANGS = ['isv', 'en', 'ru', 'be', 'uk', 'pl', 'cs', 'sk', 'sl', 'hr', 'sr', 'mk', 'bg'] as const;
@@ -26,14 +26,8 @@ export const ENDONYMS: Record<Lang, string> = {
   bg: 'Български',
 };
 
-/**
- * Scripts of a card: those of /duh-slova, and the dictionary's own etymological Latin (vodų, ględati),
- * which a card's menu offers only.
- */
-export const SCRIPTS = [...SETTING_SCRIPTS, 'etym'] as const;
-export type Script = (typeof SCRIPTS)[number];
-export const isScript = (value: unknown): value is Script => SCRIPTS.includes(value as Script);
-export const SCRIPT_LABELS: Record<Script, string> = { ...SCRIPT_NAMES, etym: 'Etimologičny' };
+/** Scripts of a card are those of /duh-slova; etym is the dictionary's own etymological Latin (vodų, ględati). */
+export { isScript, SCRIPT_NAMES, SCRIPTS, type Script } from '@interslavic/discord-lib-prefs';
 
 const TAGS = { latn: 'isv-Latn', cyrl: 'isv-Cyrl', glag: 'isv-Glag' } as const;
 
