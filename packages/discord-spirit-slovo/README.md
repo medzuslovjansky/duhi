@@ -15,7 +15,7 @@ Both datasets are read at the tag pinned in `datasets.json`, with the sha256 of 
 
 `src/__fixtures__/wiki-redirects-sample.tsv` is under CC BY-SA 4.0, `wiki-titles-sample.tsv` under CC0.
 
-`node scripts/vendor-site-labels.ts <data.json>` refreshes the labels. The few the site lacks are in `UNREVIEWED` in `src/labels.ts`: the Interslavic is the owner's, the other languages are machine translations awaiting review. A leading `!` or `#` in a translation cell marks an unchecked machine translation; the bot shows it in italics.
+`node scripts/vendor-site-labels.ts <data.json>` refreshes the labels. The few the site lacks are in `UNREVIEWED` in `src/labels.ts`: the bot's own Interslavic wording and machine translations of it, all awaiting review. A leading `!` or `#` in a translation cell marks an unchecked machine translation; the bot shows it in italics.
 
 ## Which language the interface is in
 

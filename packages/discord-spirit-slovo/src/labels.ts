@@ -16,8 +16,8 @@ export function label(key: LabelKey, lang?: Lang, script?: Script): string {
 }
 
 /**
- * Labels the dictionary site lacks: the bot's own wording, pending review. The Interslavic is the owner's;
- * every other language is a machine translation, to be checked by its speakers.
+ * Labels the dictionary site lacks: the bot's own wording, pending review (the Interslavic of the variant
+ * footnotes is the owner's). Every language but Interslavic is a machine translation, to be checked by its speakers.
  */
 export const UNREVIEWED = {
   /** Footnotes for the kinds of variant forms (Variant=Athematic, Short, Long), the owner's wording. */

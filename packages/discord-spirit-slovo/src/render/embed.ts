@@ -205,10 +205,11 @@ function shareButton(customId: string, text: string) {
  * The language of the interface, by endonym: picking one redraws the answer in it (index.ts keeps it as
  * the reader's /duh-slova setting). The ID says what to redraw, as the share button's does.
  */
-function langMenu(customId: string, reader?: Lang) {
+function langMenu(customId: string, reader?: Lang, script?: Script) {
   if (customId.length > LIMITS.customId) return undefined;
+  const name = (l: Lang) => (l === 'isv' ? inScript(ENDONYMS.isv, script) : ENDONYMS[l]);
   // the globe on the current one, which the closed menu shows
-  const options = LANGS.map((l) => (l === (reader ?? 'isv') ? { label: ENDONYMS[l], value: l, emoji: { name: '🌐' }, default: true } : { label: ENDONYMS[l], value: l }));
+  const options = LANGS.map((l) => (l === (reader ?? 'isv') ? { label: name(l), value: l, emoji: { name: '🌐' }, default: true } : { label: name(l), value: l }));
   return { type: 1 as const, components: [{ type: 3, custom_id: customId, options }] };
 }
 
@@ -298,7 +299,7 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
   const t = labelsIn(ctx.reader, ctx.script);
   const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`, t('showAll'));
-  const langRow = langMenu(`slovo:lang:${ctx.lang ?? ''}:${ctx.query}`, ctx.reader);
+  const langRow = langMenu(`slovo:lang:${ctx.lang ?? ''}:${ctx.query}`, ctx.reader, ctx.script);
   if (results.length === 0) {
     const about = aboutEmbed(t, 'results', { query: ctx.query, from: searchedIn(ctx.query, t, ctx.sources), by: ctx.sharedBy, took: ctx.took, sources: ctx.sources });
     return {
@@ -381,7 +382,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: Word
   const share = sharedBy !== undefined ? undefined : shareButton(`slovo:share-word:${card.lemma.key}`, t('showAll'));
   const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, inScript(NAMES.wikipedia, script)) : undefined;
   const buttons = [article, share].filter((b) => b !== undefined);
-  const langRow = langMenu(`slovo:lang-word:${card.lemma.key}`, reader);
+  const langRow = langMenu(`slovo:lang-word:${card.lemma.key}`, reader, script);
   const about = sharedBy !== undefined ? [aboutEmbed(t, 'wordCard', { from: [sourceLinks(sources).dictionary], by: sharedBy })] : [];
   return {
     embeds: [
