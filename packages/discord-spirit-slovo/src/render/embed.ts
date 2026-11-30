@@ -54,7 +54,7 @@ export interface ResultsContext {
   query: string;
   /** Language filter, if any. */
   lang?: Lang;
-  /** The language of the interface and the reader's translations: theirs (/duh-slova, else the Discord client), Interslavic on a public copy. */
+  /** The language of the interface and the reader's translations: theirs (/duh-slova, else the Discord client); on a public copy, the one its card was shown in. */
   reader?: Lang;
   /** A public copy: who shared it, by their name on the server; it has no share button, and keeps the language it was shown in. */
   sharedBy?: string;
