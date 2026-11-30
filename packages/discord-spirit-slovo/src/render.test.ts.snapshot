@@ -134,7 +134,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "kniga",
         "url": "https://interslavic-dictionary.com/?text=id1981&lang=isv-pl",
-        "description": "*rzeczownik, rodzaj żeński*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
+        "description": "*rzeczownik, rodzaj żeński*\\n\\n\`id\` [1981](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) · \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
         "fields": [
           {
             "name": "liczba pojedyncza",
@@ -272,7 +272,7 @@ exports[`messages 1`] = `
       {
         "title": "kamenj",
         "url": "https://interslavic-dictionary.com/?text=id1313&lang=isv-pl",
-        "description": "*rzeczownik, rodzaj męski*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) \`en\` stone · \`pl\` kamień",
+        "description": "*rzeczownik, rodzaj męski*\\n\\n\`id\` [1313](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) · \`en\` stone · \`pl\` kamień",
         "fields": [
           {
             "name": "liczba pojedyncza",
@@ -314,7 +314,7 @@ exports[`messages 1`] = `
       {
         "title": "pisati (piše)",
         "url": "https://interslavic-dictionary.com/?text=id141&lang=isv-pl",
-        "description": "*czasownik, niedokonany*\\n\\n[1.](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) \`en\` write · \`pl\` pisać",
+        "description": "*czasownik, niedokonany*\\n\\n\`id\` [141](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) · \`en\` write · \`pl\` pisać",
         "fields": [
           {
             "name": "bezokolicznik",
@@ -366,7 +366,7 @@ exports[`messages 1`] = `
       {
         "title": "dobry",
         "url": "https://interslavic-dictionary.com/?text=id1144&lang=isv-pl",
-        "description": "*przymiotnik*\\n\\n[1.](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) \`en\` good · \`pl\` dobry",
+        "description": "*przymiotnik*\\n\\n\`id\` [1144](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) · \`en\` good · \`pl\` dobry",
         "fields": [
           {
             "name": "rodzaj męski",
@@ -418,7 +418,7 @@ exports[`messages 1`] = `
       {
         "title": "on (jego, jemu, njim)",
         "url": "https://interslavic-dictionary.com/?text=id2150&lang=isv-pl",
-        "description": "*zaimek*\\n\\n[1.](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) \`en\` he · \`pl\` on",
+        "description": "*zaimek*\\n\\n\`id\` [2150](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) · \`en\` he · \`pl\` on",
         "fields": [
           {
             "name": "rodzaj męski",
