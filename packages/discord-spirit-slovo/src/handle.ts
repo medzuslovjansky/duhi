@@ -20,7 +20,7 @@ type Press = { customId: string; locale?: string; ephemeral: boolean } & Setting
 
 /** What a Discord interaction asks of the bot, without discord.js. */
 export type BotEvent =
-  | ({ kind: 'command'; query: string; lang?: string; locale?: string } & Settings)
+  | ({ kind: 'command'; query: string; lang?: string; where?: string; locale?: string } & Settings)
   | { kind: 'autocomplete'; prefix: string; lang?: string }
   | ({ kind: 'select'; values: string[] } & Press)
   | ({ kind: 'button'; by: string; canPost: boolean } & Press);
@@ -64,8 +64,11 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
       return { kind: 'choices', choices: words.map((word) => ({ name: word, value: where ? `${word} kde:${where}` : word })) };
     }
 
-    case 'command':
-      return privately(await results(search, [event.lang ?? '', event.query], { reader, script }));
+    case 'command': {
+      // the where option as if kde: were typed: with another kde: in the text, both named, so everywhere (parseQuery)
+      const kde = event.where === 'slovnik' || event.where === 'viki' ? ` kde:${event.where}` : '';
+      return privately(await results(search, [event.lang ?? '', event.query + kde], { reader, script }));
+    }
 
     case 'select': {
       // a word menu drawn before the card was in its ID: in the picker's language and script; a word gone

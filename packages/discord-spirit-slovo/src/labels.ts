@@ -38,31 +38,30 @@ export const UNREVIEWED = {
   /** Milliseconds, after how long a search that found nothing took. */
   ms: { isv: 'ms', en: 'ms', ru: 'мс', be: 'мс', uk: 'мс', pl: 'ms', cs: 'ms', sk: 'ms', sl: 'ms', hr: 'ms', sr: 'мс', mk: 'мс', bg: 'мс' },
   entries: { isv: 'Člankov', en: 'Entries', ru: 'Статей', be: 'Артыкулаў', uk: 'Статей', pl: 'Haseł', cs: 'Hesel', sk: 'Hesiel', sl: 'Gesel', hr: 'Natuknica', sr: 'Одредница', mk: 'Одредници', bg: 'Статии' },
+  /** The where option of /gledaj and /lookup: the dictionary only (with everywhere and wikipedia). */
+  dictionary: { isv: 'Slovnik', en: 'Dictionary', ru: 'Словарь', be: 'Слоўнік', uk: 'Словник', pl: 'Słownik', cs: 'Slovník', sk: 'Slovník', sl: 'Slovar', hr: 'Rječnik', sr: 'Речник', mk: 'Речник', bg: 'Речник' },
   /** Button to the article of the Interslavic Wikipedia: Wikipedia's own name in each language. */
   wikipedia: { isv: 'Vikipedija', en: 'Wikipedia', ru: 'Википедия', be: 'Вікіпедыя', uk: 'Вікіпедія', pl: 'Wikipedia', cs: 'Wikipedie', sk: 'Wikipédia', sl: 'Wikipedija', hr: 'Wikipedija', sr: 'Википедија', mk: 'Википедија', bg: 'Уикипедия' },
   /** A name Wikipedia redirects to the article. */
   redirect: { isv: 'redirekt', en: 'redirect', ru: 'перенаправление', be: 'перанакіраванне', uk: 'перенаправлення', pl: 'przekierowanie', cs: 'přesměrování', sk: 'presmerovanie', sl: 'preusmeritev', hr: 'preusmjeravanje', sr: 'преусмерење', mk: 'пренасочување', bg: 'пренасочване' },
   /** What the bot does, at the top of the /duh-slova panel. */
   about: {
-    isv: '`/gledaj` — slovo v medžuslovjanskom slovniku, iz medžuslovjanskogo ili iz drugogo jezyka.\nVsaka karta od bota imaje svoju opciju izbora jezyka i pisma; izbor parametrov tut vlivaje jedino na nove odgovory.',
-    en: '`/gledaj` — a word in the Interslavic dictionary, from Interslavic or from another language.\nEvery card from the bot has its own choice of language and script; the settings here affect only new answers.',
-    ru: '`/gledaj` — слово в междуславянском словаре, с междуславянского или с другого языка.\nУ каждой карточки бота есть свой выбор языка и алфавита; настройки здесь влияют только на новые ответы.',
-    be: '`/gledaj` — слова ў міжславянскім слоўніку, з міжславянскай або з іншай мовы.\nКожная картка бота мае свой выбар мовы і алфавіта; налады тут уплываюць толькі на новыя адказы.',
-    uk: '`/gledaj` — слово в міжслов\'янському словнику, з міжслов\'янської або з іншої мови.\nКожна картка бота має власний вибір мови й абетки; налаштування тут впливають лише на нові відповіді.',
-    pl: '`/gledaj` — słowo w słowniku międzysłowiańskim, z języka międzysłowiańskiego lub z innego.\nKażda karta bota ma własny wybór języka i alfabetu; ustawienia tutaj wpływają tylko na nowe odpowiedzi.',
-    cs: '`/gledaj` — slovo v mezislovanském slovníku, z mezislovanštiny nebo z jiného jazyka.\nKaždá karta od bota má vlastní volbu jazyka a písma; nastavení zde ovlivňuje jen nové odpovědi.',
-    sk: '`/gledaj` — slovo v medzislovanskom slovníku, z medzislovančiny alebo z iného jazyka.\nKaždá karta od bota má vlastnú voľbu jazyka a písma; nastavenia tu ovplyvňujú len nové odpovede.',
-    sl: '`/gledaj` — beseda v medslovanskem slovarju, iz medslovanščine ali iz drugega jezika.\nVsaka kartica bota ima svojo izbiro jezika in pisave; nastavitve tukaj vplivajo le na nove odgovore.',
-    hr: '`/gledaj` — riječ u međuslavenskom rječniku, s međuslavenskog ili s drugog jezika.\nSvaka kartica bota ima vlastiti izbor jezika i pisma; postavke ovdje utječu samo na nove odgovore.',
-    sr: '`/gledaj` — реч у међусловенском речнику, са међусловенског или са другог језика.\nСвака картица бота има сопствени избор језика и писма; подешавања овде утичу само на нове одговоре.',
-    mk: '`/gledaj` — збор во меѓусловенскиот речник, од меѓусловенски или од друг јазик.\nСекоја картичка од ботот има свој избор на јазик и писмо; поставките тука влијаат само на новите одговори.',
-    bg: '`/gledaj` — дума в междуславянския речник, от междуславянски или от друг език.\nВсяка карта от бота има свой избор на език и азбука; настройките тук засягат само новите отговори.',
+    isv: '`/gledaj`, `/lookup` — slovo v medžuslovjanskom slovniku, iz medžuslovjanskogo ili iz drugogo jezyka.\nVsaka karta od bota imaje svoju opciju izbora jezyka i pisma; izbor parametrov tut vlivaje jedino na nove odgovory.',
+    en: '`/gledaj`, `/lookup` — a word in the Interslavic dictionary, from Interslavic or from another language.\nEvery card from the bot has its own choice of language and script; the settings here affect only new answers.',
+    ru: '`/gledaj`, `/lookup` — слово в междуславянском словаре, с междуславянского или с другого языка.\nУ каждой карточки бота есть свой выбор языка и алфавита; настройки здесь влияют только на новые ответы.',
+    be: '`/gledaj`, `/lookup` — слова ў міжславянскім слоўніку, з міжславянскай або з іншай мовы.\nКожная картка бота мае свой выбар мовы і алфавіта; налады тут уплываюць толькі на новыя адказы.',
+    uk: '`/gledaj`, `/lookup` — слово в міжслов\'янському словнику, з міжслов\'янської або з іншої мови.\nКожна картка бота має власний вибір мови й абетки; налаштування тут впливають лише на нові відповіді.',
+    pl: '`/gledaj`, `/lookup` — słowo w słowniku międzysłowiańskim, z języka międzysłowiańskiego lub z innego.\nKażda karta bota ma własny wybór języka i alfabetu; ustawienia tutaj wpływają tylko na nowe odpowiedzi.',
+    cs: '`/gledaj`, `/lookup` — slovo v mezislovanském slovníku, z mezislovanštiny nebo z jiného jazyka.\nKaždá karta od bota má vlastní volbu jazyka a písma; nastavení zde ovlivňuje jen nové odpovědi.',
+    sk: '`/gledaj`, `/lookup` — slovo v medzislovanskom slovníku, z medzislovančiny alebo z iného jazyka.\nKaždá karta od bota má vlastnú voľbu jazyka a písma; nastavenia tu ovplyvňujú len nové odpovede.',
+    sl: '`/gledaj`, `/lookup` — beseda v medslovanskem slovarju, iz medslovanščine ali iz drugega jezika.\nVsaka kartica bota ima svojo izbiro jezika in pisave; nastavitve tukaj vplivajo le na nove odgovore.',
+    hr: '`/gledaj`, `/lookup` — riječ u međuslavenskom rječniku, s međuslavenskog ili s drugog jezika.\nSvaka kartica bota ima vlastiti izbor jezika i pisma; postavke ovdje utječu samo na nove odgovore.',
+    sr: '`/gledaj`, `/lookup` — реч у међусловенском речнику, са међусловенског или са другог језика.\nСвака картица бота има сопствени избор језика и писма; подешавања овде утичу само на нове одговоре.',
+    mk: '`/gledaj`, `/lookup` — збор во меѓусловенскиот речник, од меѓусловенски или од друг јазик.\nСекоја картичка од ботот има свој избор на јазик и писмо; поставките тука влијаат само на новите одговори.',
+    bg: '`/gledaj`, `/lookup` — дума в междуславянския речник, от междуславянски или от друг език.\nВсяка карта от бота има свой избор на език и азбука; настройките тук засягат само новите отговори.',
   },
   /** Description of /duh-slova. */
   settingsCommand: { isv: 'Parametry i versija Duha Slova', en: 'Settings and version of Duh Slova', ru: 'Настройки и версия Duh Slova', be: 'Налады і версія Duh Slova', uk: 'Налаштування і версія Duh Slova', pl: 'Ustawienia i wersja Duh Slova', cs: 'Nastavení a verze Duh Slova', sk: 'Nastavenia a verzia Duh Slova', sl: 'Nastavitve in različica Duh Slova', hr: 'Postavke i verzija Duh Slova', sr: 'Подешавања и верзија Duh Slova', mk: 'Поставки и верзија на Duh Slova', bg: 'Настройки и версия на Duh Slova' },
-  /** Names of the /gledaj options: lowercase, no spaces (Discord's rule). */
-  textOption: { isv: 'tekst', en: 'text', ru: 'текст', be: 'тэкст', uk: 'текст', pl: 'tekst', cs: 'text', sk: 'text', sl: 'besedilo', hr: 'tekst', sr: 'текст', mk: 'текст', bg: 'текст' },
-  langOption: { isv: 'jezyk', en: 'language', ru: 'язык', be: 'мова', uk: 'мова', pl: 'język', cs: 'jazyk', sk: 'jazyk', sl: 'jezik', hr: 'jezik', sr: 'језик', mk: 'јазик', bg: 'език' },
 } as const;
 
 /** Names, neither translated nor transliterated: the sources an answer comes from. */

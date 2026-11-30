@@ -40,7 +40,7 @@ A card above the results says what was searched and where the answer comes from,
 
 | Command | Effect |
 | --- | --- |
-| `/gledaj text:<word> [language:<language>]` | Finds the word in the dictionary, in any language or in the one given. Suggestions appear while typing. |
+| `/gledaj tekst:<word> [jezyk:<language>] [kde:<where>]`<br>`/lookup text:<word> [lang:<language>] [where:<where>]` | Finds the word in the dictionary, in any language or in the one given. Suggestions appear while typing. The two commands are the same; only their option names differ. |
 | `/duh-slova` | Settings and the running version: your script and language; with Manage Channels, each channel's script |
 
 Interslavic words come in your script, else the channel's; the menus under an answer change its language and script, and a copy shown to everyone keeps them. The two bots share these settings: a channel's script set in one is the script in the other.
@@ -49,7 +49,7 @@ Picking a word under the results opens its card: every meaning and the table of 
 
 When the dictionary has nothing of that name (a city, a person), the bot shows what Wikipedia calls it, with a link when the Interslavic Wikipedia has an article.
 
-`kde:slovnik` or `kde:viki` in the text searches the dictionary only, or Wikipedia only: `/gledaj text:Київ kde:viki`.
+`kde:slovnik` or `kde:viki` in the text searches the dictionary only, or Wikipedia only: `/gledaj tekst:Київ kde:viki`. The `kde`/`where` option does the same; with a different `kde:` also in the text, both sources are searched.
 
 ## More
 
