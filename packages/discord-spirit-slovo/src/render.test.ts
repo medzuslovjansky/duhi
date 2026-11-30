@@ -114,6 +114,7 @@ test('Wikipedia URLs of translations: Unicode as it is; space, ( ) ? # % encoded
   assert.equal(wikiUrl('ru', 'Сталь'), 'https://ru.wikipedia.org/wiki/Сталь');
   assert.equal(wikiUrl('cs', 'Mars (planeta)'), 'https://cs.wikipedia.org/wiki/Mars_%28planeta%29');
   assert.equal(wikiUrl('en', "O'Brien?"), "https://en.wikipedia.org/wiki/O'Brien%3F");
+  assert.equal(wikiUrl('en', '"Weird Al" Yankovic'), 'https://en.wikipedia.org/wiki/%22Weird_Al%22_Yankovic');
   assert.equal(wikiUrl('en', 'C# 100%'), 'https://en.wikipedia.org/wiki/C%23_100%25');
   assert.equal(wikiUrl('pl', 'Książka'), 'https://pl.wikipedia.org/wiki/Książka');
 });

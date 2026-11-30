@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { SCHEMA } from './build-db.ts';
-import { buildWiki, TITLES_HEADER, VIEWS_HEADER } from './build-wiki.ts';
+import { buildWiki, TITLES_HEADER, unquote, VIEWS_HEADER } from './build-wiki.ts';
 import { migrate } from './vendor/migrate.cjs';
 import { db, dump, rows } from './__fixtures__/sample.ts';
 
@@ -59,6 +59,11 @@ test('dropped from Wikipedia: other languages, disambiguation pages, Latin redir
   assert.deepEqual(dump("SELECT DISTINCT lang FROM wiki WHERE lang NOT IN ('isv','en','ru','be','uk','pl','cs','sk','sl','hr','sr','mk','bg')"), []);
   assert.deepEqual(dump("SELECT key FROM wiki_key WHERE lang = 'sr' AND redirect = 1 AND key GLOB '*[a-z]*'"), []);
   assert.deepEqual(dump('SELECT key, qid FROM wiki_key GROUP BY key, qid HAVING count(*) > 1 AND sum(redirect) > 0'), []);
+});
+
+test('a titles.tsv cell with a quote is CSV-quoted: stored without the quoting', () => {
+  assert.equal(unquote('"""Weird Al"" Yankovic"'), '"Weird Al" Yankovic');
+  assert.equal(unquote('Mars'), 'Mars');
 });
 
 test('a changed dataset fails the build', async () => {

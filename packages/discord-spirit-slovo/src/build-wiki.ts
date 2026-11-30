@@ -20,6 +20,9 @@ export const VIEWS_HEADER = TITLES_HEADER.filter((column) => column !== 'en');
 /** The bracket each Wikipedia gives its disambiguation pages; an item with one is not kept. */
 const DISAMBIGUATION = /\((disambiguation|значения|значэнні|значення|ujednoznacznienie|rozcestník|rozlišovacia stránka|razločitev|razdvojba|вишезначна одредница|појаснување|пояснение)\)$/;
 
+/** A cell of titles.tsv: one with a `"` is CSV-quoted (`"""Weird Al"" Yankovic"`); redirects.tsv is not. */
+export const unquote = (cell: string) => (/^"(.*)"$/s.test(cell) ? cell.slice(1, -1).replace(/""/g, '"') : cell);
+
 /** Search key of a title or redirect; keys shorter than two letters are not kept. */
 export function wikiKey(title: string, lang: Lang): string | undefined {
   const key = fold(bare(title), lang);
@@ -67,7 +70,7 @@ export async function buildWiki(
   /** Folded isv titles, whole (brackets kept), to the items that have them, with their English title. */
   const isvTitles = new Map<string, { qid: number; title: string; en: string }[]>();
   for await (const line of titles) {
-    const cells = line.split('\t');
+    const cells = line.split('\t').map(unquote);
     if (!header) {
       header = cells;
       if (cells.join('\t') !== TITLES_HEADER.join('\t')) throw new Error(`titles.tsv header changed: ${line.slice(0, 200)}`);

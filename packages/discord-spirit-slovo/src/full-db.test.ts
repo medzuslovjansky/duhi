@@ -74,9 +74,9 @@ test('every card with translations linked to Wikipedia fits Discord, and every l
   const broken: string[] = [];
   let linked = 0;
   let plain = 0;
-  // a masked link to an article: Unicode as it is, space as _, ( ) ? # % encoded
+  // a masked link to an article: Unicode as it is, space as _, ( ) ? # % " encoded
   const LINK = /\]\((https:\/\/[a-z]{2}\.wikipedia\.org\/wiki\/[^)]*)\)/g;
-  const RULE = /^https:\/\/(en|ru|be|uk|pl|cs|sk|sl|hr|sr|mk|bg)\.wikipedia\.org\/wiki\/(?:[^\s()?#%]|%(?:28|29|3F|23|25))+$/u;
+  const RULE = /^https:\/\/(en|ru|be|uk|pl|cs|sk|sl|hr|sr|mk|bg)\.wikipedia\.org\/wiki\/(?:[^\s()?#%"]|%(?:28|29|3F|23|25|22))+$/u;
   const check = (what: string, payload: Payload) => {
     const found = problems(payload);
     const text = payload.embeds.map((e) => e.description ?? '').join('\n');
@@ -93,4 +93,9 @@ test('every card with translations linked to Wikipedia fits Discord, and every l
   for (const { word } of senses) check(word, resultsPayload(await search.find(word, 'isv'), { query: word, lang: 'isv', reader: 'ru' }));
   console.log(`cards with links to Wikipedia: ${linked}; without (no linked word in the languages shown, or over a limit): ${plain}`);
   assert.deepEqual(broken, []);
+});
+
+test('no title keeps the CSV quoting of titles.tsv (""" … "")', { skip }, () => {
+  const db = new DatabaseSync(path, { readOnly: true });
+  assert.deepEqual(db.prepare(`SELECT lang, title FROM wiki WHERE title LIKE '%""%'`).all(), []);
 });

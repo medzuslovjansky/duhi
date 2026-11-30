@@ -78,10 +78,10 @@ function order(only?: (Lang | undefined)[]): Lang[] {
 
 /**
  * An article of a language's Wikipedia. Discord takes Unicode in a link as it is; only what would
- * end the link or the path is encoded: space as _, and ( ) ? # %.
+ * end the link or the path is encoded: space as _, and ( ) ? # % ".
  */
 export function wikiUrl(lang: Lang, title: string): string {
-  const path = title.replace(/ /g, '_').replace(/[()?#%]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  const path = title.replace(/ /g, '_').replace(/[()?#%"]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
   return `https://${lang}.wikipedia.org/wiki/${path}`;
 }
 
