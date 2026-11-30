@@ -176,23 +176,17 @@ function wikiButton(title: string, label: string) {
 }
 
 /**
- * A Wikipedia item: titled by its Interslavic title, else by the one in the reader's language, else the
- * English one; the title links to the Wikidata item. The titles of every language follow, each a link
- * to its article. The line above the results already says they come from Wikipedia.
+ * A Wikipedia item, untitled: its Wikidata id as the first row, as a word card's sense, then the
+ * titles of every language, each a link to its article.
  */
 function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
-  const title = (lang?: Lang) => result.labels.find((l) => l.lang === lang)?.words[0];
-  const isv = title('isv');
-  const heading = (isv && inScript(isv, ctx.script)) ?? title(ctx.reader) ?? title('en') ?? result.labels[0]?.words[0] ?? '—';
-  const body = translations(result, order(), WIKI_BUDGET, links, ctx.script);
   const qid = result.id.replace(/^wd:/, '');
+  const body = `\`id\` [${qid}](https://www.wikidata.org/wiki/${qid})\n` + translations(result, order(), WIKI_BUDGET, links, ctx.script);
   const redirect = result.matched.some((m) => m.how === 'redirect');
   return {
-    title: cut(heading, LIMITS.title),
-    url: `https://www.wikidata.org/wiki/${qid}`,
     color: WIKI_COLOR,
     description: links ? body : cut(body, LIMITS.description),
-    footer: { text: `Wikidata ${qid} (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
+    footer: { text: `Wikidata (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
   };
 }
 
