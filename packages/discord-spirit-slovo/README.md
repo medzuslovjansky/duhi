@@ -19,7 +19,9 @@ Both datasets are read at the tag pinned in `datasets.json`, with the sha256 of 
 
 ## Which language the interface is in
 
-An answer only the asker sees is in their language (`/duh-slova`, else their Discord client's, else Interslavic) and their script. A public copy is in Interslavic in the channel's script. Every answer has a language menu: on a private answer, picking a language redraws it in place; on a public copy, it sends the picker a private copy in that language. Either way, the picked language becomes the picker's `/duh-slova` language.
+An answer only the asker sees is in their language (`/duh-slova`, else their Discord client's, else English) and their script. Every answer has a language menu: on a private answer, picking a language redraws it in place; on a public copy, it sends the picker a private copy in that language. Either way, the picked language becomes the picker's `/duh-slova` language. A public copy is in the language its card showed when the share button was pressed, in the channel's script. Names (the sources, «Vikipedija», the languages in the menu) stay as they are. The `/duh-slova` panel follows the same language; the command and option descriptions follow the Discord client.
+
+`src/handle.ts` decides every answer, including whether it replaces the message, goes to the channel, or is refused because the presser may not post there; `src/conversation.test.ts` plays those conversations. `src/index.ts` only reads the interaction and carries the answer out.
 
 ## How a lookup works
 

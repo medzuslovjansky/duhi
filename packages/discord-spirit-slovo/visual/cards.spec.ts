@@ -32,10 +32,10 @@ const CASES: [string, () => Promise<Payload>, boolean?][] = [
   // the reader's language and script throughout: a Ukrainian reader who writes Cyrillic
   ['results-kamen-uk-cyrl', async () => resultsPayload(await search.find('kamen'), { query: 'kamen', reader: 'uk', script: 'cyrl', sources: search.sources })],
   ['word-kamenj-uk-cyrl', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'uk', script: 'cyrl', sources: search.sources })],
-  // public copies, in Interslavic: the card above names who shared them
-  ['shared-results-voda', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'isv', sharedBy: 'Jaroslav', sources: search.sources }), true],
-  ['shared-wiki-kyjiv', async () => resultsPayload(await search.find('Київ kde:viki'), { query: 'Київ kde:viki', reader: 'isv', sharedBy: 'Jaroslav', sources: search.sources }), true],
-  ['shared-word-kamenj-cyrl', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'isv', script: 'cyrl', sharedBy: 'Jaroslav', sources: search.sources }), true],
+  // public copies, in the language their card was shown in: the card above names who shared them
+  ['shared-results-voda-uk', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
+  ['shared-wiki-kyjiv-uk', async () => resultsPayload(await search.find('Київ kde:viki'), { query: 'Київ kde:viki', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
+  ['shared-word-kamenj-uk', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
   // Wikipedia
   ['wiki-isv-krakow-pl', async () => resultsPayload(await search.find('Kraków'), { query: 'Kraków', reader: 'pl', sources: search.sources })],
   ['wiki-titles-gdansk-pl', async () => resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk', reader: 'pl', sources: search.sources })],
