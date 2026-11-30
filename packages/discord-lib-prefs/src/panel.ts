@@ -4,6 +4,7 @@
 import { transliterate } from '@interslavic/translit';
 import { isScript, SCRIPTS, type Prefs, type PrefsStore, type Script } from './prefs.ts';
 import type { revisionEmbed } from './revision.ts';
+import { TRANSLATIONS, type Translations } from './panel-translations.ts';
 
 export const SCRIPT_NAMES: Record<Script, string> = { latn: 'Latinica', cyrl: 'Кирилица', glag: 'Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ' };
 
@@ -15,8 +16,13 @@ export interface PanelOptions {
   revision: ReturnType<typeof revisionEmbed>;
   /** Duh Transliteracije: switches for automatic transliteration. */
   translit?: boolean;
-  /** Duh Slova: the reader's languages to choose from. */
+  /**
+   * Duh Slova: the reader's languages to choose from. A bot that offers them speaks the reader's language in
+   * the panel too (their choice, else their Discord client's, else English); one that does not, Interslavic.
+   */
   langs?: { value: string; label: string }[];
+  /** The bot's own text (`about`) in other languages, by its Interslavic. */
+  translations?: Translations;
   /** The bot's terms of service and privacy policy. */
   links: { terms: string; privacy: string };
 }
@@ -43,6 +49,8 @@ export interface PanelUser {
   canManage: (channelId: string) => boolean;
   /** Duh Transliteracije: whether it may make webhooks in a channel (Manage Webhooks there). */
   canWebhook?: (channelId: string) => boolean;
+  /** The Discord client's language (en-US, uk). */
+  locale?: string;
 }
 
 const NO_WEBHOOKS =
@@ -85,12 +93,19 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
   const configured = store.channels(who.guildId);
   // the reader's script, else that of the channel they opened the panel in
   const script = mine.common?.script ?? store.channel(who.guildId, who.channelId).common?.script ?? 'latn';
-  const w = (text: string) => inScript(text, script);
-  const documents = `[Politika servisa](${opts.links.terms}) · [Politika privatnosti](${opts.links.privacy})`;
+  const known = (code?: string) => (opts.langs?.some((l) => l.value === code) ? code : undefined);
+  const lang = opts.langs ? (known(mine.slovo?.lang) ?? known(who.locale?.split('-')[0]) ?? 'en') : 'isv';
+  /** Interslavic text in the reader's language, else in their script; with the number for {n}. */
+  const w = (text: string, n?: number) => {
+    const fill = (t: string) => (n === undefined ? t : t.replace('{n}', String(n)));
+    const translated = lang !== 'isv' ? (opts.translations?.[text] ?? TRANSLATIONS[text])?.[lang] : undefined;
+    return translated ? fill(translated) : inScript(fill(text), script);
+  };
+  const documents = `[${w('Politika servisa')}](${opts.links.terms}) · [${w('Politika privatnosti')}](${opts.links.privacy})`;
   const embeds = [
     {
       title: w(opts.name),
-      description: w(`${opts.about}\n\n${documents}`),
+      description: `${w(opts.about)}\n\n${documents}`,
       fields: opts.revision.fields.map((f) => ({ ...f, name: w(f.name) })),
     },
     {
@@ -98,7 +113,7 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
       description: configured.length
         ? [
             ...configured.slice(0, CHANNELS_SHOWN).map((c) => channelLine(c.channelId, c.prefs, w, opts.translit)),
-            ...(configured.length > CHANNELS_SHOWN ? [w(`… i ješče ${configured.length - CHANNELS_SHOWN}`)] : []),
+            ...(configured.length > CHANNELS_SHOWN ? [w('… i ješče {n}', configured.length - CHANNELS_SHOWN)] : []),
           ].join('\n')
         : w('Ješče nijedin kanal ne jest skonfigurovany.'),
     },
@@ -156,7 +171,7 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
   // automatic transliteration in a channel where the bot can only reply: say why, and what to do
   const replies = opts.translit && who.canManage(picked) && store.channel(who.guildId, picked).translit?.transliterate && who.canWebhook?.(picked) === false;
   // an empty content clears the notice of a previous click
-  return { content: [notice, replies ? NO_WEBHOOKS : undefined].filter((t) => t !== undefined).map(w).join('\n'), embeds, components };
+  return { content: [notice, replies ? NO_WEBHOOKS : undefined].filter((t) => t !== undefined).map((t) => w(t)).join('\n'), embeds, components };
 }
 
 /** Applies a panel component's change and gives the updated panel; undefined for other components. */

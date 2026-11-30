@@ -100,3 +100,28 @@ test('panel: own settings for everyone, channels only with Manage Channels', () 
   assert.deepEqual(store.user('u'), {});
   assert.equal(onPanel(store, opts, member, 'slovo:share:x'), undefined);
 });
+
+test('panel: in the reader\'s language when the bot offers one, redrawn as soon as it is picked', () => {
+  const store = new PrefsStore(':memory:');
+  const slovo: PanelOptions = {
+    ...opts,
+    translit: false,
+    about: 'Slovnik',
+    translations: { Slovnik: { uk: 'Словник' } },
+    langs: ['isv', 'en', 'uk', 'pl'].map((value) => ({ value, label: value })),
+  };
+  const who = { guildId: 'g', userId: 'u', channelId: 'c', canManage: () => false, locale: 'uk' };
+  const text = (p: ReturnType<typeof panel>) => [String(p.embeds[0].description), String(p.embeds[1].title), String(p.embeds[1].description)].join('\n');
+
+  // the Discord client's language, the bot's own text included
+  assert.equal(text(panel(store, slovo, who)), 'Словник\n\n[Умови використання](https://t) · [Політика конфіденційності](https://p)\nНалаштування каналів\nЖоден канал ще не налаштовано.');
+  // a client language the bot does not have: English
+  assert.match(text(panel(store, slovo, { ...who, locale: 'de' })), /^Slovnik\n\n\[Terms of service\]/);
+  // picked in the panel: the panel answers in it at once
+  assert.match(text(onPanel(store, slovo, who, 'prefs:lang:c', ['pl'])!), /\nUstawienia kanałów\n/);
+  // Interslavic, in the reader's script
+  onPanel(store, slovo, who, 'prefs:script:c', ['cyrl']);
+  assert.match(text(onPanel(store, slovo, who, 'prefs:lang:c', ['isv'])!), /\nКонфигурације каналов\n/);
+  // a bot without languages (Duh Transliteracije) stays Interslavic, whatever the client
+  assert.match(text(panel(store, opts, who)), /\nКонфигурације каналов\n/);
+});

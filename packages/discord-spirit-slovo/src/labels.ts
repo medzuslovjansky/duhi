@@ -39,6 +39,27 @@ export const UNREVIEWED = {
   entries: { isv: 'Člankov', en: 'Entries', ru: 'Статей', be: 'Артыкулаў', uk: 'Статей', pl: 'Haseł', cs: 'Hesel', sk: 'Hesiel', sl: 'Gesel', hr: 'Natuknica', sr: 'Одредница', mk: 'Одредници', bg: 'Статии' },
   /** A name Wikipedia redirects to the article. */
   redirect: { isv: 'redirekt', en: 'redirect', ru: 'перенаправление', be: 'перанакіраванне', uk: 'перенаправлення', pl: 'przekierowanie', cs: 'přesměrování', sk: 'presmerovanie', sl: 'preusmeritev', hr: 'preusmjeravanje', sr: 'преусмерење', mk: 'пренасочување', bg: 'пренасочване' },
+  /** What the bot does, at the top of the /duh-slova panel. */
+  about: {
+    isv: '`/gledaj` — slovo v medžuslovjanskom slovniku, iz medžuslovjanskogo ili iz drugogo jezyka.\nPismo: vaše dlja odgovorov jedino vam, kanala dlja pokazanyh vsim.',
+    en: '`/gledaj` — a word in the Interslavic dictionary, from Interslavic or from another language.\nScript: yours for answers only you see, the channel\'s for those shown to everyone.',
+    ru: '`/gledaj` — слово в междуславянском словаре, с междуславянского или с другого языка.\nАлфавит: ваш — для ответов, которые видите только вы, канала — для показанных всем.',
+    be: '`/gledaj` — слова ў міжславянскім слоўніку, з міжславянскай або з іншай мовы.\nАлфавіт: ваш — для адказаў, якія бачыце толькі вы, канала — для паказаных усім.',
+    uk: '`/gledaj` — слово в міжслов\'янському словнику, з міжслов\'янської або з іншої мови.\nАбетка: ваша — для відповідей, які бачите лише ви, каналу — для показаних усім.',
+    pl: '`/gledaj` — słowo w słowniku międzysłowiańskim, z języka międzysłowiańskiego lub z innego.\nAlfabet: twój dla odpowiedzi widocznych tylko dla ciebie, kanału dla pokazanych wszystkim.',
+    cs: '`/gledaj` — slovo v mezislovanském slovníku, z mezislovanštiny nebo z jiného jazyka.\nPísmo: vaše pro odpovědi, které vidíte jen vy, kanálu pro ty ukázané všem.',
+    sk: '`/gledaj` — slovo v medzislovanskom slovníku, z medzislovančiny alebo z iného jazyka.\nPísmo: vaše pre odpovede, ktoré vidíte len vy, kanála pre tie ukázané všetkým.',
+    sl: '`/gledaj` — beseda v medslovanskem slovarju, iz medslovanščine ali iz drugega jezika.\nPisava: vaša za odgovore, ki jih vidite le vi, kanala za tiste, prikazane vsem.',
+    hr: '`/gledaj` — riječ u međuslavenskom rječniku, s međuslavenskog ili s drugog jezika.\nPismo: vaše za odgovore koje vidite samo vi, kanala za one prikazane svima.',
+    sr: '`/gledaj` — реч у међусловенском речнику, са међусловенског или са другог језика.\nПисмо: ваше за одговоре које видите само ви, канала за оне приказане свима.',
+    mk: '`/gledaj` — збор во меѓусловенскиот речник, од меѓусловенски или од друг јазик.\nПисмо: вашето за одговорите што ги гледате само вие, на каналот за прикажаните на сите.',
+    bg: '`/gledaj` — дума в междуславянския речник, от междуславянски или от друг език.\nАзбука: вашата за отговорите, които виждате само вие, на канала за показаните на всички.',
+  },
+  /** Description of /duh-slova. */
+  settingsCommand: { isv: 'Nastrojky i versija Duha Slova', en: 'Settings and version of Duh Slova', ru: 'Настройки и версия Duh Slova', be: 'Налады і версія Duh Slova', uk: 'Налаштування і версія Duh Slova', pl: 'Ustawienia i wersja Duh Slova', cs: 'Nastavení a verze Duh Slova', sk: 'Nastavenia a verzia Duh Slova', sl: 'Nastavitve in različica Duh Slova', hr: 'Postavke i verzija Duh Slova', sr: 'Подешавања и верзија Duh Slova', mk: 'Поставки и верзија на Duh Slova', bg: 'Настройки и версия на Duh Slova' },
+  /** Names of the /gledaj options: lowercase, no spaces (Discord's rule). */
+  textOption: { isv: 'tekst', en: 'text', ru: 'текст', be: 'тэкст', uk: 'текст', pl: 'tekst', cs: 'text', sk: 'text', sl: 'besedilo', hr: 'tekst', sr: 'текст', mk: 'текст', bg: 'текст' },
+  langOption: { isv: 'jezyk', en: 'language', ru: 'язык', be: 'мова', uk: 'мова', pl: 'język', cs: 'jazyk', sk: 'jazyk', sl: 'jezik', hr: 'jezik', sr: 'језик', mk: 'јазик', bg: 'език' },
 } as const;
 
 /** Names, neither translated nor transliterated: the sources an answer comes from, and the Interslavic Wikipedia, which the bot links to. */
