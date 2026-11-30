@@ -23,7 +23,7 @@ const LONGEST = (db.prepare("SELECT title FROM wiki WHERE qid = 101 AND lang = '
 const CASES: [string, () => Promise<Payload>][] = [
   ['results-voda-ru', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'ru' })],
   ['results-spasti', async () => resultsPayload(await search.find('spasti'), { query: 'spasti', reader: 'en' })],
-  ['results-nothing-pl', async () => resultsPayload(await search.find('xqzw'), { query: 'xqzw', reader: 'pl' })],
+  ['results-nothing-pl', async () => resultsPayload(await search.find('xqzw'), { query: 'xqzw', reader: 'pl', stats: { took: 3, size: search.size } })],
   ['word-kamenj-pl', async () => wordPayload((await search.word('kamenj|NOUN'))!, 'pl')],
   ['word-pisati-ru', async () => wordPayload((await search.word('pisati|VERB'))!, 'ru')],
   ['word-dobry-cs', async () => wordPayload((await search.word('dobry|ADJ'))!, 'cs')],

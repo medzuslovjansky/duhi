@@ -1,7 +1,7 @@
 import { label, partOfSpeech, UNREVIEWED } from '../labels.ts';
 import type { Script } from '@interslavic/discord-lib-prefs';
 import { inScript, LANGS, standard, type Lang } from '../lang.ts';
-import { WIKI_RESULTS, type Lemma, type Result, type WordCard } from '../search.types.ts';
+import { WIKI_RESULTS, type Lemma, type Result, type Size, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
 import { WIKI } from '../wiki-dataset.ts';
@@ -59,6 +59,8 @@ export interface ResultsContext {
   reader?: Lang;
   /** A public copy has no share button. */
   shared?: boolean;
+  /** Nothing found: milliseconds the search took, and how much there was to search. */
+  stats?: { took: number; size: Size };
   /** Script of the Interslavic words: the reader's or the channel's; standard Latin by default. */
   script?: Script;
 }
@@ -214,17 +216,24 @@ function sources(results: Result[]): string[] {
   ].filter((s) => s !== undefined);
 }
 
-/** The first card of an answer: what was searched, where the answer comes from. */
-function aboutEmbed(title: string, { query, from }: { query?: string; from: string[] }): Embed {
+const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/** The first card of an answer: what was searched, where the answer comes from; nothing found, how long it took. */
+function aboutEmbed(title: string, { query, from, stats }: { query?: string; from: string[]; stats?: ResultsContext['stats'] }): Embed {
   const rows = [
     // as code: neither a link nor Markdown in what someone typed works; a backquote would end the code
     query ? `🔍 ${UNREVIEWED.what}: \`${query.replace(/`/g, 'ˋ')}\`` : undefined,
     `📖 ${UNREVIEWED.where}: ${from.join(' · ')}`,
+    // only the numbers are links: a footer would take none
+    stats && `⏱️ ${UNREVIEWED.took}: ${Math.max(1, Math.round(stats.took))} ms`,
+    stats &&
+      `🗃️ ${UNREVIEWED.entries}: [${thousands(stats.size.dictionary)}](${DICTIONARY_URL}) (${UNREVIEWED.inDictionary})` +
+        ` + [${thousands(stats.size.wikipedia)}](${DATASET_URL}) (${UNREVIEWED.inWikipedia})`,
   ];
   return { color: ABOUT_COLOR, title, description: rows.filter((r) => r !== undefined).join('\n') };
 }
 
-const notFound = (reader?: Lang) => `**${label('resultsNotFound', reader)}**\n${label('resultsNotFoundMessage', reader)}`;
+const notFound = (reader?: Lang): Embed => ({ title: `😔 ${label('resultsNotFound', reader)}`, description: label('resultsNotFoundMessage', reader) });
 
 /** Results of a query: dictionary results first, then Wikipedia items, if find() gave any. */
 export function resultsPayload(results: Result[], ctx: ResultsContext): Payload {
@@ -232,11 +241,13 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 }
 
 function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
+  const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   if (results.length === 0) {
+    const about = aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: [UNREVIEWED.everywhere], stats: ctx.stats });
     return {
-      content: notFound(ctx.reader),
-      embeds: [],
-      components: [],
+      embeds: [about, notFound(ctx.reader)],
+      // a word the dictionary lacks can be shown to everyone too
+      components: share ? [{ type: 1, components: [share] }] : [],
       allowed_mentions: { parse: [] },
     };
   }
@@ -260,7 +271,6 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const forms = lemmas.length === 1 ? formsButton(lemmas[0], ctx.reader) : undefined;
   const article = lemmas.length === 1 && lemmas[0].wiki ? wikiButton(lemmas[0].wiki, UNREVIEWED.wikipedia) : undefined;
   if (lemmas.length > 1) components.push({ type: 1, components: [wordMenu(lemmas, ctx.reader, ctx.script)] });
-  const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
   return { embeds, components, allowed_mentions: { parse: [] } };

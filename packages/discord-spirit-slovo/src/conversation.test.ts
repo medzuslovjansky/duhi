@@ -62,6 +62,7 @@ test('one word found: a button to its forms instead of the menu', async () => {
 
 test('the results can be shown to everyone as they are', async () => {
   const results = reply(await ask({ kind: 'command', query: 'spasti', lang: 'isv', locale: 'en-US' }));
+  assert.doesNotMatch(results.payload.embeds[0].description!, /Čas|Člankov/, 'found: no timing, that is for nothing found');
   const shown = reply(await ask({ kind: 'button', customId: controls(results.payload).share!.custom_id, locale: 'en-US' }));
   assert.equal(shown.ephemeral, false);
   assert.deepEqual(shown.payload.embeds, results.payload.embeds);
@@ -77,8 +78,17 @@ test('typing offers suggestions', async () => {
 
 test('nothing found', async () => {
   const results = reply(await ask({ kind: 'command', query: 'xqzw', locale: 'pl' }));
-  assert.equal(results.payload.embeds.length, 0);
-  assert.match(results.payload.content!, /Nic nie znaleziono/);
+  // what was searched, where, how long it took and how much there was to search; then a card saying nothing was found
+  const [about, none] = results.payload.embeds;
+  assert.match(about.description!, /^🔍 Čto: `xqzw`\n📖 Kde: Vsekde\n⏱️ Čas: \d+ ms\n🗃️ Člankov: \[\d[\d ]*\]\(.+\) \(Dictionary\) \+ \[\d[\d ]*\]\(.+\) \(Wikipedia\)$/);
+  assert.match(none.title!, /Nic nie znaleziono/);
+
+  // shown to everyone: the same, without the timing
+  const shown = reply(await ask({ kind: 'button', customId: controls(results.payload).share!.custom_id, locale: 'pl' }));
+  assert.equal(shown.ephemeral, false);
+  assert.equal(shown.payload.embeds[0].description, '🔍 Čto: `xqzw`\n📖 Kde: Vsekde');
+  assert.deepEqual(shown.payload.embeds.slice(1), [none]);
+  assert.equal(controls(shown.payload).share, undefined);
 });
 
 test('components of other bots and stale menus are ignored', async () => {

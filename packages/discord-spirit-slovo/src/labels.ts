@@ -27,6 +27,12 @@ export const UNREVIEWED = {
   results: 'Rezultaty gledanja',
   what: 'Čto',
   where: 'Kde',
+  /** Nothing found: where it was searched, how long it took, among how many entries of each source. */
+  everywhere: 'Vsekde',
+  took: 'Čas',
+  entries: 'Člankov',
+  inDictionary: 'Dictionary',
+  inWikipedia: 'Wikipedia',
   /** Marks what comes from Wikipedia, not the dictionary: the name of isv.wikipedia.org. */
   wikipedia: 'Vikipedija',
   /** A name Wikipedia redirects to the article. */

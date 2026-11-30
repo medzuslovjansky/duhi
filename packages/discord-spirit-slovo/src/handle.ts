@@ -44,14 +44,18 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
     }
 
     case 'command': {
+      const start = performance.now();
       const found = await search.find(event.query, lang(event.lang));
-      return privately(resultsPayload(found, { query: event.query, lang: lang(event.lang), reader, script }));
+      // only when nothing is found: how long the search took, and how much there was to search
+      const stats = found.length ? undefined : { took: performance.now() - start, size: search.size };
+      return privately(resultsPayload(found, { query: event.query, lang: lang(event.lang), reader, stats, script }));
     }
 
     case 'select': {
       if (event.customId !== 'slovo:word') return { kind: 'ignore' };
       const card = await search.word(event.values[0]);
-      return privately(card ? wordPayload(card, reader, false, script) : resultsPayload([], { query: '', reader }));
+      // a stale menu: the word is gone from the dictionary, as with a stale button
+      return card ? privately(wordPayload(card, reader, false, script)) : { kind: 'ignore' };
     }
 
     case 'button': {
