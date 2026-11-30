@@ -1,4 +1,4 @@
-# Every morning, after interslavic/datasets publishes (dictionary-raw daily at 04:00 UTC, wiki-titles at
+# Every day, after interslavic/datasets publishes (dictionary-raw daily at 04:00 UTC, wiki-titles at
 # 06:00 on the 3rd and the 22nd): moves packages/discord-spirit-slovo/datasets.json to the latest tags,
 # commits that to main and deploys it. Nothing new: no commit, no deploy.
 name: Datasets
