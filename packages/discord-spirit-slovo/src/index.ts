@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as DiscordJs from 'discord.js';
 import { onPanel, panel, PrefsStore, revisionEmbed, withRevision, type PanelOptions, type PanelUser } from '@interslavic/discord-lib-prefs';
+import { OPTIONS } from './commands.ts';
 import { handle, type BotEvent, type Settings } from './handle.ts';
 import { UNREVIEWED } from './labels.ts';
 import { ENDONYMS, LANGS } from './lang.ts';
@@ -65,10 +66,10 @@ function settingsOf(who: PanelUser): Settings {
 function eventOf(interaction: DiscordJs.Interaction, settings: Settings = {}): BotEvent | undefined {
   const locale = interaction.locale;
   if (interaction.isAutocomplete()) {
-    return { kind: 'autocomplete', prefix: interaction.options.getFocused(), lang: interaction.options.getString('jezyk') ?? undefined };
+    return { kind: 'autocomplete', prefix: interaction.options.getFocused(), lang: interaction.options.getString(OPTIONS.lang) ?? undefined };
   }
   if (interaction.isChatInputCommand() && interaction.commandName === 'gledaj') {
-    return { kind: 'command', query: interaction.options.getString('tekst', true), lang: interaction.options.getString('jezyk') ?? undefined, locale, ...settings };
+    return { kind: 'command', query: interaction.options.getString(OPTIONS.text, true), lang: interaction.options.getString(OPTIONS.lang) ?? undefined, locale, ...settings };
   }
   if (!interaction.isMessageComponent()) return undefined;
   const ephemeral = interaction.message.flags.has(MessageFlags.Ephemeral);
