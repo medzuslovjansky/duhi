@@ -6,7 +6,11 @@ export interface Search {
   find(query: string, lang?: Lang): Promise<Result[]>;
   suggest(prefix: string, lang?: Lang): Promise<string[]>;
   word(lemmaKey: string): Promise<WordCard | undefined>;
+  /** How many dictionary senses and Wikipedia items there are to search. */
+  readonly size: Size;
 }
+
+export type Size = { dictionary: number; wikipedia: number };
 
 /** Wikipedia items find() adds after the dictionary results, at most. */
 export const WIKI_RESULTS = 3;
