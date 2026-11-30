@@ -18,7 +18,8 @@ export type BotEvent =
   | ({ kind: 'command'; query: string; lang?: string; locale?: string } & Settings)
   | { kind: 'autocomplete'; prefix: string; lang?: string }
   | ({ kind: 'select'; customId: string; values: string[]; locale?: string } & Settings)
-  | ({ kind: 'button'; customId: string; locale?: string } & Settings);
+  /** `by`: the presser's name on the server, shown on what they share. */
+  | ({ kind: 'button'; customId: string; locale?: string; by: string } & Settings);
 
 /** What the bot answers; index.ts turns it into the discord.js call. */
 export type Reaction =
@@ -57,7 +58,7 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
       if (event.customId !== 'slovo:word') return { kind: 'ignore' };
       const card = await search.word(event.values[0]);
       // a stale menu: the word is gone from the dictionary, as with a stale button
-      return card ? privately(wordPayload(card, reader, false, script)) : { kind: 'ignore' };
+      return card ? privately(wordPayload(card, { reader, script })) : { kind: 'ignore' };
     }
 
     case 'button': {
@@ -67,15 +68,15 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
         const [shareLang, ...query] = rest;
         const text = query.join(':');
         const found = await search.find(text, lang(shareLang));
-        return publicly(resultsPayload(found, { query: text, lang: lang(shareLang), reader, shared: true, script: channelScript }));
+        return publicly(resultsPayload(found, { query: text, lang: lang(shareLang), reader, sharedBy: event.by, script: channelScript }));
       }
       if (action === 'word') {
         const card = await search.word(rest.join(':'));
-        return card ? privately(wordPayload(card, reader, false, script)) : { kind: 'ignore' };
+        return card ? privately(wordPayload(card, { reader, script })) : { kind: 'ignore' };
       }
       if (action === 'share-word') {
         const card = await search.word(rest.join(':'));
-        return card ? publicly(wordPayload(card, reader, true, channelScript)) : { kind: 'ignore' };
+        return card ? publicly(wordPayload(card, { reader, script: channelScript, sharedBy: event.by })) : { kind: 'ignore' };
       }
       return { kind: 'ignore' };
     }

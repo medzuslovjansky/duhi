@@ -32,7 +32,7 @@ for (const { key, upos, isv } of keys) {
   if (card.paradigm.length) t.withForms++;
   else if (INFLECTED.has(upos) && !/\s/.test(isv)) t.empty.push(isv);
   // in Latin, and in Glagolitic
-  const problems = [...limitProblems(wordPayload(card, 'ru')), ...limitProblems(wordPayload(card, 'ru', false, 'glag')).map((p) => `glag ${p}`)];
+  const problems = [...limitProblems(wordPayload(card, { reader: 'ru' })), ...limitProblems(wordPayload(card, { reader: 'ru', script: 'glag', sharedBy: 'x'.repeat(100) })).map((p) => `glag ${p}`)];
   if (problems.length) broken.push(`${key}: ${problems.join(', ')}`);
 }
 

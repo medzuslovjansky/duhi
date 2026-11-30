@@ -57,8 +57,8 @@ export interface ResultsContext {
   lang?: Lang;
   /** Reader's language, from the Discord client locale. */
   reader?: Lang;
-  /** A public copy has no share button. */
-  shared?: boolean;
+  /** A public copy: who shared it, by their name on the server; it has no share button. */
+  sharedBy?: string;
   /** Nothing found: milliseconds the search took, and how much there was to search. */
   stats?: { took: number; size: Size };
   /** Script of the Interslavic words: the reader's or the channel's; standard Latin by default. */
@@ -223,10 +223,16 @@ function searchedIn(query: string): string[] {
   return where === 'viki' ? [dataset(UNREVIEWED.titles), dataset(UNREVIEWED.redirects)] : [UNREVIEWED.everywhere];
 }
 
+/**
+ * What someone typed (a query, their name), as code: neither a link, a mention nor Markdown in it works,
+ * so a name like <@id> cannot pass for someone else. A backquote would end the code.
+ */
+const asCode = (text: string) => `\`${text.replace(/`/g, 'ˋ')}\``;
+
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
-/** The first card of an answer: what was searched, where the answer comes from; nothing found, how long it took. */
-function aboutEmbed(title: string, { query: text, from, stats }: { query?: string; from: string[]; stats?: ResultsContext['stats'] }): Embed {
+/** The first card of an answer: what was searched, where the answer comes from, who shared it; nothing found, how long it took. */
+function aboutEmbed(title: string, { query: text, from, by, stats }: { query?: string; from: string[]; by?: string; stats?: ResultsContext['stats'] }): Embed {
   const { words: query, where } = parseQuery(text ?? '');
   // the entries of the sources searched
   const entries = stats && [
@@ -234,10 +240,10 @@ function aboutEmbed(title: string, { query: text, from, stats }: { query?: strin
     where !== 'slovnik' ? `[${thousands(stats.size.wikipedia)}](${DATASET_URL}) (${UNREVIEWED.inWikipedia})` : undefined,
   ];
   const rows = [
-    // the words only, kde: is the row below; as code: neither a link nor Markdown in what someone typed works,
-    // and a backquote would end the code
-    query ? `🔍 ${UNREVIEWED.what}: \`${query.replace(/`/g, 'ˋ')}\`` : undefined,
+    // the words only, kde: is the row below
+    query ? `🔍 ${UNREVIEWED.what}: ${asCode(query)}` : undefined,
     `📖 ${UNREVIEWED.where}: ${from.join(' · ')}`,
+    by ? `🕵️ ${UNREVIEWED.who}: ${asCode(by)}` : undefined,
     // only the numbers are links: a footer would take none
     stats && `⏱️ ${UNREVIEWED.took}: ${Math.max(1, Math.round(stats.took))} ms`,
     entries && `🗃️ ${UNREVIEWED.entries}: ${entries.filter((e) => e !== undefined).join(' + ')}`,
@@ -253,9 +259,9 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 }
 
 function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
-  const share = ctx.shared ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
+  const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   if (results.length === 0) {
-    const about = aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: searchedIn(ctx.query), stats: ctx.stats });
+    const about = aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: searchedIn(ctx.query), by: ctx.sharedBy, stats: ctx.stats });
     return {
       embeds: [about, notFound(ctx.reader)],
       // a word the dictionary lacks can be shown to everyone too
@@ -266,7 +272,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const dictionary = results.filter((r) => r.source === 'dictionary');
   const shown = dictionary.slice(0, RESULTS_SHOWN);
   // the card above first, so Wikipedia takes only the room it leaves
-  const embeds = [aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: sources(results) }), ...shown.map((r) => resultEmbed(r, ctx, links))];
+  const embeds = [aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: sources(results), by: ctx.sharedBy }), ...shown.map((r) => resultEmbed(r, ctx, links))];
   // Wikipedia after the dictionary, as far as the message limits allow
   for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
     const embed = wikiEmbed(item, ctx, links);
@@ -288,12 +294,19 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   return { embeds, components, allowed_mentions: { parse: [] } };
 }
 
-/** Word card: one lemma, all its senses, its forms. */
-export function wordPayload(card: WordCard, reader?: Lang, shared = false, script?: Script): Payload {
-  return linkedOrPlain((links) => wordMessage(card, reader, shared, links, script));
+export interface WordContext {
+  reader?: Lang;
+  script?: Script;
+  /** A public copy: who shared it; a card above says so, as above results. */
+  sharedBy?: string;
 }
 
-function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, links: boolean, script?: Script): Payload {
+/** Word card: one lemma, all its senses, its forms. */
+export function wordPayload(card: WordCard, ctx: WordContext = {}): Payload {
+  return linkedOrPlain((links) => wordMessage(card, ctx, links));
+}
+
+function wordMessage(card: WordCard, { reader, script, sharedBy }: WordContext, links: boolean): Payload {
   const pos = partOfSpeech(card.lemma, reader);
   const langs = order(['en', reader]);
   const senses = card.senses
@@ -321,11 +334,13 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
     fields.push({ name: '​', value: notes.join('\n'), inline: false });
   }
 
-  const share = shared ? undefined : shareButton(`slovo:share-word:${card.lemma.key}`);
+  const share = sharedBy !== undefined ? undefined : shareButton(`slovo:share-word:${card.lemma.key}`);
   const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, UNREVIEWED.wikipedia) : undefined;
   const buttons = [article, share].filter((b) => b !== undefined);
+  const about = sharedBy !== undefined ? [aboutEmbed(UNREVIEWED.wordCard, { from: [DICTIONARY], by: sharedBy })] : [];
   return {
     embeds: [
+      ...about,
       {
         title: cut(`${lemmaTitle(card.lemma, script)}${addition}`, LIMITS.title),
         ...(card.senses[0] ? { url: entryUrl(card.senses[0], reader) } : {}),

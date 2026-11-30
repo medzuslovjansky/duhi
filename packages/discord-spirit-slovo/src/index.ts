@@ -71,7 +71,12 @@ function eventOf(interaction: DiscordJs.Interaction, settings: Settings = {}): B
     return { kind: 'command', query: interaction.options.getString('tekst', true), lang: interaction.options.getString('jezyk') ?? undefined, locale, ...settings };
   }
   if (interaction.isStringSelectMenu()) return { kind: 'select', customId: interaction.customId, values: interaction.values, locale, ...settings };
-  if (interaction.isButton()) return { kind: 'button', customId: interaction.customId, locale, ...settings };
+  if (interaction.isButton()) {
+    // the name on the server: a cached member's, else the nickname in the interaction, else the account's
+    const { member } = interaction;
+    const by = (member && 'displayName' in member ? member.displayName : member?.nick) ?? interaction.user.displayName;
+    return { kind: 'button', customId: interaction.customId, locale, by, ...settings };
+  }
   return undefined;
 }
 
@@ -104,9 +109,8 @@ client.on('interactionCreate', async (interaction) => {
     const channel = interaction.isButton() && interaction.message.flags.has(MessageFlags.Ephemeral) ? interaction.channel : null;
     if (reaction.kind === 'reply' && !reaction.ephemeral && channel?.isSendable() && interaction.isButton()) {
       await interaction.deferUpdate();
-      // who shared it, in small print and without a ping (the payload allows no mentions)
-      const signed = { ...reaction.payload, content: [reaction.payload.content, `-# <@${interaction.user.id}>`].filter(Boolean).join('\n') };
-      await channel.send(signed).then(
+      // who shared it is in the payload's first card
+      await channel.send(reaction.payload).then(
         () => interaction.deleteReply(),
         // no right to post in the channel: shared as before, a reply to the button
         () => interaction.followUp(reaction.payload),
