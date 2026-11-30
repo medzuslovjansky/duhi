@@ -111,10 +111,6 @@ client.on('interactionCreate', async (interaction) => {
   try {
     // handle() decides; this only carries it out
     const reaction = await handle(event, search);
-    if ('remember' in reaction && reaction.remember && who) {
-      const lang = reaction.remember;
-      quietly('saving the language', () => prefs.setUser(who.userId, 'slovo', { lang }));
-    }
     if (reaction.kind === 'choices' && interaction.isAutocomplete()) await interaction.respond(reaction.choices);
     if (!interaction.isRepliable()) return;
     if (reaction.kind === 'reply') await interaction.reply({ ...reaction.payload, flags: reaction.ephemeral ? MessageFlags.Ephemeral : undefined });

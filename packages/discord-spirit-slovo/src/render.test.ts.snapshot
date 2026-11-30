@@ -22,7 +22,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show:ru::Kraków",
+            "custom_id": "slovo:show:ru:latn::Kraków",
             "label": "Показать всем"
           }
         ]
@@ -32,7 +32,7 @@ exports[`Wikipedia messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang::Kraków",
+            "custom_id": "slovo:lang:ru:latn::Kraków",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -89,6 +89,37 @@ exports[`Wikipedia messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script:ru:latn::Kraków",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }
@@ -121,7 +152,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show:ru::Gdańsk",
+            "custom_id": "slovo:show:ru:latn::Gdańsk",
             "label": "Показать всем"
           }
         ]
@@ -131,7 +162,7 @@ exports[`Wikipedia messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang::Gdańsk",
+            "custom_id": "slovo:lang:ru:latn::Gdańsk",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -192,6 +223,37 @@ exports[`Wikipedia messages 1`] = `
             ]
           }
         ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script:ru:latn::Gdańsk",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
+              }
+            ]
+          }
+        ]
       }
     ],
     "allowed_mentions": {
@@ -220,7 +282,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show:ru::Данциг",
+            "custom_id": "slovo:show:ru:latn::Данциг",
             "label": "Показать всем"
           }
         ]
@@ -230,7 +292,7 @@ exports[`Wikipedia messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang::Данциг",
+            "custom_id": "slovo:lang:ru:latn::Данциг",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -287,6 +349,37 @@ exports[`Wikipedia messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script:ru:latn::Данциг",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }
@@ -326,7 +419,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show:ru::Mars",
+            "custom_id": "slovo:show:ru:latn::Mars",
             "label": "Показать всем"
           }
         ]
@@ -336,7 +429,7 @@ exports[`Wikipedia messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang::Mars",
+            "custom_id": "slovo:lang:ru:latn::Mars",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -393,6 +486,37 @@ exports[`Wikipedia messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script:ru:latn::Mars",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }
@@ -436,7 +560,7 @@ exports[`Wikipedia messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show-word:pl:kniga|NOUN",
+            "custom_id": "slovo:show-word:pl:latn:kniga|NOUN",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -446,7 +570,7 @@ exports[`Wikipedia messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang-word:kniga|NOUN",
+            "custom_id": "slovo:lang-word:pl:latn:kniga|NOUN",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -507,6 +631,37 @@ exports[`Wikipedia messages 1`] = `
             ]
           }
         ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script-word:pl:latn:kniga|NOUN",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
+              }
+            ]
+          }
+        ]
       }
     ],
     "allowed_mentions": {
@@ -538,13 +693,13 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 1,
-            "custom_id": "slovo:word:voda|NOUN",
+            "custom_id": "slovo:card:ru:latn:voda|NOUN",
             "label": "Склонение"
           },
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show:ru::вода",
+            "custom_id": "slovo:show:ru:latn::вода",
             "label": "Показать всем"
           }
         ]
@@ -554,7 +709,7 @@ exports[`messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang::вода",
+            "custom_id": "slovo:lang:ru:latn::вода",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -611,6 +766,37 @@ exports[`messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script:ru:latn::вода",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }
@@ -645,7 +831,7 @@ exports[`messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:word",
+            "custom_id": "slovo:card:ru:latn",
             "options": [
               {
                 "label": "spasti¹ (глагол, совершенного вида)",
@@ -665,7 +851,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show:ru::spasti",
+            "custom_id": "slovo:show:ru:latn::spasti",
             "label": "Показать всем"
           }
         ]
@@ -675,7 +861,7 @@ exports[`messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang::spasti",
+            "custom_id": "slovo:lang:ru:latn::spasti",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -732,6 +918,37 @@ exports[`messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script:ru:latn::spasti",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }
@@ -761,7 +978,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show:ru::xqzw",
+            "custom_id": "slovo:show:ru:latn::xqzw",
             "label": "Показать всем"
           }
         ]
@@ -771,7 +988,7 @@ exports[`messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang::xqzw",
+            "custom_id": "slovo:lang:ru:latn::xqzw",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -828,6 +1045,37 @@ exports[`messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script:ru:latn::xqzw",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }
@@ -870,7 +1118,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show-word:pl:kamenj|NOUN",
+            "custom_id": "slovo:show-word:pl:latn:kamenj|NOUN",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -880,7 +1128,7 @@ exports[`messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang-word:kamenj|NOUN",
+            "custom_id": "slovo:lang-word:pl:latn:kamenj|NOUN",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -937,6 +1185,37 @@ exports[`messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script-word:pl:latn:kamenj|NOUN",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }
@@ -989,7 +1268,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show-word:pl:pisati|VERB",
+            "custom_id": "slovo:show-word:pl:latn:pisati|VERB",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -999,7 +1278,7 @@ exports[`messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang-word:pisati|VERB",
+            "custom_id": "slovo:lang-word:pl:latn:pisati|VERB",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -1056,6 +1335,37 @@ exports[`messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script-word:pl:latn:pisati|VERB",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }
@@ -1108,7 +1418,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show-word:pl:dobry|ADJ",
+            "custom_id": "slovo:show-word:pl:latn:dobry|ADJ",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -1118,7 +1428,7 @@ exports[`messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang-word:dobry|ADJ",
+            "custom_id": "slovo:lang-word:pl:latn:dobry|ADJ",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -1179,6 +1489,37 @@ exports[`messages 1`] = `
             ]
           }
         ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script-word:pl:latn:dobry|ADJ",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
+              }
+            ]
+          }
+        ]
       }
     ],
     "allowed_mentions": {
@@ -1212,7 +1553,7 @@ exports[`messages 1`] = `
           {
             "type": 2,
             "style": 2,
-            "custom_id": "slovo:show-word:pl:on|PRON",
+            "custom_id": "slovo:show-word:pl:latn:on|PRON",
             "label": "Pokaż wszystkim"
           }
         ]
@@ -1222,7 +1563,7 @@ exports[`messages 1`] = `
         "components": [
           {
             "type": 3,
-            "custom_id": "slovo:lang-word:on|PRON",
+            "custom_id": "slovo:lang-word:pl:latn:on|PRON",
             "options": [
               {
                 "label": "Medžuslovjansky",
@@ -1279,6 +1620,37 @@ exports[`messages 1`] = `
               {
                 "label": "Български",
                 "value": "bg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:script-word:pl:latn:on|PRON",
+            "options": [
+              {
+                "label": "Latinica",
+                "value": "latn",
+                "emoji": {
+                  "name": "✍️"
+                },
+                "default": true
+              },
+              {
+                "label": "Кирилица",
+                "value": "cyrl"
+              },
+              {
+                "label": "Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ",
+                "value": "glag"
+              },
+              {
+                "label": "Etimologičny",
+                "value": "etym"
               }
             ]
           }

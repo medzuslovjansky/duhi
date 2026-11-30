@@ -1,5 +1,5 @@
 import { transliterate } from '@interslavic/translit';
-import type { Script } from '@interslavic/discord-lib-prefs';
+import { SCRIPT_NAMES, SCRIPTS as SETTING_SCRIPTS } from '@interslavic/discord-lib-prefs';
 
 /** Languages in the order of the dictionary's columns. */
 export const LANGS = ['isv', 'en', 'ru', 'be', 'uk', 'pl', 'cs', 'sk', 'sl', 'hr', 'sr', 'mk', 'bg'] as const;
@@ -26,18 +26,27 @@ export const ENDONYMS: Record<Lang, string> = {
   bg: 'Български',
 };
 
+/**
+ * Scripts of a card: those of /duh-slova, and the dictionary's own etymological Latin (vodų, ględati),
+ * which a card's menu offers only.
+ */
+export const SCRIPTS = [...SETTING_SCRIPTS, 'etym'] as const;
+export type Script = (typeof SCRIPTS)[number];
+export const isScript = (value: unknown): value is Script => SCRIPTS.includes(value as Script);
+export const SCRIPT_LABELS: Record<Script, string> = { ...SCRIPT_NAMES, etym: 'Etimologičny' };
+
 const TAGS = { latn: 'isv-Latn', cyrl: 'isv-Cyrl', glag: 'isv-Glag' } as const;
 
 /**
  * The dictionary uses etymological spelling (vodų, ględati); readers type standard Latin (vodu, gledati).
- * A channel or a reader may want the standard Cyrillic or Glagolitic instead.
+ * A channel or a reader may want the standard Cyrillic or Glagolitic instead; etymological, it stays as it is.
  */
 export function standard(isv: string, script: Script = 'latn'): string {
-  return transliterate(isv, TAGS[script]);
+  return script === 'etym' ? isv : transliterate(isv, TAGS[script]);
 }
 
-/** Interslavic text that is already standard Latin, in another script if asked. */
-export const inScript = (isv: string, script?: Script) => (script && script !== 'latn' ? standard(isv, script) : isv);
+/** Interslavic text that is already standard Latin, in another script if asked; it has no etymological spelling. */
+export const inScript = (isv: string, script?: Script) => (script === 'cyrl' || script === 'glag' ? standard(isv, script) : isv);
 
 /**
  * Search key: lowercase, no diacritics. Interslavic goes through standard Latin first,

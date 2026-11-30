@@ -1,6 +1,5 @@
 import { label, NAMES, partOfSpeech, type LabelKey } from '../labels.ts';
-import type { Script } from '@interslavic/discord-lib-prefs';
-import { ENDONYMS, inScript, LANGS, standard, type Lang } from '../lang.ts';
+import { ENDONYMS, inScript, LANGS, SCRIPT_LABELS, SCRIPTS, standard, type Lang, type Script } from '../lang.ts';
 import { parseQuery, WIKI_RESULTS, type Lemma, type Result, type Sources, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
@@ -62,9 +61,12 @@ export interface ResultsContext {
   sources?: Sources;
   /** Only when nothing was found: milliseconds the search took; the card then gives the entries searched. */
   took?: number;
-  /** Script of the Interslavic words and interface: the reader's or the channel's; standard Latin by default. */
+  /** Script of the Interslavic words and interface: the card's (the reader's or the channel's, unless picked on it); standard Latin by default. */
   script?: Script;
 }
+
+/** The language and script of a card, in its components' IDs: what it shows travels with every press. */
+const view = (reader?: Lang, script?: Script) => `${reader ?? 'isv'}:${script ?? 'latn'}`;
 
 const cut = (text: string, max: number) => ([...text].length <= max ? text : [...text].slice(0, max - 1).join('') + '…');
 
@@ -97,7 +99,8 @@ function translations(result: Result, langs: Lang[], budget: number, links = fal
   for (const lang of langs) {
     const entry = result.labels.find((l) => l.lang === lang);
     if (!entry?.words.length) continue;
-    const words = lang === 'isv' ? entry.words.map((w) => inScript(w, script)) : entry.words;
+    // the dictionary's Interslavic is etymological; Wikipedia's titles, as they are written
+    const words = lang !== 'isv' ? entry.words : entry.words.map((w) => (result.source === 'dictionary' ? standard(w, script) : inScript(w, script)));
     const whole = words.join(', ');
     const text = cut(whole, LINE_BUDGET - 10);
     const line = `\`${lang}\` ${entry.unchecked ? `*${text}*` : text}`;
@@ -141,7 +144,7 @@ function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed
   // a blank line between the part of speech and the translations
   const description = `*${pos}*\n\n${body}`;
   return {
-    title: cut(inScript(isvNames(result)[0] ?? '—', ctx.script) + (result.lemmas[0] ? homonym(result.lemmas[0]) : ''), LIMITS.title),
+    title: cut(standard(isvNames(result)[0] ?? '—', ctx.script) + (result.lemmas[0] ? homonym(result.lemmas[0]) : ''), LIMITS.title),
     url,
     description: links ? description : cut(description, LIMITS.description),
   };
@@ -159,14 +162,14 @@ function wordMenu(lemmas: Lemma[], reader?: Lang, script?: Script) {
   const options = lemmas
     .slice(0, LIMITS.selectOptions)
     .map((l) => ({ label: cut(`${lemmaTitle(l, script)} (${partOfSpeech(l, reader, script)})`, LIMITS.optionLabel), value: l.key }));
-  return { type: 3, custom_id: 'slovo:word', options };
+  return { type: 3, custom_id: `slovo:card:${view(reader, script)}`, options };
 }
 
 /** One word: a button to its forms, as the dictionary site names them; none when the word does not inflect. */
 function formsButton(lemma: Lemma, reader?: Lang, script?: Script) {
   if (!INFLECTED.has(lemma.upos) || /\s/.test(lemmaName(lemma))) return undefined;
   const title = label(lemma.upos === 'VERB' || lemma.upos === 'AUX' ? 'conjugation' : 'declensions', reader, script);
-  return { type: 2, style: 1, custom_id: `slovo:word:${lemma.key}`, label: cut(title, LIMITS.buttonLabel) };
+  return { type: 2, style: 1, custom_id: `slovo:card:${view(reader, script)}:${lemma.key}`, label: cut(title, LIMITS.buttonLabel) };
 }
 
 /** An article of the Interslavic Wikipedia; every character outside [A-Za-z0-9-._~()!*] is percent-encoded. */
@@ -201,15 +204,18 @@ function shareButton(customId: string, text: string) {
   return { type: 2, style: 2, custom_id: customId, label: text };
 }
 
+const LANG_OPTIONS = LANGS.map((l) => ({ label: ENDONYMS[l], value: l }));
+const SCRIPT_OPTIONS = SCRIPTS.map((s) => ({ label: SCRIPT_LABELS[s], value: s }));
+
 /**
- * The language of the interface, by endonym: picking one redraws the answer in it (index.ts keeps it as
- * the reader's /duh-slova setting). The ID says what to redraw, as the share button's does.
+ * The card's language (by endonym) or script: picking one redraws this card in it, and nothing else.
+ * The ID says what to redraw, as the share button's does. Names as they are, in no other script.
  */
-function langMenu(customId: string, reader?: Lang) {
+function viewMenu(customId: string, options: { label: string; value: string }[], current: string, emoji: string) {
   if (customId.length > LIMITS.customId) return undefined;
-  // the globe on the current one, which the closed menu shows; names as they are, in no other script
-  const options = LANGS.map((l) => (l === (reader ?? 'isv') ? { label: ENDONYMS[l], value: l, emoji: { name: '🌐' }, default: true } : { label: ENDONYMS[l], value: l }));
-  return { type: 1 as const, components: [{ type: 3, custom_id: customId, options }] };
+  // the emoji on the current one, which the closed menu shows
+  const marked = options.map((o) => (o.value === current ? { ...o, emoji: { name: emoji }, default: true } : o));
+  return { type: 1 as const, components: [{ type: 3, custom_id: customId, options: marked }] };
 }
 
 /**
@@ -297,14 +303,16 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 
 function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
   const t = labelsIn(ctx.reader, ctx.script);
-  const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:show:${ctx.reader ?? 'isv'}:${ctx.lang ?? ''}:${ctx.query}`, t('showAll'));
-  const langRow = langMenu(`slovo:lang:${ctx.lang ?? ''}:${ctx.query}`, ctx.reader);
+  const state = `${view(ctx.reader, ctx.script)}:${ctx.lang ?? ''}:${ctx.query}`;
+  const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:show:${state}`, t('showAll'));
+  const langRow = viewMenu(`slovo:lang:${state}`, LANG_OPTIONS, ctx.reader ?? 'isv', '🌐');
+  const scriptRow = viewMenu(`slovo:script:${state}`, SCRIPT_OPTIONS, ctx.script ?? 'latn', '✍️');
   if (results.length === 0) {
     const about = aboutEmbed(t, 'results', { query: ctx.query, from: searchedIn(ctx.query, t, ctx.sources), by: ctx.sharedBy, took: ctx.took, sources: ctx.sources });
     return {
       embeds: [about, notFound(t)],
       // a word the dictionary lacks can be shown to everyone too
-      components: [share && { type: 1 as const, components: [share] }, langRow].filter((row) => row !== undefined),
+      components: [share && { type: 1 as const, components: [share] }, langRow, scriptRow].filter((row) => row !== undefined),
       allowed_mentions: { parse: [] },
     };
   }
@@ -323,7 +331,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const seen = new Set<string>();
   const lemmas = shown
     .flatMap((r) => r.lemmas)
-    .filter((l) => !seen.has(l.key) && seen.add(l.key) && `slovo:word:${l.key}`.length <= LIMITS.customId);
+    .filter((l) => !seen.has(l.key) && seen.add(l.key) && `slovo:card:${view(ctx.reader, ctx.script)}:${l.key}`.length <= LIMITS.customId);
   // several words: a menu of them; one word: a button to its forms
   const forms = lemmas.length === 1 ? formsButton(lemmas[0], ctx.reader, ctx.script) : undefined;
   const article = lemmas.length === 1 && lemmas[0].wiki ? wikiButton(lemmas[0].wiki, NAMES.wikipedia) : undefined;
@@ -331,6 +339,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
   if (langRow) components.push(langRow);
+  if (scriptRow) components.push(scriptRow);
   return { embeds, components, allowed_mentions: { parse: [] } };
 }
 
@@ -378,10 +387,12 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: Word
     fields.push({ name: '​', value: notes.join('\n'), inline: false });
   }
 
-  const share = sharedBy !== undefined ? undefined : shareButton(`slovo:show-word:${reader ?? 'isv'}:${card.lemma.key}`, t('showAll'));
+  const state = `${view(reader, script)}:${card.lemma.key}`;
+  const share = sharedBy !== undefined ? undefined : shareButton(`slovo:show-word:${state}`, t('showAll'));
   const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, NAMES.wikipedia) : undefined;
   const buttons = [article, share].filter((b) => b !== undefined);
-  const langRow = langMenu(`slovo:lang-word:${card.lemma.key}`, reader);
+  const langRow = viewMenu(`slovo:lang-word:${state}`, LANG_OPTIONS, reader ?? 'isv', '🌐');
+  const scriptRow = viewMenu(`slovo:script-word:${state}`, SCRIPT_OPTIONS, script ?? 'latn', '✍️');
   const about = sharedBy !== undefined ? [aboutEmbed(t, 'wordCard', { from: [sourceLinks(sources).dictionary], by: sharedBy })] : [];
   return {
     embeds: [
@@ -394,7 +405,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: Word
         fields,
       },
     ],
-    components: [buttons.length ? { type: 1 as const, components: buttons } : undefined, langRow].filter((row) => row !== undefined),
+    components: [buttons.length ? { type: 1 as const, components: buttons } : undefined, langRow, scriptRow].filter((row) => row !== undefined),
     allowed_mentions: { parse: [] },
   };
 }

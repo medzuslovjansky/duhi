@@ -1,5 +1,4 @@
-import type { Script } from '@interslavic/discord-lib-prefs';
-import { standard, type Lang } from './lang.ts';
+import { standard, type Lang, type Script } from './lang.ts';
 import type { Lemma } from './search.types.ts';
 import siteLabels from './site-labels.json' with { type: 'json' };
 

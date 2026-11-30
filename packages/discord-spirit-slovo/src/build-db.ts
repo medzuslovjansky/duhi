@@ -24,7 +24,7 @@ export const SCHEMA = `
   );
   CREATE TABLE sense_lemma (sense INTEGER NOT NULL, ord INTEGER NOT NULL, lemma TEXT NOT NULL, PRIMARY KEY (sense, ord));
   CREATE INDEX sense_lemma_by_lemma ON sense_lemma (lemma);
-  -- names of a sense per language, as shown; Interslavic ones in standard Latin
+  -- names of a sense per language, as the dictionary writes them; Interslavic ones etymological, without the homonym's number
   CREATE TABLE label (sense INTEGER NOT NULL, lang TEXT NOT NULL, ord INTEGER NOT NULL, word TEXT NOT NULL,
     checked INTEGER NOT NULL, PRIMARY KEY (sense, lang, ord));
   -- what a query is compared with: the folded word ('exact'); for Interslavic also every
@@ -108,8 +108,10 @@ export function buildDb(rows: string[][], db: DatabaseSync): { issues: number } 
           if (known.has(key)) insertSenseLemma.run(id, ord, key);
         }
         const bare = lemmaKey(item);
-        const shown = lang === 'isv' ? standard(item.replace(/\s*\(\d+\)/, '')) : item;
-        insertLabel.run(id, lang, ord, shown, checked ? 1 : 0);
+        // the label as written, shown in the card's script; the suggestions in standard Latin, as people type
+        const written = lang === 'isv' ? item.replace(/\s*\(\d+\)/, '') : item;
+        const shown = lang === 'isv' ? standard(written) : item;
+        insertLabel.run(id, lang, ord, written, checked ? 1 : 0);
         const key = fold(bare, lang as Lang);
         if (!key) return;
         insertTerm.run('exact', key, lang, id, shown);

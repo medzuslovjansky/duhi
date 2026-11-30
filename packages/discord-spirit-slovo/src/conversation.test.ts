@@ -1,11 +1,11 @@
 // Whole conversations with the bot, without Discord: handle() answers each event and the
 // test plays the person, pressing what the previous answer offered. What handle() answers is
-// all index.ts does: reply, update the message, post to the channel, save the language.
+// all index.ts does: reply, update the message, post to the channel.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { handle, type BotEvent, type Reaction } from './handle.ts';
-import type { Payload } from './render/embed.ts';
+import { limitProblems, type Payload } from './render/embed.ts';
 import { search } from './__fixtures__/sample.ts';
 
 const ask = (event: BotEvent) => handle(event, search);
@@ -28,14 +28,15 @@ function posted(reaction: Reaction): Payload {
 
 type Menu = { custom_id: string; options: { label: string; value: string; default?: boolean }[] };
 
-/** The components of a message, by type: the word menu, the language menu, the forms and share buttons. */
+/** The components of a message, by type: the word, language and script menus, the forms and share buttons. */
 function controls(payload: Payload) {
   const all = payload.components.flatMap((row) => row.components);
-  const menu = all.find((c) => c.type === 3 && c.custom_id === 'slovo:word') as Menu | undefined;
+  const menu = all.find((c) => c.type === 3 && String(c.custom_id).startsWith('slovo:card:')) as Menu | undefined;
   const langs = all.find((c) => c.type === 3 && String(c.custom_id).startsWith('slovo:lang')) as Menu | undefined;
-  const forms = all.find((c) => c.type === 2 && String(c.custom_id).startsWith('slovo:word:')) as { custom_id: string; label: string } | undefined;
+  const scripts = all.find((c) => c.type === 3 && String(c.custom_id).startsWith('slovo:script')) as Menu | undefined;
+  const forms = all.find((c) => c.type === 2 && String(c.custom_id).startsWith('slovo:card:')) as { custom_id: string; label: string } | undefined;
   const share = all.find((c) => c.type === 2 && /^slovo:(show|share)/.test(String(c.custom_id))) as { custom_id: string; label: string } | undefined;
-  return { menu, langs, forms, share };
+  return { menu, langs, scripts, forms, share };
 }
 
 /** The interface of a results message: the card above, each result's part of speech, the buttons; not the translations. */
@@ -136,14 +137,19 @@ test('nothing found', async () => {
 test('components of other bots and stale menus are ignored', async () => {
   assert.deepEqual(await press('other:thing'), { kind: 'ignore' });
   assert.deepEqual(await pick('other', 'x'), { kind: 'ignore' });
-  assert.deepEqual(await press('slovo:show-word:ru:gone|NOUN'), { kind: 'ignore' });
-  assert.deepEqual(await pick('slovo:lang-word:gone|NOUN', 'pl'), { kind: 'ignore' });
+  assert.deepEqual(await press('slovo:show-word:ru:latn:gone|NOUN'), { kind: 'ignore' });
+  assert.deepEqual(await pick('slovo:lang-word:ru:latn:gone|NOUN', 'pl'), { kind: 'ignore' });
+  assert.deepEqual(await pick('slovo:word', 'gone|NOUN'), { kind: 'ignore' });
 });
 
-test('a share button drawn before the language was in its ID shares in the presser\'s language', async () => {
-  const shown = posted(await press('slovo:share-word:kamenj|NOUN', { locale: 'pl' }));
+test('buttons and menus drawn before the card was in their ID: in the presser\'s language, shared in the channel\'s script', async () => {
+  const settings = { locale: 'pl', script: 'cyrl', channelScript: 'glag' } as const;
+  const shown = posted(await press('slovo:share-word:kamenj|NOUN', settings));
   assert.equal(shown.embeds[0].title, 'Karta słowa');
-  assert.equal(posted(await press('slovo:share::kamen', { locale: 'pl' })).embeds[0].title, 'Wyniki wyszukiwania');
+  assert.match(shown.embeds[1].title!, /^ⰽⰰⰿⰵⱀⱐ/);
+  assert.equal(posted(await press('slovo:share::kamen', settings)).embeds[0].title, 'Wyniki wyszukiwania');
+  assert.match(reply(await press('slovo:word:kamenj|NOUN', settings)).payload.embeds[0].title!, /^камењ/);
+  assert.match(reply(await pick('slovo:word', 'kamenj|NOUN', settings)).payload.embeds[0].description!, /^\*rzeczownik/);
 });
 
 test('the dictionary has nothing, Wikipedia has it: shown and shared as it is', async () => {
@@ -157,19 +163,23 @@ test('the dictionary has nothing, Wikipedia has it: shown and shared as it is', 
   assert.deepEqual(shown.embeds.slice(1), results.payload.embeds.slice(1));
 });
 
-test('settings from /duh-slova: my script and language for me, the channel script for everyone', async () => {
+test('settings from /duh-slova: my script and language, else the channel\'s script; a public copy as the card was', async () => {
   // a Polish client, but the person reads Russian in Cyrillic; the channel writes Glagolitic
   const settings = { reader: 'ru', script: 'cyrl', channelScript: 'glag' } as const;
   const results = reply(await ask({ kind: 'command', query: 'kamen', locale: 'pl', ...settings }));
   assert.match(results.payload.embeds[1].title!, /^камењ/);
   assert.match(results.payload.embeds[1].description!, /^\*существительное/);
 
-  const card = reply(await press('slovo:word:kamenj|NOUN', { locale: 'pl', ...settings }));
+  const card = reply(await press(controls(results.payload).forms!.custom_id, { locale: 'pl', ...settings }));
   assert.match(card.payload.embeds[0].fields![0].value, /камењ/);
 
   const shown = posted(await press(controls(results.payload).share!.custom_id, { locale: 'pl', ...settings }));
-  assert.match(shown.embeds[1].title!, /^ⰽⰰⰿⰵⱀⱐ/);
+  assert.match(shown.embeds[1].title!, /^камењ/, 'in the script of the card');
   assert.match(shown.embeds[1].description!, /^\*существительное/, 'in the language of the card');
+
+  // no script of their own: the channel's
+  const theirs = reply(await ask({ kind: 'command', query: 'kamen', locale: 'pl', channelScript: 'glag' }));
+  assert.match(theirs.payload.embeds[1].title!, /^ⰽⰰⰿⰵⱀⱐ/);
 });
 
 test('a Ukrainian reader who writes Cyrillic: the whole answer in Ukrainian, Interslavic in Cyrillic', async () => {
@@ -191,54 +201,93 @@ test('a Ukrainian reader who writes Cyrillic: the whole answer in Ukrainian, Int
   assert.doesNotMatch(latin, /[a-z]/i, latin);
 });
 
-test('pick a language on the card, then show it to everyone in that language', async () => {
-  // the owner's way: a Russian client, a Czech friend in the channel
-  const results = reply(await ask({ kind: 'command', query: 'kamen', locale: 'ru' }));
-  const { langs } = controls(results.payload);
-  assert.ok(langs);
-  assert.equal(langs.options.find((o) => o.default)?.value, 'ru', 'the current language is the one picked');
+test('pick a language and a script on the card: that card only, and all it leads to', async () => {
+  // the owner's way: a Russian reader, a Czech friend in the channel
+  const results = reply(await ask({ kind: 'command', query: 'spasti', locale: 'ru' }));
+  const { langs, scripts } = controls(results.payload);
+  assert.equal(langs?.options.find((o) => o.default)?.value, 'ru', 'the current language is the one picked');
   assert.equal(langs.options.length, 13, 'Interslavic, English and the Slavic languages');
+  assert.deepEqual(scripts?.options.map((o) => [o.label, o.default ?? false]), [['Latinica', true], ['Кирилица', false], ['Ⰳⰾⰰⰳⱁⰾⰻⱌⰰ', false], ['Etimologičny', false]]);
+  assert.deepEqual(limitProblems(results.payload), []);
+  assert.equal(results.payload.components.length, 4, 'the word menu, the share button, the language and the script menu');
 
-  // picks Čeština: the answer is redrawn in place, and the language kept as their /duh-slova one
-  const redrawn = await pick(langs.custom_id, 'cs');
-  assert.equal(redrawn.kind, 'update');
-  const { remember, payload } = redrawn as Extract<Reaction, { kind: 'update' }>;
-  assert.equal(remember, 'cs');
-  assert.equal(payload.embeds[0].title, 'Výsledky hledání');
-  assert.match(payload.embeds[1].description!, /^\*podstatné jméno/);
-  assert.deepEqual(payload.embeds.slice(1).map((e) => e.title), results.payload.embeds.slice(1).map((e) => e.title), 'the same results');
+  // picks Čeština, then Кирилица: the answer is redrawn in place, nothing is saved
+  const czech = await pick(langs.custom_id, 'cs');
+  assert.equal(czech.kind, 'update');
+  const cs = (czech as Extract<Reaction, { kind: 'update' }>).payload;
+  assert.equal(cs.embeds[0].title, 'Výsledky hledání');
+  const cyrillic = await pick(controls(cs).scripts!.custom_id, 'cyrl');
+  assert.equal(cyrillic.kind, 'update');
+  const { payload } = cyrillic as Extract<Reaction, { kind: 'update' }>;
+  assert.equal(payload.embeds[0].title, 'Výsledky hledání', 'the language as the card was');
+  assert.deepEqual(payload.embeds.slice(1, 3).map((e) => e.title), ['спасти¹', 'спасти²']);
   assert.equal(controls(payload).langs!.options.find((o) => o.default)?.value, 'cs');
+  assert.equal(controls(payload).scripts!.options.find((o) => o.default)?.value, 'cyrl');
 
-  // «Ukázat všem»: the channel gets it in Czech, whatever the presser's client or setting
+  // the presser's settings say Russian and Latin; what the card leads to is as the card was
+  const theirs = { reader: 'ru', script: 'latn' } as const;
+  const card = reply(await pick(controls(payload).menu!.custom_id, 'spasti (2)|VERB', theirs));
+  assert.match(card.payload.embeds[0].title!, /^спасти²/);
+  assert.match(card.payload.embeds[0].description!, /^\*sloveso/);
+
+  // «Ukázat všem»: the channel gets it in Czech and Cyrillic, whatever the presser's settings
   const share = controls(payload).share!;
   assert.equal(share.label, 'Ukázat všem');
-  const shown = posted(await press(share.custom_id, { reader: 'ru' }));
+  const shown = posted(await press(share.custom_id, theirs));
   assert.equal(shown.embeds[0].title, 'Výsledky hledání');
-  assert.match(shown.embeds[0].description!, /🕵️ Kdo: `Jaroslav`$/);
+  assert.deepEqual(shown.embeds.slice(1), payload.embeds.slice(1));
 
-  // what follows is in Czech too: index.ts saved the language, which comes back as their setting
-  const forms = controls(payload).forms!;
-  assert.equal(forms.label, 'Skloňování');
-  const card = reply(await press(forms.custom_id, { reader: 'cs' }));
-  assert.equal(card.payload.embeds[0].fields![0].name, 'jednotné číslo');
-  const back = (await pick(controls(card.payload).langs!.custom_id, 'ru', { reader: 'cs' })) as Extract<Reaction, { kind: 'update' }>;
-  assert.equal(back.payload.embeds[0].fields![0].name, 'ед. число');
-  assert.deepEqual(await pick(controls(card.payload).langs!.custom_id, 'de'), { kind: 'ignore' }, 'not a language of the bot');
+  // a new question is in the person's own language again
+  assert.equal(reply(await ask({ kind: 'command', query: 'spasti', locale: 'ru' })).payload.embeds[0].title, 'Результаты поиска');
+  assert.deepEqual(await pick(langs.custom_id, 'de'), { kind: 'ignore' }, 'not a language of the bot');
+  assert.deepEqual(await pick(controls(payload).scripts!.custom_id, 'hira'), { kind: 'ignore' }, 'not a script of the bot');
 });
 
-test('a public copy has the language menu too: it gives the picker their own answer, and keeps theirs', async () => {
+test('the forms of a card in its language and script', async () => {
+  const results = reply(await ask({ kind: 'command', query: 'kamen', locale: 'ru' }));
+  const cs = (await pick(controls(results.payload).langs!.custom_id, 'cs')) as Extract<Reaction, { kind: 'update' }>;
+  const forms = controls(cs.payload).forms!;
+  assert.equal(forms.label, 'Skloňování');
+  const card = reply(await press(forms.custom_id, { reader: 'ru' }));
+  assert.equal(card.payload.embeds[0].fields![0].name, 'jednotné číslo');
+  // the word card's own menus, as on the results
+  const glag = (await pick(controls(card.payload).scripts!.custom_id, 'glag')) as Extract<Reaction, { kind: 'update' }>;
+  assert.match(glag.payload.embeds[0].title!, /^ⰽⰰⰿⰵⱀⱐ/);
+  assert.equal(glag.payload.embeds[0].fields![0].name, 'jednotné číslo');
+  const back = (await pick(controls(glag.payload).langs!.custom_id, 'ru')) as Extract<Reaction, { kind: 'update' }>;
+  assert.equal(back.payload.embeds[0].fields![0].name, 'ед. число');
+  assert.match(back.payload.embeds[0].title!, /^ⰽⰰⰿⰵⱀⱐ/);
+  assert.deepEqual(limitProblems(back.payload), []);
+});
+
+test('Etimologičny: the dictionary\'s own spelling, where it has one', async () => {
+  const results = reply(await ask({ kind: 'command', query: 'gledati', locale: 'en' }));
+  const etym = (await pick(controls(results.payload).scripts!.custom_id, 'etym')) as Extract<Reaction, { kind: 'update' }>;
+  assert.equal(results.payload.embeds[1].title, 'gledati');
+  assert.equal(etym.payload.embeds[1].title, 'ględati');
+  assert.match(etym.payload.embeds[1].description!, /\n`isv` ględati\n/);
+  const card = reply(await pick(controls(etym.payload).menu!.custom_id, 'ględati|VERB'));
+  assert.match(card.payload.embeds[0].title!, /^ględati/);
+  assert.match(card.payload.embeds[0].fields!.map((f) => f.value).join(), /ględajų/);
+});
+
+test('a public copy has the menus too: they give the picker their own answer, and leave it as it is', async () => {
   const results = reply(await ask({ kind: 'command', query: 'kamen', locale: 'ru' }));
   const shown = posted(await press(controls(results.payload).share!.custom_id));
-  const { langs } = controls(shown);
+  const { langs, scripts } = controls(shown);
   assert.equal(langs?.options.find((o) => o.default)?.value, 'ru');
   // someone else picks Polski on the message everyone sees: it stays as it is, they get their own
   const mine = reply(await pick(langs!.custom_id, 'pl', { locale: 'uk', ephemeral: false }));
   assert.equal(mine.ephemeral, true);
-  assert.equal(mine.remember, 'pl');
   // as if they had asked themselves: no one shared it, and it can be shared
   assert.equal(mine.payload.embeds[0].title, 'Wyniki wyszukiwania');
   assert.doesNotMatch(mine.payload.embeds[0].description!, /🕵️/);
   assert.equal(controls(mine.payload).share?.label, 'Pokaż wszystkim');
+  // the script menu, the same way; the language as the copy was
+  const cyrl = reply(await pick(scripts!.custom_id, 'cyrl', { locale: 'uk', ephemeral: false }));
+  assert.equal(cyrl.ephemeral, true);
+  assert.equal(cyrl.payload.embeds[0].title, 'Результаты поиска');
+  assert.match(cyrl.payload.embeds[1].title!, /^камењ/);
 });
 
 test('a client in a language the bot does not have reads English; names stay as they are', async () => {
