@@ -59,7 +59,7 @@ export const UNREVIEWED = {
     bg: '`/gledaj` — дума в междуславянския речник, от междуславянски или от друг език.\nВсяка карта от бота има свой избор на език и азбука; настройките тук засягат само новите отговори.',
   },
   /** Description of /duh-slova. */
-  settingsCommand: { isv: 'Nastrojky i versija Duha Slova', en: 'Settings and version of Duh Slova', ru: 'Настройки и версия Duh Slova', be: 'Налады і версія Duh Slova', uk: 'Налаштування і версія Duh Slova', pl: 'Ustawienia i wersja Duh Slova', cs: 'Nastavení a verze Duh Slova', sk: 'Nastavenia a verzia Duh Slova', sl: 'Nastavitve in različica Duh Slova', hr: 'Postavke i verzija Duh Slova', sr: 'Подешавања и верзија Duh Slova', mk: 'Поставки и верзија на Duh Slova', bg: 'Настройки и версия на Duh Slova' },
+  settingsCommand: { isv: 'Parametry i versija Duha Slova', en: 'Settings and version of Duh Slova', ru: 'Настройки и версия Duh Slova', be: 'Налады і версія Duh Slova', uk: 'Налаштування і версія Duh Slova', pl: 'Ustawienia i wersja Duh Slova', cs: 'Nastavení a verze Duh Slova', sk: 'Nastavenia a verzia Duh Slova', sl: 'Nastavitve in različica Duh Slova', hr: 'Postavke i verzija Duh Slova', sr: 'Подешавања и верзија Duh Slova', mk: 'Поставки и верзија на Duh Slova', bg: 'Настройки и версия на Duh Slova' },
   /** Names of the /gledaj options: lowercase, no spaces (Discord's rule). */
   textOption: { isv: 'tekst', en: 'text', ru: 'текст', be: 'тэкст', uk: 'текст', pl: 'tekst', cs: 'text', sk: 'text', sl: 'besedilo', hr: 'tekst', sr: 'текст', mk: 'текст', bg: 'текст' },
   langOption: { isv: 'jezyk', en: 'language', ru: 'язык', be: 'мова', uk: 'мова', pl: 'język', cs: 'jazyk', sk: 'jazyk', sl: 'jezik', hr: 'jezik', sr: 'језик', mk: 'јазик', bg: 'език' },

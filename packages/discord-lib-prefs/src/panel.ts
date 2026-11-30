@@ -163,7 +163,7 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
   if (who.canManage(picked)) {
     const channel = store.channel(who.guildId, picked);
     const scriptRow = select(`prefs:chan-script:${picked}`, channel.common?.script ?? NOT_SET, [
-      [NOT_SET, w('Pismo kanala: ne dano')],
+      [NOT_SET, w('Pismo kanala: ne postavjeno')],
       ...SCRIPTS.map((s): [string, string] => [s, `${w('Pismo kanala')}: ${SCRIPT_NAMES[s]}`]),
     ]);
     components.push(scriptRow);
@@ -206,7 +206,7 @@ export function onPanel(store: PrefsStore, opts: PanelOptions, who: PanelUser, c
   }
 
   // Changes to a channel: checked here, on every click, not only by showing the controls
-  if (!who.canManage(picked)) return panel(store, opts, who, picked, '❌ Kanal nastrojajut jedino ljudi s pravom «Manage Channels» v nim.');
+  if (!who.canManage(picked)) return panel(store, opts, who, picked, '❌ Kanal mogut konfigurovati jedino ljudi s pravom «Manage Channels» v njem.');
   if (action === 'chan-script') {
     store.setChannel(who.guildId, picked, 'common', { script: isScript(value) ? value : undefined });
     return panel(store, opts, who, picked);
