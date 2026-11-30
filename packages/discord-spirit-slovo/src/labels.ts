@@ -38,6 +38,8 @@ export const UNREVIEWED = {
   /** Milliseconds, after how long a search that found nothing took. */
   ms: { isv: 'ms', en: 'ms', ru: 'мс', be: 'мс', uk: 'мс', pl: 'ms', cs: 'ms', sk: 'ms', sl: 'ms', hr: 'ms', sr: 'мс', mk: 'мс', bg: 'мс' },
   entries: { isv: 'Člankov', en: 'Entries', ru: 'Статей', be: 'Артыкулаў', uk: 'Статей', pl: 'Haseł', cs: 'Hesel', sk: 'Hesiel', sl: 'Gesel', hr: 'Natuknica', sr: 'Одредница', mk: 'Одредници', bg: 'Статии' },
+  /** The where option of /gledaj and /lookup: the dictionary only (with everywhere and wikipedia). */
+  dictionary: { isv: 'Slovnik', en: 'Dictionary', ru: 'Словарь', be: 'Слоўнік', uk: 'Словник', pl: 'Słownik', cs: 'Slovník', sk: 'Slovník', sl: 'Slovar', hr: 'Rječnik', sr: 'Речник', mk: 'Речник', bg: 'Речник' },
   /** Button to the article of the Interslavic Wikipedia: Wikipedia's own name in each language. */
   wikipedia: { isv: 'Vikipedija', en: 'Wikipedia', ru: 'Википедия', be: 'Вікіпедыя', uk: 'Вікіпедія', pl: 'Wikipedia', cs: 'Wikipedie', sk: 'Wikipédia', sl: 'Wikipedija', hr: 'Wikipedija', sr: 'Википедија', mk: 'Википедија', bg: 'Уикипедия' },
   /** A name Wikipedia redirects to the article. */
@@ -60,9 +62,6 @@ export const UNREVIEWED = {
   },
   /** Description of /duh-slova. */
   settingsCommand: { isv: 'Parametry i versija Duha Slova', en: 'Settings and version of Duh Slova', ru: 'Настройки и версия Duh Slova', be: 'Налады і версія Duh Slova', uk: 'Налаштування і версія Duh Slova', pl: 'Ustawienia i wersja Duh Slova', cs: 'Nastavení a verze Duh Slova', sk: 'Nastavenia a verzia Duh Slova', sl: 'Nastavitve in različica Duh Slova', hr: 'Postavke i verzija Duh Slova', sr: 'Подешавања и верзија Duh Slova', mk: 'Поставки и верзија на Duh Slova', bg: 'Настройки и версия на Duh Slova' },
-  /** Names of the /gledaj options: lowercase, no spaces (Discord's rule). */
-  textOption: { isv: 'tekst', en: 'text', ru: 'текст', be: 'тэкст', uk: 'текст', pl: 'tekst', cs: 'text', sk: 'text', sl: 'besedilo', hr: 'tekst', sr: 'текст', mk: 'текст', bg: 'текст' },
-  langOption: { isv: 'jezyk', en: 'language', ru: 'язык', be: 'мова', uk: 'мова', pl: 'język', cs: 'jazyk', sk: 'jazyk', sl: 'jezik', hr: 'jezik', sr: 'језик', mk: 'јазик', bg: 'език' },
 } as const;
 
 /** Names, neither translated nor transliterated: the sources an answer comes from. */

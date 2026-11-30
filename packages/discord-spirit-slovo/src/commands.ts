@@ -12,10 +12,13 @@ function localized(key: LabelKey) {
   };
 }
 
-/** Names of the options, as the bot reads them: English, as for a client the bot has no language for. */
-export const OPTIONS = { text: label('textOption', 'en'), lang: label('langOption', 'en') };
+/** The two lookup commands, the same but for the names of their options: Interslavic in /gledaj, English in /lookup. */
+export const OPTIONS = {
+  gledaj: { text: 'tekst', lang: 'jezyk', where: 'kde' },
+  lookup: { text: 'text', lang: 'lang', where: 'where' },
+} as const;
 
-/** An option's name in English and in each locale's language. */
+/** A choice's name in English and in each locale's language. */
 function named(key: LabelKey) {
   return { name: label(key, 'en'), name_localizations: Object.fromEntries(Object.entries(LOCALES).map(([locale, lang]) => [locale, label(key, lang)])) };
 }
@@ -25,20 +28,32 @@ const SCOPE = { integration_types: [0], contexts: [0] };
 
 export const COMMANDS = [
   { type: 1, name: 'duh-slova', ...localized('settingsCommand'), ...SCOPE },
-  {
+  ...Object.entries(OPTIONS).map(([name, option]) => ({
     type: 1,
-    name: 'gledaj',
+    name,
     ...localized('aboutSmallTitle'),
     ...SCOPE,
     options: [
-      { type: 3, ...named('textOption'), ...localized('typeWordLabel'), required: true, autocomplete: true, max_length: 100 },
+      { type: 3, name: option.text, ...localized('typeWordLabel'), required: true, autocomplete: true, max_length: 100 },
       {
         type: 3,
-        ...named('langOption'),
+        name: option.lang,
         ...localized('intelligibilityLanguage'),
         required: false,
         choices: LANGS.map((lang) => ({ name: `${lang} · ${ENDONYMS[lang]}`, value: lang })),
       },
+      // the values of kde: (parseQuery); everywhere adds none
+      {
+        type: 3,
+        name: option.where,
+        ...localized('where'),
+        required: false,
+        choices: [
+          { ...named('everywhere'), value: 'vsekde' },
+          { ...named('dictionary'), value: 'slovnik' },
+          { ...named('wikipedia'), value: 'viki' },
+        ],
+      },
     ],
-  },
+  })),
 ];

@@ -64,11 +64,13 @@ function settingsOf(who: PanelUser): Settings {
 /** The discord.js interaction as a plain event for handle(), or undefined for anything else. */
 function eventOf(interaction: DiscordJs.Interaction, settings: Settings = {}): BotEvent | undefined {
   const locale = interaction.locale;
-  if (interaction.isAutocomplete()) {
-    return { kind: 'autocomplete', prefix: interaction.options.getFocused(), lang: interaction.options.getString(OPTIONS.lang) ?? undefined };
-  }
-  if (interaction.isChatInputCommand() && interaction.commandName === 'gledaj') {
-    return { kind: 'command', query: interaction.options.getString(OPTIONS.text, true), lang: interaction.options.getString(OPTIONS.lang) ?? undefined, locale, ...settings };
+  if (interaction.isAutocomplete() || interaction.isChatInputCommand()) {
+    // /gledaj or /lookup: their options under their own names
+    const names = OPTIONS[interaction.commandName as keyof typeof OPTIONS];
+    if (!names) return undefined;
+    const lang = interaction.options.getString(names.lang) ?? undefined;
+    if (interaction.isAutocomplete()) return { kind: 'autocomplete', prefix: interaction.options.getFocused(), lang };
+    return { kind: 'command', query: interaction.options.getString(names.text, true), lang, where: interaction.options.getString(names.where) ?? undefined, locale, ...settings };
   }
   if (!interaction.isMessageComponent()) return undefined;
   const ephemeral = interaction.message.flags.has(MessageFlags.Ephemeral);

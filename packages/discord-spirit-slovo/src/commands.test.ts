@@ -6,7 +6,17 @@ test('command definitions', (t) => {
   t.assert.snapshot(COMMANDS);
 });
 
-test('option names Discord takes: lowercase letters, digits, - and _, at most 32', () => {
-  const names = COMMANDS.flatMap((c) => ('options' in c ? c.options : [])).flatMap((o) => [o.name, ...Object.values(o.name_localizations)]);
-  for (const name of names) assert.match(name, /^[-_\p{Ll}\p{Lo}\p{N}]{1,32}$/u, name);
+test("Discord's limits: names of lowercase letters, digits, - and _, at most 32; descriptions and choices at most 100", () => {
+  assert.ok(COMMANDS.length <= 100);
+  const options = COMMANDS.flatMap((c) => ('options' in c ? c.options : []));
+  for (const name of [...COMMANDS, ...options].map((o) => o.name)) assert.match(name, /^[-_\p{Ll}\p{Lo}\p{N}]{1,32}$/u, name);
+  const descriptions = [...COMMANDS, ...options].flatMap((o) => [o.description, ...Object.values(o.description_localizations)]);
+  type Choice = { name: string; name_localizations?: Record<string, string> };
+  const choices = options.flatMap((o): Choice[] => ('choices' in o ? o.choices : [])).flatMap((c) => [c.name, ...Object.values(c.name_localizations ?? {})]);
+  for (const text of [...descriptions, ...choices]) assert.ok(text.length >= 1 && text.length <= 100, text);
+});
+
+test('/gledaj and /lookup: the same command but for the names', () => {
+  const [gledaj, lookup] = ['gledaj', 'lookup'].map((name) => JSON.stringify(COMMANDS.find((c) => c.name === name)));
+  assert.equal(gledaj.replace(/"name":"(gledaj|tekst|jezyk|kde)"/g, ''), lookup.replace(/"name":"(lookup|text|lang|where)"/g, ''));
 });
