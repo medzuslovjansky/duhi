@@ -2,7 +2,7 @@ import { label, partOfSpeech, UNREVIEWED } from '../labels.ts';
 import type { Script } from '@interslavic/discord-lib-prefs';
 import { inScript, LANGS, standard, type Lang } from '../lang.ts';
 import { WIKI_RESULTS, type Lemma, type Result, type WordCard } from '../search.types.ts';
-import { formTables, tableText, VARIANTS, type Marks } from './forms.ts';
+import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
 
 /** Discord message limits (discord.com/developers/docs/resources/message). */
@@ -276,7 +276,7 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
     inline: false,
   }));
   if (used.size) {
-    const notes = [...used].map(([variant, mark]) => `${mark.replace(/\*/g, '\\*')} ${VARIANTS[variant]}`);
+    const notes = [...used].map(([mark, stars]) => `${stars.replace(/\*/g, '\\*')} ${footnote(mark, reader)}`);
     fields.push({ name: '​', value: notes.join('\n'), inline: false });
   }
 
