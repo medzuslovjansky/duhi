@@ -121,9 +121,11 @@ const lemmaTitle = (lemma: Lemma, script?: Script) => lemmaName(lemma, script) +
  * by the row's id, so it survives the sheet being re-sorted (a row number would not).
  */
 export function entryUrl(result: Result, reader?: Lang): string {
-  const id = result.id.replace(/^steen:/, '');
-  return `https://interslavic-dictionary.com/?text=id${id}&lang=isv-${reader ?? 'en'}`;
+  return `https://interslavic-dictionary.com/?text=id${senseId(result)}&lang=isv-${reader ?? 'en'}`;
 }
+
+/** A sense's id in the dictionary (1313 of steen:1313). */
+const senseId = (result: Result) => result.id.replace(/^steen:/, '');
 
 /** With links the description is not cut: one too long breaks the limits, and the message goes without links. */
 function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
@@ -254,11 +256,12 @@ function wordMessage(card: WordCard, reader: Lang | undefined, shared: boolean, 
   const pos = partOfSpeech(card.lemma, reader);
   const langs = order(['en', reader]);
   const senses = card.senses
-    .map((sense, i) => {
+    .map((sense) => {
       // a sense with several Interslavic names (altana, altanka) lists them as its first row
       const shownLangs = isvNames(sense).length > 1 ? order(['isv', ...langs]) : langs;
       const words = translations(sense, shownLangs, LINE_BUDGET * 2, links, script).replace(/\n/g, ' · ');
-      return `[${i + 1}.](${entryUrl(sense, reader)}) ${words}`;
+      // the sense's id in the dictionary, linked to its entry, whose search takes it (id1313)
+      return `\`id\` [${senseId(sense)}](${entryUrl(sense, reader)}) · ${words}`;
     })
     .join('\n');
   const addition = card.lemma.addition ? ` ${standard(card.lemma.addition, script)}` : '';
