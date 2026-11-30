@@ -109,6 +109,9 @@ test('a toponym through a redirect, with and without an isv article', async () =
   const [czechia] = await search.find('Чешская Республика', 'ru');
   assert.equal(czechia.labels[0].words[0], 'Čehija');
   assert.equal(czechia.matched[0].how, 'redirect');
+  // Київ is the uk title and a ru and sr redirect: the title only
+  const [kyjiv] = search.wikipedia('Київ');
+  assert.deepEqual(kyjiv.matched, [{ lang: 'uk', word: 'Київ', how: 'exact' }]);
 });
 
 test('Wikipedia edge cases', async () => {

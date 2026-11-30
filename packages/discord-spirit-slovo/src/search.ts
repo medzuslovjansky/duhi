@@ -132,6 +132,8 @@ export class SqliteSearch implements Search {
       matched = matched.sort((a, b) => RANK[a.how] - RANK[b.how]).map((m) => ({ ...m, word: m.how === 'exact' ? labels.find((l) => l.lang === m.lang)!.words[0] : m.word }));
       // a whole title (Puchar UEFA) above one matched only without its bracket (Puchar UEFA (1977/1978))
       const whole = matched.some((m) => m.how !== 'exact' || fold(m.word, m.lang) === fold(query, m.lang));
+      // a title named so needs no redirect, nor its CC BY-SA: Київ is the Ukrainian title, not also a Russian redirect
+      if (matched.some((m) => m.how === 'exact')) matched = matched.filter((m) => m.how !== 'redirect');
       return { qid, whole, result: { id: `wd:Q${qid}`, source: 'wikipedia' as const, labels, matched, lemmas: [] } };
     });
     // the item known in more languages first (Albert Einstein, not einsteinium), then a whole title,
