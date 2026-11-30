@@ -4,7 +4,7 @@ import { bare, fold, LANGS, letters, type Lang } from './lang.ts';
 import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
 import { parseQuery, type Labels, type Lemma, type Match, type Result, type Search, type Sources, type WordCard } from './search.types.ts';
-import { rank, stemKeys } from './wiki-rank.ts';
+import { needsStems, rank, stemKeys, type Candidate } from './wiki-rank.ts';
 
 const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4, redirect: 5 };
 const MAX_RESULTS = 25;
@@ -125,17 +125,28 @@ export class SqliteSearch implements Search {
       }
     }
     const labels = new Map<number, Labels>();
-    const candidates = [...hits].map(([qid, matched]) => {
-      const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Lang; title: string }[];
-      const titles: Labels = rows
-        .sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang))
-        // each title is its own article
-        .map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
-      labels.set(qid, titles);
-      matched = matched.map((m) => ({ ...m, word: m.how === 'exact' ? titles.find((l) => l.lang === m.lang)!.words[0] : m.word }));
-      return { qid, known: titles.length, matched };
-    });
-    return rank(query, candidates).map(({ qid, matched }) => ({ id: `wd:Q${qid}`, source: 'wikipedia', labels: labels.get(qid)!, matched, lemmas: [] }));
+    const candidates = (): Candidate[] =>
+      [...hits].map(([qid, matched]) => {
+        const titles = labels.get(qid) ?? this.titles(qid);
+        labels.set(qid, titles);
+        matched = matched.map((m) => ({ ...m, word: m.how === 'exact' ? titles.find((l) => l.lang === m.lang)!.words[0] : m.word }));
+        return { qid, known: titles.length, titles: Object.fromEntries(titles.map((l) => [l.lang, l.words[0]])), matched };
+      });
+    // only redirects of lesser-known items are named so: the stems too, which may name a better-known one (Казани); also on the named path of find()
+    if (needsStems(candidates())) {
+      const named = new Set(hits.keys());
+      for (const [key, l] of stemKeys(query, lang)) {
+        const rows = this.prepare(`SELECT qid FROM wiki_stem WHERE key = ? AND lang = ? LIMIT ${ROWS}`).all(key, l) as { qid: number }[];
+        for (const { qid } of rows) if (!named.has(qid)) add(qid, { lang: l, word: query.trim(), how: 'stem' });
+      }
+    }
+    return rank(query, candidates()).map(({ qid, matched }) => ({ id: `wd:Q${qid}`, source: 'wikipedia', labels: labels.get(qid)!, matched, lemmas: [] }));
+  }
+
+  /** An item's titles in the bot's languages, each its own article. */
+  private titles(qid: number): Labels {
+    const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Lang; title: string }[];
+    return rows.sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang)).map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
   }
 
   async suggest(prefix: string, lang?: Lang): Promise<string[]> {

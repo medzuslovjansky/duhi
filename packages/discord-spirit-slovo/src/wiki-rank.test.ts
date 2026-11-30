@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Lang } from './lang.ts';
 import type { Match } from './search.types.ts';
-import { rank, stemKeys, titled, whole, type Candidate } from './wiki-rank.ts';
+import { declines, needsStems, rank, stemKeys, titled, whole, type Candidate } from './wiki-rank.ts';
 
 const m = (how: Match['how'], lang: Lang, word: string): Match => ({ lang, word, how });
-const c = (qid: number, known: number, ...matched: Match[]): Candidate => ({ qid, known, matched });
+const c = (qid: number, known: number, ...matched: Match[]): Candidate => ({ qid, known, matched, titles: {} });
+const titles = (candidate: Candidate, titles: Candidate['titles']): Candidate => ({ ...candidate, titles });
 const qids = (query: string, candidates: Candidate[]) => rank(query, candidates).map((x) => x.qid);
 
 test('the item known in more languages first: Albert Einstein, not einsteinium', () => {
@@ -43,4 +44,29 @@ test('stems only in the query script and of four letters or more: Казани i
   assert.ok(!langs.includes('pl'), 'a Latin-script language');
   assert.ok(!langs.includes('sr'), 'sr cuts it to kaz');
   assert.deepEqual(stemKeys('Казани', 'sr'), [['kaz', 'sr']], 'a named language keeps its stem whatever its length');
+});
+
+test('only redirects of lesser-known items named so: the stems are looked up too (Казани)', () => {
+  const pit = c(1, 5, m('redirect', 'sr', 'Казани'));
+  assert.equal(needsStems([pit]), true);
+  assert.equal(needsStems([c(2, 2, m('exact', 'ru', 'Pomhaj Bóh'))]), false, 'a title named so is what the query means');
+  assert.equal(needsStems([c(3, 7, m('redirect', 'ru', 'Пушкин'))]), false, 'a well-known item');
+  assert.equal(needsStems([]), false, 'nothing named so: the stem fallback, not this');
+});
+
+test('the query declined: another ending of letters, not a shorter stem nor another number', () => {
+  assert.equal(declines('Казани', 'Казань', 'ru'), true);
+  assert.equal(declines('Казани', 'Казань (аэропорт)', 'ru'), true, 'the bracket is not the title');
+  assert.equal(declines('алабаи', 'Алабама', 'ru'), false);
+  assert.equal(declines('Boeing 248', 'Boeing 247', 'pl'), false);
+});
+
+test('a stem hit beside items named so: only better known and the query declined', () => {
+  const pit = c(1, 5, m('redirect', 'sr', 'Казани'));
+  const kazan = titles(c(2, 13, m('stem', 'ru', 'Казани')), { ru: 'Казань' });
+  const alabama = titles(c(3, 12, m('stem', 'ru', 'алабаи')), { ru: 'Алабама' });
+  const station = titles(c(4, 5, m('stem', 'ru', 'Казани')), { ru: 'Казань-Пассажирская' });
+  assert.deepEqual(qids('Казани', [pit, kazan, station]), [2, 1], 'Kazan before the pit; the station is no better known');
+  assert.deepEqual(qids('алабаи', [c(1, 6, m('redirect', 'ru', 'алабаи')), alabama]), [1]);
+  assert.deepEqual(qids('Krakowie', [titles(c(5, 3, m('stem', 'pl', 'Krakowie')), {})]), [5], 'nothing named so: every stem hit stays');
 });

@@ -1,7 +1,7 @@
 // What the search keeps of the Wikipedia items it found, and in what order. Pure: search.ts gathers
 // the candidates from SQL and calls this. Each rule says what it protects against.
 
-import { fold, type Lang } from './lang.ts';
+import { bare, fold, type Lang } from './lang.ts';
 import { STEMMED, stemKey } from './stems.ts';
 import { WIKI_RESULTS, type Match } from './search.types.ts';
 
@@ -10,6 +10,8 @@ export type Candidate = {
   qid: number;
   /** languages with a title */
   known: number;
+  /** its title in each of those languages */
+  titles: Partial<Record<Lang, string>>;
   /** exact: `word` is that language's title; redirect and stem: `word` is the query */
   matched: Match[];
 };
@@ -35,6 +37,53 @@ export function stemKeys(query: string, lang?: Lang): [string, Lang][] {
   return keys;
 }
 
+/**
+ * Items known in fewer languages than this are, but for those with an Interslavic article, the ones
+ * the build left out before it kept every item of the dataset (it kept 7 of the bot's languages or more).
+ */
+export const WELL_KNOWN = 7;
+
+/**
+ * Only redirects of lesser-known items are named so: look the stems up too. A redirect is often a
+ * declined form, and one item's form can be another's: Казани is a Serbian redirect to the Kazani
+ * pit killings (5 languages), and Kazan (13) in the Russian genitive. A title named so is what the
+ * query means: Pomhaj Bóh, Jan Polański.
+ */
+export function needsStems(candidates: Candidate[]): boolean {
+  return candidates.length > 0 && candidates.every((c) => c.known < WELL_KNOWN && c.matched.every((m) => m.how === 'redirect'));
+}
+
+/** Letters at the end in which the query may differ from a title and still be that title, declined. */
+export const ENDING = 1;
+
+/**
+ * The query is the title with another ending of letters: Казани is Казань, declined. A stemmer cuts
+ * more than an ending (алабаи, a dog breed, would be Alabama; кеметару Egypt), and drops numbers
+ * (Boeing 248 would be the Boeing 247).
+ */
+export function declines(query: string, title: string, lang: Lang): boolean {
+  const q = fold(bare(query), lang);
+  const t = fold(bare(title), lang);
+  let same = 0;
+  while (same < q.length && q[same] === t[same]) same++;
+  const ending = /^\p{L}*$/u;
+  return Math.max(q.length, t.length) - same <= ENDING && ending.test(q.slice(same)) && ending.test(t.slice(same));
+}
+
+/**
+ * Beside items named so, an item found only by its stem stays only if it is known in more languages
+ * than each of them and its title in that language is the query declined: Kazan before the Kazani
+ * pit, and Trudla Malinkowa, typed in full, is not buried under whatever shares her stems.
+ */
+export function betterKnownStems(query: string, candidates: Candidate[]): Candidate[] {
+  const isNamed = (c: Candidate) => c.matched.some((m) => m.how !== 'stem');
+  const named = Math.max(0, ...candidates.filter(isNamed).map((c) => c.known));
+  if (!named) return candidates;
+  return candidates.filter(
+    (c) => isNamed(c) || (c.known > named && c.matched.some((m) => c.titles[m.lang] !== undefined && declines(query, c.titles[m.lang]!, m.lang))),
+  );
+}
+
 /** A title, then a stem, then a redirect: what the query names is a better match than what only points to it. */
 const HOW: Match['how'][] = ['exact', 'stem', 'redirect'];
 const how = (m: Match) => HOW.indexOf(m.how);
@@ -58,7 +107,7 @@ export function titled(matched: Match[]): Match[] {
  * then a title before a redirect.
  */
 export function rank(query: string, candidates: Candidate[]): Candidate[] {
-  return candidates
+  return betterKnownStems(query, candidates)
     .map((c) => {
       const matched = [...c.matched].sort((a, b) => how(a) - how(b));
       return { c: { ...c, matched: titled(matched) }, whole: whole(matched, query) };
