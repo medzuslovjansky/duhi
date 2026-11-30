@@ -43,7 +43,7 @@ Mariboru		wiki-titles:Q1010	sl locative
 Hamburgu		wiki-titles:Q1055	pl/cs locative
 Пловдиве		wiki-titles:Q459	ru locative
 Охрида		wiki-titles:Q1223508	ru genitive; Lake Ohrid, known in more languages, comes first	2
-Казани		wiki-isv:Казањ	ru genitive
+Казани		wiki-isv:Казањ	ru genitive; also a sr redirect to the Kazani pit (5 languages), which must not shadow Kazan
 Новосибирске		wiki-isv:Новосибирск	ru locative
 Пушкина		wiki-titles:Q7200	ru genitive of a redirect
 Достоевского	ru	wiki-isv:Фјодор Достојевскиј	ru genitive of a redirect
@@ -72,3 +72,6 @@ a		dictionary	single letter
 x		nothing	single letter, no wiki lookup
 xqzw		nothing	gibberish
 ?		nothing	folds to punctuation only
+Pomhaj Bóh		wiki-titles:Q164940	Sorbian anthem, ru/mk titles only (lesser-known)
+Trudla Malinkowa		wiki-titles:Q19364430	Sorbian writer, ru redirect only; stems do not bury her
+Jan Polański		wiki-titles:Q11718733	pl title only
