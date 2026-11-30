@@ -1,6 +1,6 @@
-import { label, partOfSpeech, UNREVIEWED } from '../labels.ts';
+import { label, NAMES, partOfSpeech, type LabelKey } from '../labels.ts';
 import type { Script } from '@interslavic/discord-lib-prefs';
-import { inScript, LANGS, standard, type Lang } from '../lang.ts';
+import { ENDONYMS, inScript, LANGS, standard, type Lang } from '../lang.ts';
 import { parseQuery, WIKI_RESULTS, type Lemma, type Result, type Sources, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
@@ -54,7 +54,7 @@ export interface ResultsContext {
   query: string;
   /** Language filter, if any. */
   lang?: Lang;
-  /** Reader's language, from the Discord client locale. */
+  /** The language of the interface and the reader's translations: theirs (/duh-slova, else the Discord client), Interslavic on a public copy. */
   reader?: Lang;
   /** A public copy: who shared it, by their name on the server; it has no share button. */
   sharedBy?: string;
@@ -62,7 +62,7 @@ export interface ResultsContext {
   sources?: Sources;
   /** Only when nothing was found: milliseconds the search took; the card then gives the entries searched. */
   took?: number;
-  /** Script of the Interslavic words: the reader's or the channel's; standard Latin by default. */
+  /** Script of the Interslavic words and interface: the reader's or the channel's; standard Latin by default. */
   script?: Script;
 }
 
@@ -127,7 +127,7 @@ const lemmaTitle = (lemma: Lemma, script?: Script) => lemmaName(lemma, script) +
  * by the row's id, so it survives the sheet being re-sorted (a row number would not).
  */
 export function entryUrl(result: Result, reader?: Lang): string {
-  return `https://interslavic-dictionary.com/?text=id${senseId(result)}&lang=isv-${reader ?? 'en'}`;
+  return `https://interslavic-dictionary.com/?text=id${senseId(result)}&lang=isv-${reader && reader !== 'isv' ? reader : 'en'}`;
 }
 
 /** A sense's id in the dictionary (1313 of steen:1313). */
@@ -135,7 +135,7 @@ const senseId = (result: Result) => result.id.replace(/^steen:/, '');
 
 /** With links the description is not cut: one too long breaks the limits, and the message goes without links. */
 function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
-  const pos = result.lemmas[0] ? partOfSpeech(result.lemmas[0], ctx.reader) : label('phrase', ctx.reader);
+  const pos = result.lemmas[0] ? partOfSpeech(result.lemmas[0], ctx.reader, ctx.script) : label('phrase', ctx.reader, ctx.script);
   const body = translations(result, order(), DESCRIPTION_BUDGET, links, ctx.script);
   const url = entryUrl(result, ctx.reader);
   // a blank line between the part of speech and the translations
@@ -158,14 +158,14 @@ function linkedOrPlain(build: (links: boolean) => Payload): Payload {
 function wordMenu(lemmas: Lemma[], reader?: Lang, script?: Script) {
   const options = lemmas
     .slice(0, LIMITS.selectOptions)
-    .map((l) => ({ label: cut(`${lemmaTitle(l, script)} (${partOfSpeech(l, reader)})`, LIMITS.optionLabel), value: l.key }));
+    .map((l) => ({ label: cut(`${lemmaTitle(l, script)} (${partOfSpeech(l, reader, script)})`, LIMITS.optionLabel), value: l.key }));
   return { type: 3, custom_id: 'slovo:word', options };
 }
 
 /** One word: a button to its forms, as the dictionary site names them; none when the word does not inflect. */
-function formsButton(lemma: Lemma, reader?: Lang) {
+function formsButton(lemma: Lemma, reader?: Lang, script?: Script) {
   if (!INFLECTED.has(lemma.upos) || /\s/.test(lemmaName(lemma))) return undefined;
-  const title = label(lemma.upos === 'VERB' || lemma.upos === 'AUX' ? 'conjugation' : 'declensions', reader);
+  const title = label(lemma.upos === 'VERB' || lemma.upos === 'AUX' ? 'conjugation' : 'declensions', reader, script);
   return { type: 2, style: 1, custom_id: `slovo:word:${lemma.key}`, label: cut(title, LIMITS.buttonLabel) };
 }
 
@@ -192,13 +192,24 @@ function wikiEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   return {
     color: WIKI_COLOR,
     description: links ? body : cut(body, LIMITS.description),
-    footer: { text: `Wikidata (CC0)${redirect ? ` · ${UNREVIEWED.redirect}: Wikipedia (CC BY-SA 4.0)` : ''}` },
+    footer: { text: `Wikidata (CC0)${redirect ? ` · ${label('redirect', ctx.reader, ctx.script)}: Wikipedia (CC BY-SA 4.0)` : ''}` },
   };
 }
 
-function shareButton(customId: string) {
+function shareButton(customId: string, text: string) {
   if (customId.length > LIMITS.customId) return undefined;
-  return { type: 2, style: 2, custom_id: customId, label: UNREVIEWED.showAll };
+  return { type: 2, style: 2, custom_id: customId, label: text };
+}
+
+/**
+ * The language of the interface, by endonym: picking one redraws the answer in it (index.ts keeps it as
+ * the reader's /duh-slova setting). The ID says what to redraw, as the share button's does.
+ */
+function langMenu(customId: string, reader?: Lang) {
+  if (customId.length > LIMITS.customId) return undefined;
+  // the globe on the current one, which the closed menu shows
+  const options = LANGS.map((l) => (l === (reader ?? 'isv') ? { label: ENDONYMS[l], value: l, emoji: { name: '🌐' }, default: true } : { label: ENDONYMS[l], value: l }));
+  return { type: 1 as const, components: [{ type: 3, custom_id: customId, options }] };
 }
 
 /**
@@ -215,9 +226,9 @@ function sourceLinks(sources?: Sources) {
   return {
     dictionaryUrl,
     wikiUrl,
-    dictionary: named(UNREVIEWED.dictionary, dictionaryUrl, dictionaryTag),
-    titles: named(UNREVIEWED.titles, wikiUrl, wikiTag),
-    redirects: named(UNREVIEWED.redirects, wikiUrl, wikiTag),
+    dictionary: named(NAMES.dictionary, dictionaryUrl, dictionaryTag),
+    titles: named(NAMES.titles, wikiUrl, wikiTag),
+    redirects: named(NAMES.redirects, wikiUrl, wikiTag),
   };
 }
 
@@ -233,12 +244,16 @@ function sourcesOf(results: Result[], sources?: Sources): string[] {
 }
 
 /** Where a query that found nothing was searched: the source its kde: names, else everywhere. */
-function searchedIn(query: string, sources?: Sources): string[] {
+function searchedIn(query: string, t: Labels, sources?: Sources): string[] {
   const { where } = parseQuery(query);
   const link = sourceLinks(sources);
   if (where === 'slovnik') return [link.dictionary];
-  return where === 'viki' ? [link.titles, link.redirects] : [UNREVIEWED.everywhere];
+  return where === 'viki' ? [link.titles, link.redirects] : [t('everywhere')];
 }
+
+/** Labels in one language and script. */
+type Labels = (key: LabelKey) => string;
+const labelsIn = (reader?: Lang, script?: Script): Labels => (key) => label(key, reader, script);
 
 /**
  * What someone typed (a query, their name), as code: neither a link, a mention nor Markdown in it works,
@@ -250,29 +265,30 @@ const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
 /** The first card of an answer: what was searched, where the answer comes from, who shared it; nothing found, how long it took. */
 function aboutEmbed(
-  title: string,
+  t: Labels,
+  title: LabelKey,
   { query: text, from, by, took, sources }: { query?: string; from: string[]; by?: string; took?: number; sources?: Sources },
 ): Embed {
   const { words: query, where } = parseQuery(text ?? '');
   const link = sourceLinks(sources);
   // nothing found: the entries of the sources searched
   const entries = took !== undefined && sources && [
-    where !== 'viki' ? `[${thousands(sources.dictionary.entries)}](${link.dictionaryUrl}) (${UNREVIEWED.inDictionary})` : undefined,
-    where !== 'slovnik' ? `[${thousands(sources.wikipedia.entries)}](${link.wikiUrl}) (${UNREVIEWED.inWikipedia})` : undefined,
+    where !== 'viki' ? `[${thousands(sources.dictionary.entries)}](${link.dictionaryUrl}) (${NAMES.inDictionary})` : undefined,
+    where !== 'slovnik' ? `[${thousands(sources.wikipedia.entries)}](${link.wikiUrl}) (${NAMES.inWikipedia})` : undefined,
   ];
   const rows = [
     // the words only, kde: is the row below
-    query ? `🔍 ${UNREVIEWED.what}: ${asCode(query)}` : undefined,
-    `📖 ${UNREVIEWED.where}: ${from.join(' · ')}`,
-    by ? `🕵️ ${UNREVIEWED.who}: ${asCode(by)}` : undefined,
+    query ? `🔍 ${t('what')}: ${asCode(query)}` : undefined,
+    `📖 ${t('where')}: ${from.join(' · ')}`,
+    by ? `🕵️ ${t('who')}: ${asCode(by)}` : undefined,
     // only the numbers are links: a footer would take none
-    took !== undefined ? `⏱️ ${UNREVIEWED.took}: ${Math.max(1, Math.round(took))} ms` : undefined,
-    entries ? `🗃️ ${UNREVIEWED.entries}: ${entries.filter((e) => e !== undefined).join(' + ')}` : undefined,
+    took !== undefined ? `⏱️ ${t('took')}: ${Math.max(1, Math.round(took))} ms` : undefined,
+    entries ? `🗃️ ${t('entries')}: ${entries.filter((e) => e !== undefined).join(' + ')}` : undefined,
   ];
-  return { color: ABOUT_COLOR, title, description: rows.filter((r) => r !== undefined).join('\n') };
+  return { color: ABOUT_COLOR, title: t(title), description: rows.filter((r) => r !== undefined).join('\n') };
 }
 
-const notFound = (reader?: Lang): Embed => ({ title: `😔 ${label('resultsNotFound', reader)}`, description: label('resultsNotFoundMessage', reader) });
+const notFound = (t: Labels): Embed => ({ title: `😔 ${t('resultsNotFound')}`, description: t('resultsNotFoundMessage') });
 
 /** Results of a query: dictionary results first, then Wikipedia items, if find() gave any. */
 export function resultsPayload(results: Result[], ctx: ResultsContext): Payload {
@@ -280,20 +296,22 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 }
 
 function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
-  const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
+  const t = labelsIn(ctx.reader, ctx.script);
+  const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`, t('showAll'));
+  const langRow = langMenu(`slovo:lang:${ctx.lang ?? ''}:${ctx.query}`, ctx.reader);
   if (results.length === 0) {
-    const about = aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: searchedIn(ctx.query, ctx.sources), by: ctx.sharedBy, took: ctx.took, sources: ctx.sources });
+    const about = aboutEmbed(t, 'results', { query: ctx.query, from: searchedIn(ctx.query, t, ctx.sources), by: ctx.sharedBy, took: ctx.took, sources: ctx.sources });
     return {
-      embeds: [about, notFound(ctx.reader)],
+      embeds: [about, notFound(t)],
       // a word the dictionary lacks can be shown to everyone too
-      components: share ? [{ type: 1, components: [share] }] : [],
+      components: [share && { type: 1 as const, components: [share] }, langRow].filter((row) => row !== undefined),
       allowed_mentions: { parse: [] },
     };
   }
   const dictionary = results.filter((r) => r.source === 'dictionary');
   const shown = dictionary.slice(0, RESULTS_SHOWN);
   // the card above first, so Wikipedia takes only the room it leaves
-  const embeds = [aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: sourcesOf(results, ctx.sources), by: ctx.sharedBy, sources: ctx.sources }), ...shown.map((r) => resultEmbed(r, ctx, links))];
+  const embeds = [aboutEmbed(t, 'results', { query: ctx.query, from: sourcesOf(results, ctx.sources), by: ctx.sharedBy, sources: ctx.sources }), ...shown.map((r) => resultEmbed(r, ctx, links))];
   // Wikipedia after the dictionary, as far as the message limits allow
   for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
     const embed = wikiEmbed(item, ctx, links);
@@ -307,11 +325,12 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
     .flatMap((r) => r.lemmas)
     .filter((l) => !seen.has(l.key) && seen.add(l.key) && `slovo:word:${l.key}`.length <= LIMITS.customId);
   // several words: a menu of them; one word: a button to its forms
-  const forms = lemmas.length === 1 ? formsButton(lemmas[0], ctx.reader) : undefined;
-  const article = lemmas.length === 1 && lemmas[0].wiki ? wikiButton(lemmas[0].wiki, UNREVIEWED.wikipedia) : undefined;
+  const forms = lemmas.length === 1 ? formsButton(lemmas[0], ctx.reader, ctx.script) : undefined;
+  const article = lemmas.length === 1 && lemmas[0].wiki ? wikiButton(lemmas[0].wiki, inScript(NAMES.wikipedia, ctx.script)) : undefined;
   if (lemmas.length > 1) components.push({ type: 1, components: [wordMenu(lemmas, ctx.reader, ctx.script)] });
   const buttons = [forms, article, share].filter((b) => b !== undefined);
   if (buttons.length) components.push({ type: 1, components: buttons });
+  if (langRow) components.push(langRow);
   return { embeds, components, allowed_mentions: { parse: [] } };
 }
 
@@ -330,8 +349,10 @@ export function wordPayload(card: WordCard, ctx: WordContext = {}): Payload {
 }
 
 function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: WordContext, links: boolean): Payload {
-  const pos = partOfSpeech(card.lemma, reader);
-  const langs = order(['en', reader]);
+  const t = labelsIn(reader, script);
+  const pos = partOfSpeech(card.lemma, reader, script);
+  // English and the reader's language; the Interslavic names are the title, or the first row below
+  const langs = order(['en', reader === 'isv' ? undefined : reader]);
   const senses = card.senses
     .map((sense) => {
       // a sense with several Interslavic names (altana, altanka) lists them as its first row
@@ -353,14 +374,15 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: Word
     inline: false,
   }));
   if (used.size) {
-    const notes = [...used].map(([mark, stars]) => `${stars.replace(/\*/g, '\\*')} ${footnote(mark, reader)}`);
+    const notes = [...used].map(([mark, stars]) => `${stars.replace(/\*/g, '\\*')} ${footnote(mark, reader, script)}`);
     fields.push({ name: '​', value: notes.join('\n'), inline: false });
   }
 
-  const share = sharedBy !== undefined ? undefined : shareButton(`slovo:share-word:${card.lemma.key}`);
-  const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, UNREVIEWED.wikipedia) : undefined;
+  const share = sharedBy !== undefined ? undefined : shareButton(`slovo:share-word:${card.lemma.key}`, t('showAll'));
+  const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, inScript(NAMES.wikipedia, script)) : undefined;
   const buttons = [article, share].filter((b) => b !== undefined);
-  const about = sharedBy !== undefined ? [aboutEmbed(UNREVIEWED.wordCard, { from: [sourceLinks(sources).dictionary], by: sharedBy })] : [];
+  const langRow = langMenu(`slovo:lang-word:${card.lemma.key}`, reader);
+  const about = sharedBy !== undefined ? [aboutEmbed(t, 'wordCard', { from: [sourceLinks(sources).dictionary], by: sharedBy })] : [];
   return {
     embeds: [
       ...about,
@@ -372,7 +394,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: Word
         fields,
       },
     ],
-    components: buttons.length ? [{ type: 1, components: buttons }] : [],
+    components: [buttons.length ? { type: 1 as const, components: buttons } : undefined, langRow].filter((row) => row !== undefined),
     allowed_mentions: { parse: [] },
   };
 }

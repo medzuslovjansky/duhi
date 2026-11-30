@@ -68,7 +68,7 @@ test('Wikipedia messages', async (t) => {
 
 test('only Wikipedia found it: said so, labelled and attributed', async () => {
   const payload = resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'pl' });
-  assert.equal(payload.embeds[0].title, 'Rezultaty gledanja', 'not "nothing found, try another word"');
+  assert.equal(payload.embeds[0].title, 'Wyniki wyszukiwania', 'not "nothing found, try another word"');
   assert.notEqual(payload.embeds[1].color, undefined, 'not coloured like a dictionary entry');
   assert.equal(payload.embeds[1].title, undefined, 'no title: the names are the rows, the Wikidata item the first');
   assert.match(payload.embeds[1].footer!.text, /^Wikidata \(CC0\).*CC BY-SA 4\.0/, 'a redirect is CC BY-SA');
@@ -164,7 +164,7 @@ test('cases come in the order of the reader\'s grammar', async () => {
 
 test('a result card: the Interslavic names as a row of their own, then the dictionary\'s column order', async () => {
   const payload = resultsPayload(await search.find('voda'), { query: 'voda', lang: 'pl', reader: 'pl' });
-  assert.equal(payload.embeds[0].title, 'Rezultaty gledanja');
+  assert.equal(payload.embeds[0].title, 'Wyniki wyszukiwania');
   const rows = payload.embeds[1].description!.split('\n').slice(2).map((row) => row.match(/^`(\w+)`/)?.[1]);
   assert.deepEqual(rows.slice(0, 3), ['isv', 'en', 'ru']);
 });

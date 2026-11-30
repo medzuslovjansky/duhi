@@ -4,8 +4,8 @@ exports[`Wikipedia messages 1`] = `
     "embeds": [
       {
         "color": 5132376,
-        "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`Kraków\`\\n📖 Kde: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
+        "title": "Результаты поиска",
+        "description": "🔍 Что: \`Kraków\`\\n📖 Где: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
       },
       {
         "color": 10660273,
@@ -23,7 +23,74 @@ exports[`Wikipedia messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share::Kraków",
-            "label": "Pokaži vsim"
+            "label": "Показать всем"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang::Kraków",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl"
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -36,8 +103,8 @@ exports[`Wikipedia messages 1`] = `
     "embeds": [
       {
         "color": 5132376,
-        "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`Gdańsk\`\\n📖 Kde: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
+        "title": "Результаты поиска",
+        "description": "🔍 Что: \`Gdańsk\`\\n📖 Где: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
       },
       {
         "color": 10660273,
@@ -55,7 +122,74 @@ exports[`Wikipedia messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share::Gdańsk",
-            "label": "Pokaži vsim"
+            "label": "Показать всем"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang::Gdańsk",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl"
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -68,14 +202,14 @@ exports[`Wikipedia messages 1`] = `
     "embeds": [
       {
         "color": 5132376,
-        "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`Данциг\`\\n📖 Kde: [Wiki Redirects](https://huggingface.co/datasets/interslavic/wiki-titles)"
+        "title": "Результаты поиска",
+        "description": "🔍 Что: \`Данциг\`\\n📖 Где: [Wiki Redirects](https://huggingface.co/datasets/interslavic/wiki-titles)"
       },
       {
         "color": 10660273,
         "description": "\`id\` [Q1792](https://www.wikidata.org/wiki/Q1792)\\n\`en\` [Gdańsk](https://en.wikipedia.org/wiki/Gdańsk)\\n\`ru\` [Гданьск](https://ru.wikipedia.org/wiki/Гданьск)\\n\`be\` [Гданьск](https://be.wikipedia.org/wiki/Гданьск)\\n\`uk\` [Гданськ](https://uk.wikipedia.org/wiki/Гданськ)\\n\`pl\` [Gdańsk](https://pl.wikipedia.org/wiki/Gdańsk)\\n\`cs\` [Gdaňsk](https://cs.wikipedia.org/wiki/Gdaňsk)\\n\`sk\` [Gdansk](https://sk.wikipedia.org/wiki/Gdansk)\\n\`sl\` [Gdansk](https://sl.wikipedia.org/wiki/Gdansk)\\n\`hr\` [Gdanjsk](https://hr.wikipedia.org/wiki/Gdanjsk)\\n\`sr\` [Гдањск](https://sr.wikipedia.org/wiki/Гдањск)\\n\`mk\` [Гдањск](https://mk.wikipedia.org/wiki/Гдањск)\\n\`bg\` [Гданск](https://bg.wikipedia.org/wiki/Гданск)",
         "footer": {
-          "text": "Wikidata (CC0) · redirekt: Wikipedia (CC BY-SA 4.0)"
+          "text": "Wikidata (CC0) · перенаправление: Wikipedia (CC BY-SA 4.0)"
         }
       }
     ],
@@ -87,7 +221,74 @@ exports[`Wikipedia messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share::Данциг",
-            "label": "Pokaži vsim"
+            "label": "Показать всем"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang::Данциг",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl"
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -100,8 +301,8 @@ exports[`Wikipedia messages 1`] = `
     "embeds": [
       {
         "color": 5132376,
-        "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`Mars\`\\n📖 Kde: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
+        "title": "Результаты поиска",
+        "description": "🔍 Что: \`Mars\`\\n📖 Где: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles)"
       },
       {
         "color": 10660273,
@@ -126,7 +327,74 @@ exports[`Wikipedia messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share::Mars",
-            "label": "Pokaži vsim"
+            "label": "Показать всем"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang::Mars",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl"
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -169,7 +437,74 @@ exports[`Wikipedia messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share-word:kniga|NOUN",
-            "label": "Pokaži vsim"
+            "label": "Pokaż wszystkim"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang-word:kniga|NOUN",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru"
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -187,8 +522,8 @@ exports[`messages 1`] = `
     "embeds": [
       {
         "color": 5132376,
-        "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`вода\`\\n📖 Kde: [Interslavic Dictionary](https://interslavic-dictionary.com)"
+        "title": "Результаты поиска",
+        "description": "🔍 Что: \`вода\`\\n📖 Где: [Interslavic Dictionary](https://interslavic-dictionary.com)"
       },
       {
         "title": "voda",
@@ -210,7 +545,74 @@ exports[`messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share::вода",
-            "label": "Pokaži vsim"
+            "label": "Показать всем"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang::вода",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl"
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -223,8 +625,8 @@ exports[`messages 1`] = `
     "embeds": [
       {
         "color": 5132376,
-        "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`spasti\`\\n📖 Kde: [Interslavic Dictionary](https://interslavic-dictionary.com)"
+        "title": "Результаты поиска",
+        "description": "🔍 Что: \`spasti\`\\n📖 Где: [Interslavic Dictionary](https://interslavic-dictionary.com)"
       },
       {
         "title": "spasti¹",
@@ -264,7 +666,74 @@ exports[`messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share::spasti",
-            "label": "Pokaži vsim"
+            "label": "Показать всем"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang::spasti",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl"
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -277,8 +746,8 @@ exports[`messages 1`] = `
     "embeds": [
       {
         "color": 5132376,
-        "title": "Rezultaty gledanja",
-        "description": "🔍 Čto: \`xqzw\`\\n📖 Kde: Vsekde"
+        "title": "Результаты поиска",
+        "description": "🔍 Что: \`xqzw\`\\n📖 Где: Везде"
       },
       {
         "title": "😔 Ничего не найдено",
@@ -293,7 +762,74 @@ exports[`messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share::xqzw",
-            "label": "Pokaži vsim"
+            "label": "Показать всем"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang::xqzw",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl"
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -321,7 +857,7 @@ exports[`messages 1`] = `
           },
           {
             "name": "​",
-            "value": "\\\\* atematična forma",
+            "value": "\\\\* forma atematyczna",
             "inline": false
           }
         ]
@@ -335,7 +871,74 @@ exports[`messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share-word:kamenj|NOUN",
-            "label": "Pokaži vsim"
+            "label": "Pokaż wszystkim"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang-word:kamenj|NOUN",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru"
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -373,7 +976,7 @@ exports[`messages 1`] = `
           },
           {
             "name": "​",
-            "value": "\\\\* atematična forma",
+            "value": "\\\\* forma atematyczna",
             "inline": false
           }
         ]
@@ -387,7 +990,74 @@ exports[`messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share-word:pisati|VERB",
-            "label": "Pokaži vsim"
+            "label": "Pokaż wszystkim"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang-word:pisati|VERB",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru"
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -425,7 +1095,7 @@ exports[`messages 1`] = `
           },
           {
             "name": "​",
-            "value": "\\\\* kratka forma\\n\\\\*\\\\* żywotny",
+            "value": "\\\\* forma krótka\\n\\\\*\\\\* żywotny",
             "inline": false
           }
         ]
@@ -439,7 +1109,74 @@ exports[`messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share-word:dobry|ADJ",
-            "label": "Pokaži vsim"
+            "label": "Pokaż wszystkim"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang-word:dobry|ADJ",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru"
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }
@@ -462,7 +1199,7 @@ exports[`messages 1`] = `
           },
           {
             "name": "​",
-            "value": "\\\\* kratka forma",
+            "value": "\\\\* forma krótka",
             "inline": false
           }
         ]
@@ -476,7 +1213,74 @@ exports[`messages 1`] = `
             "type": 2,
             "style": 2,
             "custom_id": "slovo:share-word:on|PRON",
-            "label": "Pokaži vsim"
+            "label": "Pokaż wszystkim"
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 3,
+            "custom_id": "slovo:lang-word:on|PRON",
+            "options": [
+              {
+                "label": "Medžuslovjansky",
+                "value": "isv"
+              },
+              {
+                "label": "English",
+                "value": "en"
+              },
+              {
+                "label": "Русский",
+                "value": "ru"
+              },
+              {
+                "label": "Беларуская",
+                "value": "be"
+              },
+              {
+                "label": "Українська",
+                "value": "uk"
+              },
+              {
+                "label": "Polski",
+                "value": "pl",
+                "emoji": {
+                  "name": "🌐"
+                },
+                "default": true
+              },
+              {
+                "label": "Čeština",
+                "value": "cs"
+              },
+              {
+                "label": "Slovenčina",
+                "value": "sk"
+              },
+              {
+                "label": "Slovenščina",
+                "value": "sl"
+              },
+              {
+                "label": "Hrvatski",
+                "value": "hr"
+              },
+              {
+                "label": "Српски",
+                "value": "sr"
+              },
+              {
+                "label": "Македонски",
+                "value": "mk"
+              },
+              {
+                "label": "Български",
+                "value": "bg"
+              }
+            ]
           }
         ]
       }

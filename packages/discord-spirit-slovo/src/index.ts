@@ -26,7 +26,7 @@ const PANEL: PanelOptions = {
   ].join('\n'),
   revision: revisionEmbed(process.env.GIT_SHA, process.env.GIT_COMMIT_TIME, process.env.CI_RUN_URL),
   links: { terms: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-slovo/TERMS.md', privacy: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-slovo/PRIVACY.md' },
-  langs: LANGS.filter((l) => l !== 'isv').map((l) => ({ value: l, label: ENDONYMS[l] })),
+  langs: LANGS.map((l) => ({ value: l, label: ENDONYMS[l] })),
 };
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -105,6 +105,14 @@ client.on('interactionCreate', async (interaction) => {
   try {
     const reaction = await handle(event, search);
     if (reaction.kind === 'choices' && interaction.isAutocomplete()) await interaction.respond(reaction.choices);
+    if (reaction.kind === 'redraw' && interaction.isStringSelectMenu()) {
+      // the language picked stays the person's own, as if set in /duh-slova
+      if (who) quietly('saving the language', () => prefs.setUser(who.userId, 'slovo', { lang: reaction.reader }));
+      // a public copy stays as it is for everyone: the picker gets their own
+      if (interaction.message.flags.has(MessageFlags.Ephemeral)) await interaction.update(reaction.payload);
+      else await interaction.reply({ ...reaction.payload, flags: MessageFlags.Ephemeral });
+      return;
+    }
     // the bot posts with its own rights: a public copy only where the presser may post now (rights taken
     // away since the answer, a timeout, a thread); the rights come with the press
     const right = interaction.channel?.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages;

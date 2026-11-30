@@ -1,45 +1,52 @@
+import type { Script } from '@interslavic/discord-lib-prefs';
 import { standard, type Lang } from './lang.ts';
 import type { Lemma } from './search.types.ts';
 import siteLabels from './site-labels.json' with { type: 'json' };
 
-export type LabelKey = keyof typeof siteLabels;
+export type LabelKey = keyof typeof siteLabels | keyof typeof UNREVIEWED;
 
 /**
- * A label from the dictionary site (scripts/vendor-site-labels.ts), in the reader's
- * language when the site has it, otherwise in Interslavic standard Latin.
+ * A label in the reader's language: the dictionary site's (scripts/vendor-site-labels.ts), else the bot's
+ * own below; in Interslavic when there is no reader or no translation, in the reader's script.
  */
-export function label(key: LabelKey, lang?: Lang): string {
-  const entry = siteLabels[key] as Partial<Record<Lang, string>>;
+export function label(key: LabelKey, lang?: Lang, script?: Script): string {
+  const entry: Partial<Record<Lang, string>> = key in UNREVIEWED ? UNREVIEWED[key as keyof typeof UNREVIEWED] : siteLabels[key as keyof typeof siteLabels];
   const text = (lang && lang !== 'isv' && entry[lang]) || undefined;
-  return text ?? standard(entry.isv!);
+  return text ?? standard(entry.isv!, script);
 }
 
-/** Labels the dictionary site lacks: the bot's own wording, pending review. */
+/**
+ * Labels the dictionary site lacks: the bot's own wording, pending review. The Interslavic is the owner's;
+ * every other language is a machine translation, to be checked by its speakers.
+ */
 export const UNREVIEWED = {
   /** Footnotes for the kinds of variant forms (Variant=Athematic, Short, Long), the owner's wording. */
-  athematic: 'atematična forma',
-  long: 'dolga forma',
+  athematic: { isv: 'atematična forma', en: 'athematic form', ru: 'атематическая форма', be: 'атэматычная форма', uk: 'атематична форма', pl: 'forma atematyczna', cs: 'atematický tvar', sk: 'atematický tvar', sl: 'atematska oblika', hr: 'atematski oblik', sr: 'атематски облик', mk: 'атематска форма', bg: 'атематична форма' },
+  long: { isv: 'dolga forma', en: 'long form', ru: 'длинная форма', be: 'доўгая форма', uk: 'довга форма', pl: 'forma długa', cs: 'dlouhý tvar', sk: 'dlhý tvar', sl: 'dolga oblika', hr: 'dugi oblik', sr: 'дуги облик', mk: 'долга форма', bg: 'дълга форма' },
   /** Footnote of an adjective's short form (dobr*); from kråtky + forma in the dictionary. */
-  shortForm: 'kratka forma',
-  /** Button that posts an answer to the channel, in every client language. */
-  showAll: 'Pokaži vsim',
+  shortForm: { isv: 'kratka forma', en: 'short form', ru: 'краткая форма', be: 'кароткая форма', uk: 'коротка форма', pl: 'forma krótka', cs: 'krátký tvar', sk: 'krátky tvar', sl: 'kratka oblika', hr: 'kratki oblik', sr: 'кратки облик', mk: 'кратка форма', bg: 'кратка форма' },
+  /** Button that posts an answer to the channel. */
+  showAll: { isv: 'Pokaži vsim', en: 'Show everyone', ru: 'Показать всем', be: 'Паказаць усім', uk: 'Показати всім', pl: 'Pokaż wszystkim', cs: 'Ukázat všem', sk: 'Ukázať všetkým', sl: 'Pokaži vsem', hr: 'Pokaži svima', sr: 'Прикажи свима', mk: 'Покажи им на сите', bg: 'Покажи на всички' },
   /** Title of the card above the results, and above a shared word card; its rows: what was searched, where the answer comes from, who shared it. */
-  results: 'Rezultaty gledanja',
-  wordCard: 'Karta slova',
-  what: 'Čto',
-  where: 'Kde',
-  who: 'Kto',
+  results: { isv: 'Rezultaty gledanja', en: 'Search results', ru: 'Результаты поиска', be: 'Вынікі пошуку', uk: 'Результати пошуку', pl: 'Wyniki wyszukiwania', cs: 'Výsledky hledání', sk: 'Výsledky hľadania', sl: 'Rezultati iskanja', hr: 'Rezultati pretrage', sr: 'Резултати претраге', mk: 'Резултати од пребарувањето', bg: 'Резултати от търсенето' },
+  wordCard: { isv: 'Karta slova', en: 'Word card', ru: 'Карточка слова', be: 'Картка слова', uk: 'Картка слова', pl: 'Karta słowa', cs: 'Karta slova', sk: 'Karta slova', sl: 'Kartica besede', hr: 'Kartica riječi', sr: 'Картица речи', mk: 'Картичка на зборот', bg: 'Карта на думата' },
+  what: { isv: 'Čto', en: 'What', ru: 'Что', be: 'Што', uk: 'Що', pl: 'Co', cs: 'Co', sk: 'Čo', sl: 'Kaj', hr: 'Što', sr: 'Шта', mk: 'Што', bg: 'Какво' },
+  where: { isv: 'Kde', en: 'Where', ru: 'Где', be: 'Дзе', uk: 'Де', pl: 'Gdzie', cs: 'Kde', sk: 'Kde', sl: 'Kje', hr: 'Gdje', sr: 'Где', mk: 'Каде', bg: 'Къде' },
+  who: { isv: 'Kto', en: 'Who', ru: 'Кто', be: 'Хто', uk: 'Хто', pl: 'Kto', cs: 'Kdo', sk: 'Kto', sl: 'Kdo', hr: 'Tko', sr: 'Ко', mk: 'Кој', bg: 'Кой' },
   /** Nothing found: where it was searched, how long it took, among how many entries of each source. */
-  everywhere: 'Vsekde',
-  took: 'Čas',
-  entries: 'Člankov',
+  everywhere: { isv: 'Vsekde', en: 'Everywhere', ru: 'Везде', be: 'Усюды', uk: 'Скрізь', pl: 'Wszędzie', cs: 'Všude', sk: 'Všade', sl: 'Povsod', hr: 'Svugdje', sr: 'Свуда', mk: 'Насекаде', bg: 'Навсякъде' },
+  took: { isv: 'Čas', en: 'Time', ru: 'Время', be: 'Час', uk: 'Час', pl: 'Czas', cs: 'Čas', sk: 'Čas', sl: 'Čas', hr: 'Vrijeme', sr: 'Време', mk: 'Време', bg: 'Време' },
+  entries: { isv: 'Člankov', en: 'Entries', ru: 'Статей', be: 'Артыкулаў', uk: 'Статей', pl: 'Haseł', cs: 'Hesel', sk: 'Hesiel', sl: 'Gesel', hr: 'Natuknica', sr: 'Одредница', mk: 'Одредници', bg: 'Статии' },
+  /** A name Wikipedia redirects to the article. */
+  redirect: { isv: 'redirekt', en: 'redirect', ru: 'перенаправление', be: 'перанакіраванне', uk: 'перенаправлення', pl: 'przekierowanie', cs: 'přesměrování', sk: 'presmerovanie', sl: 'preusmeritev', hr: 'preusmjeravanje', sr: 'преусмерење', mk: 'пренасочување', bg: 'пренасочване' },
+} as const;
+
+/** Names, not translated: the sources an answer comes from, and the Interslavic Wikipedia, which the bot links to. */
+export const NAMES = {
   inDictionary: 'Dictionary',
   inWikipedia: 'Wikipedia',
   /** Marks what comes from Wikipedia, not the dictionary: the name of isv.wikipedia.org. */
   wikipedia: 'Vikipedija',
-  /** A name Wikipedia redirects to the article. */
-  redirect: 'redirekt',
-  /** The sources the card above the results names. */
   dictionary: 'Interslavic Dictionary',
   titles: 'Wiki Titles',
   redirects: 'Wiki Redirects',
@@ -62,29 +69,29 @@ const POS: Record<string, LabelKey> = {
 };
 
 /** 'imennik, žensky rod' from the lemma's tags, the way the dictionary site composes it. */
-export function partOfSpeech(lemma: Pick<Lemma, 'upos' | 'xpos'>, lang?: Lang): string {
+export function partOfSpeech(lemma: Pick<Lemma, 'upos' | 'xpos'>, lang?: Lang, script?: Script): string {
   const { xpos } = lemma;
-  if (xpos === 'phrase' || !lemma.upos) return label('phrase', lang);
-  if (/^prefix/.test(xpos)) return label('prefix', lang);
-  if (/^suffix/.test(xpos)) return label('suffix', lang);
+  if (xpos === 'phrase' || !lemma.upos) return label('phrase', lang, script);
+  if (/^prefix/.test(xpos)) return label('prefix', lang, script);
+  if (/^suffix/.test(xpos)) return label('suffix', lang, script);
 
   const head = POS[lemma.upos];
   if (!head) return xpos;
-  const parts: string[] = [label(head, lang)];
+  const parts: string[] = [label(head, lang, script)];
 
   if (head === 'noun') {
-    if (/^m\.\s*\/\s*f\./.test(xpos)) parts.push(label('noun-masculineOrFeminine', lang));
-    else if (/^m\./.test(xpos)) parts.push(label('noun-masculine', lang));
-    else if (/^f\./.test(xpos)) parts.push(label('noun-feminine', lang));
-    else if (/^n\./.test(xpos)) parts.push(label('noun-neuter', lang));
-    if (/\banim\./.test(xpos)) parts.push(label('masculineAnimate', lang));
-    if (/\bpl\./.test(xpos)) parts.push(label('noun-plural', lang));
-    if (/\bsg\./.test(xpos)) parts.push(label('noun-singular', lang));
+    if (/^m\.\s*\/\s*f\./.test(xpos)) parts.push(label('noun-masculineOrFeminine', lang, script));
+    else if (/^m\./.test(xpos)) parts.push(label('noun-masculine', lang, script));
+    else if (/^f\./.test(xpos)) parts.push(label('noun-feminine', lang, script));
+    else if (/^n\./.test(xpos)) parts.push(label('noun-neuter', lang, script));
+    if (/\banim\./.test(xpos)) parts.push(label('masculineAnimate', lang, script));
+    if (/\bpl\./.test(xpos)) parts.push(label('noun-plural', lang, script));
+    if (/\bsg\./.test(xpos)) parts.push(label('noun-singular', lang, script));
   }
   if (head === 'verb') {
-    if (/\bipf\.\s*\/\s*pf\./.test(xpos)) parts.push(label('verb-imperfectiveOrPerfective', lang));
-    else if (/\bipf\./.test(xpos)) parts.push(label('verb-imperfective', lang));
-    else if (/\bpf\./.test(xpos)) parts.push(label('verb-perfective', lang));
+    if (/\bipf\.\s*\/\s*pf\./.test(xpos)) parts.push(label('verb-imperfectiveOrPerfective', lang, script));
+    else if (/\bipf\./.test(xpos)) parts.push(label('verb-imperfective', lang, script));
+    else if (/\bpf\./.test(xpos)) parts.push(label('verb-perfective', lang, script));
   }
   return parts.join(', ');
 }

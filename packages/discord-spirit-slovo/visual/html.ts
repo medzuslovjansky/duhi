@@ -23,6 +23,13 @@ function markdown(text: string): string {
     .join('');
 }
 
+type Option = { label: string; emoji?: { name: string }; default?: boolean };
+/** A menu with a picked option shows it, as Discord does, instead of the placeholder. */
+const selected = (options: Option[]) => {
+  const picked = options.find((o) => o.default);
+  return picked ? ` placeholder="${escape(`${picked.emoji ? `${picked.emoji.name} ` : ''}${picked.label}`)}"` : '';
+};
+
 export function html(payload: Payload, script: string, ephemeral = true): string {
   const embeds = payload.embeds
     .map(
@@ -55,7 +62,7 @@ export function html(payload: Payload, script: string, ephemeral = true): string
               ? `<discord-button url="${escape(String(c.url))}">${escape(String(c.label))}</discord-button>`
               : c.type === 2
               ? `<discord-button type="secondary">${escape(String(c.label))}</discord-button>`
-              : `<discord-string-select-menu>${(c.options as { label: string }[])
+              : `<discord-string-select-menu${selected(c.options as Option[])}>${(c.options as Option[])
                   .map((o) => `<discord-string-select-menu-option label="${escape(o.label)}"></discord-string-select-menu-option>`)
                   .join('')}</discord-string-select-menu>`,
           )

@@ -15,7 +15,11 @@ Both datasets are read at the tag pinned in `datasets.json`, with the sha256 of 
 
 `src/__fixtures__/wiki-redirects-sample.tsv` is under CC BY-SA 4.0, `wiki-titles-sample.tsv` under CC0.
 
-`node scripts/vendor-site-labels.ts <data.json>` refreshes the labels. The few the site lacks are in `UNREVIEWED` in `src/labels.ts`. A leading `!` or `#` in a translation cell marks an unchecked machine translation; the bot shows it in italics.
+`node scripts/vendor-site-labels.ts <data.json>` refreshes the labels. The few the site lacks are in `UNREVIEWED` in `src/labels.ts`: the Interslavic is the owner's, the other languages are machine translations awaiting review. A leading `!` or `#` in a translation cell marks an unchecked machine translation; the bot shows it in italics.
+
+## Which language the interface is in
+
+An answer only the asker sees is in their language (`/duh-slova`, else their Discord client's, else Interslavic) and their script. A public copy is in Interslavic in the channel's script. Every answer has a language menu: on a private answer, picking a language redraws it in place; on a public copy, it sends the picker a private copy in that language. Either way, the picked language becomes the picker's `/duh-slova` language.
 
 ## How a lookup works
 
