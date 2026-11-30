@@ -42,7 +42,8 @@ const publicly = (payload: Payload): Reaction => ({ kind: 'reply', ephemeral: fa
  * in the channel's script, as everyone there reads it.
  */
 export async function handle(event: BotEvent, search: Search): Promise<Reaction> {
-  const reader = 'locale' in event ? (lang(event.reader) ?? langOfLocale(event.locale)) : undefined;
+  // a client in a language the bot does not have reads English
+  const reader = 'locale' in event ? (lang(event.reader) ?? langOfLocale(event.locale) ?? 'en') : undefined;
   // an answer only the person sees is in their script; one for everyone, in the channel's
   const script = 'locale' in event ? (event.script ?? event.channelScript) : undefined;
   const channelScript = 'locale' in event ? event.channelScript : undefined;

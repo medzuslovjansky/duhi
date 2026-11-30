@@ -41,7 +41,7 @@ export const UNREVIEWED = {
   redirect: { isv: 'redirekt', en: 'redirect', ru: 'перенаправление', be: 'перанакіраванне', uk: 'перенаправлення', pl: 'przekierowanie', cs: 'přesměrování', sk: 'presmerovanie', sl: 'preusmeritev', hr: 'preusmjeravanje', sr: 'преусмерење', mk: 'пренасочување', bg: 'пренасочване' },
 } as const;
 
-/** Names, not translated: the sources an answer comes from, and the Interslavic Wikipedia, which the bot links to. */
+/** Names, neither translated nor transliterated: the sources an answer comes from, and the Interslavic Wikipedia, which the bot links to. */
 export const NAMES = {
   inDictionary: 'Dictionary',
   inWikipedia: 'Wikipedia',
