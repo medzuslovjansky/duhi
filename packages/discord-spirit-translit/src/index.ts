@@ -57,7 +57,7 @@ const COMMANDS = [
     ],
   },
   // in a message's menu, under Apps: someone else's message in your script
-  { type: 3, name: 'Transliterovati', ...SCOPE },
+  { type: 3, ...named('Transliterovati'), ...SCOPE },
 ];
 
 const PANEL: PanelOptions = {
