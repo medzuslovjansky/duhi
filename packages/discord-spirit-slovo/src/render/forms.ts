@@ -153,14 +153,9 @@ export function formTables(tokens: Token[], upos: string, lang?: Lang, used: Mar
         { key: 'singular', when: { Number: 'Sing' } },
         { key: 'plural', when: { Number: 'Plur' } },
       ];
-  // adjectives: the positive degree; the short form (dobr) goes under the tables, not into a cell
+  // adjectives: the positive degree; the short form (dobr) in its cell, the nominative, with a footnote
   const positive = tokens.filter((t) => !feats(t).Degree || feats(t).Degree === 'Pos');
-  const short = upos === 'ADJ' ? positive.filter((t) => feats(t).Variant === 'Short') : [];
-  const tables = caseTables(positive.filter((t) => !short.includes(t)), columns, used, lang, script);
-  if (short.length) {
-    tables.push({ title: UNREVIEWED.shortForm, header: [], rows: [[[...new Set(short.map((t) => standard(t.form, script)))].join(', ')]] });
-  }
-  return tables;
+  return caseTables(positive, columns, used, lang, script);
 }
 
 /** Monospace text, columns padded to the widest cell. */

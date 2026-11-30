@@ -370,7 +370,7 @@ exports[`messages 1`] = `
         "fields": [
           {
             "name": "rodzaj męski",
-            "value": "\`\`\`\\nMian.  dobry\\nDop.   dobrogo\\nCel.   dobromu\\nBier.  dobrogo/dobry\\nNarz.  dobrym\\nMiej.  dobrom\\n\`\`\`",
+            "value": "\`\`\`\\nMian.  dobry/dobr*\\nDop.   dobrogo\\nCel.   dobromu\\nBier.  dobrogo/dobry\\nNarz.  dobrym\\nMiej.  dobrom\\n\`\`\`",
             "inline": false
           },
           {
@@ -389,8 +389,8 @@ exports[`messages 1`] = `
             "inline": false
           },
           {
-            "name": "kratka forma",
-            "value": "\`\`\`\\ndobr\\n\`\`\`",
+            "name": "​",
+            "value": "\\\\* kratka forma",
             "inline": false
           }
         ]
