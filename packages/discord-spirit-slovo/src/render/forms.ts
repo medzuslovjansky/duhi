@@ -58,38 +58,46 @@ const fits = (token: Token, when: Feats) =>
   Object.entries(when).every(([k, v]) => (k === 'Number' ? number(feats(token).Number) : feats(token)[k]) === v);
 
 /** Kinds of variant forms (CoNLL-U `Variant`) and the footnote that explains each. */
-export const VARIANTS = {
+const VARIANTS = {
   Athematic: UNREVIEWED.athematic,
   Short: UNREVIEWED.shortForm,
   Long: UNREVIEWED.long,
 } as const;
-export type Variant = keyof typeof VARIANTS;
+type Variant = keyof typeof VARIANTS;
+/** What a form is marked for: a variant, or the animate one of an animate/inanimate pair (dobrogo/dobry). */
+export type Mark = Variant | 'Anim';
+
+/** A mark's footnote; the animate one in the reader's language, as the dictionary labels it. */
+export const footnote = (mark: Mark, lang?: Lang) => (mark === 'Anim' ? label('masculineAnimate', lang) : VARIANTS[mark]);
 
 /** Marks given out in reading order: the first kind met in a card gets *, the next **. */
-export type Marks = Map<Variant, string>;
-const markOf = (marks: Marks, variant: Variant) => {
-  if (!marks.has(variant)) marks.set(variant, '*'.repeat(marks.size + 1));
-  return marks.get(variant)!;
+export type Marks = Map<Mark, string>;
+const markOf = (marks: Marks, mark: Mark) => {
+  if (!marks.has(mark)) marks.set(mark, '*'.repeat(marks.size + 1));
+  return marks.get(mark)!;
 };
 
 /**
- * Forms of one cell: plain forms first, then variants with their mark.
+ * Forms of one cell: plain forms first, then marked ones.
  * A long and a short form side by side (osuđaješ/osuđaš) are equal alternatives and stay unmarked.
  */
 function cell(tokens: Token[], when: Feats, used: Marks, script?: Script): string {
-  const forms: { form: string; variant?: Variant }[] = [];
-  for (const token of tokens) {
-    if (!fits(token, when)) continue;
+  const forms: { form: string; mark?: Mark }[] = [];
+  const fitting = tokens.filter((token) => fits(token, when));
+  // an animate and an inanimate form in one cell: the animate one is marked
+  const both = fitting.some((t) => feats(t).Animacy === 'Anim') && fitting.some((t) => feats(t).Animacy === 'Inan');
+  for (const token of fitting) {
     const form = standard(token.form, script);
-    const variant = feats(token).Variant as Variant | undefined;
-    if (!forms.some((f) => f.form === form)) forms.push({ form, variant: variant && variant in VARIANTS ? variant : undefined });
+    const variant = feats(token).Variant;
+    const mark = variant && variant in VARIANTS ? (variant as Variant) : both && feats(token).Animacy === 'Anim' ? 'Anim' : undefined;
+    if (!forms.some((f) => f.form === form)) forms.push({ form, mark });
   }
-  const pair = forms.some((f) => f.variant === 'Long') && forms.some((f) => f.variant === 'Short');
-  const marked = (f: (typeof forms)[number]) => f.variant && !(pair && (f.variant === 'Long' || f.variant === 'Short'));
+  const pair = forms.some((f) => f.mark === 'Long') && forms.some((f) => f.mark === 'Short');
+  const marked = (f: (typeof forms)[number]) => f.mark && !(pair && (f.mark === 'Long' || f.mark === 'Short'));
   const ordered = [...forms.filter((f) => !marked(f)), ...forms.filter(marked)];
   return (
     ordered
-      .map((f) => (marked(f) ? f.form + markOf(used, f.variant!) : f.form))
+      .map((f) => (marked(f) ? f.form + markOf(used, f.mark!) : f.form))
       .join('/') || '—'
   );
 }
