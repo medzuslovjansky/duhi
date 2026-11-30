@@ -64,15 +64,13 @@ test('only Wikipedia found it: said so, labelled and attributed', async () => {
   const payload = resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'pl' });
   assert.equal(payload.content, '**🌐 Najdeno v Vikipediji**', 'not "nothing found, try another word"');
   assert.notEqual(payload.embeds[0].color, undefined, 'not coloured like a dictionary entry');
-  assert.equal(payload.embeds[0].url, 'https://www.wikidata.org/wiki/Q1792', 'the title links to the Wikidata item');
-  assert.match(payload.embeds[0].footer!.text, /^Wikidata Q1792 \(CC0\).*CC BY-SA 4\.0/, 'a redirect is CC BY-SA');
+  assert.equal(payload.embeds[0].title, undefined, 'no title: the names are the rows, the Wikidata item the first');
+  assert.match(payload.embeds[0].footer!.text, /^Wikidata \(CC0\).*CC BY-SA 4\.0/, 'a redirect is CC BY-SA');
   assert.doesNotMatch(resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk' }).embeds[0].footer!.text, /BY-SA/);
   assert.deepEqual(links(payload), [], 'Gdańsk has no isv article: no link, no invented isv name');
-  assert.equal(payload.embeds[0].title, 'Gdańsk', 'no isv article: the title in the reader\'s language');
-  assert.equal(resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'en' }).embeds[0].title, 'Gdańsk');
   assert.doesNotMatch(payload.embeds[0].description!, /`isv`/, 'no Interslavic row without an isv article');
   // the dictionary's column order, whatever the reader's language
-  assert.match(payload.embeds[0].description!, /^`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)\n`be` /);
+  assert.match(payload.embeds[0].description!, /^`id` \[Q1792\]\(https:\/\/www\.wikidata\.org\/wiki\/Q1792\)\n`en` \[Gdańsk\]\(https:\/\/en\.wikipedia\.org\/wiki\/Gdańsk\)\n`ru` \[Гданьск\]\(https:\/\/ru\.wikipedia\.org\/wiki\/Гданьск\)\n`be` /);
 });
 
 test('a link to the isv article: a row on a Wikipedia item, a button on a noun of exactly that name', async () => {
@@ -169,13 +167,6 @@ test('a word card lists a sense\'s other Interslavic names as an isv row, not in
   const payload = wordPayload((await search.word('vladati|VERB'))!, 'ru');
   assert.match(payload.embeds[0].description!, /`isv` vladati \(\+5\), vladěti \(\+5\) · `en` /);
   assert.doesNotMatch(payload.embeds[0].description!, /\) \(vladěti/);
-});
-
-test('a Wikipedia card without an isv article is titled in the reader\'s language, else in English', async () => {
-  const title = async (reader?: Lang) => resultsPayload(await search.find('Mars'), { query: 'Mars', reader }).embeds[1].title;
-  assert.equal(await title('pl'), 'Mars (mitologia)');
-  assert.equal(await title('en'), 'Mars (mythology)');
-  assert.equal(await title(undefined), 'Mars (mythology)');
 });
 
 test('a plural-only noun (Number=Ptan) gets a plural table', async () => {
