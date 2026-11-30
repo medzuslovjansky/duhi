@@ -4,28 +4,34 @@ import { ENDONYMS, LANGS, type Lang } from './lang.ts';
 /** Discord locales (discord.com/developers/docs/reference#locales) the site has labels for. */
 const LOCALES: Record<string, Lang> = { 'en-US': 'en', 'en-GB': 'en', ru: 'ru', uk: 'uk', pl: 'pl', cs: 'cs', hr: 'hr', bg: 'bg' };
 
+/** A description in English, the language of a client the bot has none for, and in each locale's. */
 function localized(key: LabelKey) {
   return {
-    description: label(key),
+    description: label(key, 'en'),
     description_localizations: Object.fromEntries(Object.entries(LOCALES).map(([locale, lang]) => [locale, label(key, lang)])),
   };
+}
+
+/** An option's name in each locale's language; the name itself, Interslavic, is what the bot reads. */
+function named(key: LabelKey) {
+  return { name: label(key), name_localizations: Object.fromEntries(Object.entries(LOCALES).map(([locale, lang]) => [locale, label(key, lang)])) };
 }
 
 /** Guild installs and guild contexts only. */
 const SCOPE = { integration_types: [0], contexts: [0] };
 
 export const COMMANDS = [
-  { type: 1, name: 'duh-slova', description: 'Nastrojky i versija Duha Slova', ...SCOPE },
+  { type: 1, name: 'duh-slova', ...localized('settingsCommand'), ...SCOPE },
   {
     type: 1,
     name: 'gledaj',
     ...localized('aboutSmallTitle'),
     ...SCOPE,
     options: [
-      { type: 3, name: 'tekst', ...localized('typeWordLabel'), required: true, autocomplete: true, max_length: 100 },
+      { type: 3, ...named('textOption'), ...localized('typeWordLabel'), required: true, autocomplete: true, max_length: 100 },
       {
         type: 3,
-        name: 'jezyk',
+        ...named('langOption'),
         ...localized('intelligibilityLanguage'),
         required: false,
         choices: LANGS.map((lang) => ({ name: `${lang} · ${ENDONYMS[lang]}`, value: lang })),

@@ -3,7 +3,17 @@ exports[`command definitions 1`] = `
   {
     "type": 1,
     "name": "duh-slova",
-    "description": "Nastrojky i versija Duha Slova",
+    "description": "Settings and version of Duh Slova",
+    "description_localizations": {
+      "en-US": "Settings and version of Duh Slova",
+      "en-GB": "Settings and version of Duh Slova",
+      "ru": "Настройки и версия Duh Slova",
+      "uk": "Налаштування і версія Duh Slova",
+      "pl": "Ustawienia i wersja Duh Slova",
+      "cs": "Nastavení a verze Duh Slova",
+      "hr": "Postavke i verzija Duh Slova",
+      "bg": "Настройки и версия на Duh Slova"
+    },
     "integration_types": [
       0
     ],
@@ -14,7 +24,7 @@ exports[`command definitions 1`] = `
   {
     "type": 1,
     "name": "gledaj",
-    "description": "Slovnik medžuslovjanskogo jezyka",
+    "description": "Dictionary of the Interslavic language",
     "description_localizations": {
       "en-US": "Dictionary of the Interslavic language",
       "en-GB": "Dictionary of the Interslavic language",
@@ -35,7 +45,17 @@ exports[`command definitions 1`] = `
       {
         "type": 3,
         "name": "tekst",
-        "description": "Vpišite slovo",
+        "name_localizations": {
+          "en-US": "text",
+          "en-GB": "text",
+          "ru": "текст",
+          "uk": "текст",
+          "pl": "tekst",
+          "cs": "text",
+          "hr": "tekst",
+          "bg": "текст"
+        },
+        "description": "Type word here",
         "description_localizations": {
           "en-US": "Type word here",
           "en-GB": "Type word here",
@@ -53,7 +73,17 @@ exports[`command definitions 1`] = `
       {
         "type": 3,
         "name": "jezyk",
-        "description": "Jezyk",
+        "name_localizations": {
+          "en-US": "language",
+          "en-GB": "language",
+          "ru": "язык",
+          "uk": "мова",
+          "pl": "język",
+          "cs": "jazyk",
+          "hr": "jezik",
+          "bg": "език"
+        },
+        "description": "Language",
         "description_localizations": {
           "en-US": "Language",
           "en-GB": "Language",
