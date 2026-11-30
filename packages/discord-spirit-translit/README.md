@@ -1,6 +1,6 @@
 # discord-spirit-translit (Duh Transliteracije)
 
-Discord bot that writes Interslavic messages in the channel's script: Latin, Cyrillic or Glagolitic. Formerly Duh Latinice (discord-spirit-latin).
+Discord bot that writes Interslavic messages in the channel's script: Latin, Cyrillic, Glagolitic, or etymological Latin (ѫ ѧ ѣ written as ų ę ě; text without such letters stays as it is). Formerly Duh Latinice (discord-spirit-latin).
 
 Commands: see the [repository README](../../README.md#discord-spirit-translit). Settings live in an SQLite file shared with discord-spirit-slovo (`PREFS_DB`, see [compose.yml](../../compose.yml)).
 
