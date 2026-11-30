@@ -9,7 +9,7 @@ Dictionary lookup bot. Commands: [repository README](../../README.md#discord-spi
 | `dist/words.tsv` | The dictionary's `words` sheet, downloaded at build time by `scripts/fetch-words.ts` | The sheet behind [interslavic-dictionary.com](https://interslavic-dictionary.com); URL, time and sha256 in `dist/SOURCE.tsv` and the build log |
 | `src/vendor/migrate.cjs` | Splits `words` rows into senses and lemmas | `words-lemmas-migration/migrate.js`, unchanged |
 | `src/site-labels.json` | Interslavic labels the bot shows, with translations | `src/translations/data.json` of [sonic16x/interslavic](https://github.com/sonic16x/interslavic) (MIT, © Sergey Cherebedov) |
-| `wiki`, `wiki_key`, `wiki_stem`, `lemma_wiki` in `dist/slovnik.db` | Wikipedia article titles and redirects in the bot's languages, for the subjects known in at least `MIN_LANGS` of them | [interslavic/wiki-titles](https://huggingface.co/datasets/interslavic/wiki-titles) at the tag pinned in `src/build-wiki.ts`: `titles.tsv` (CC0) and `redirects.tsv` (CC BY-SA 4.0) |
+| `wiki`, `wiki_key`, `wiki_stem`, `lemma_wiki` in `dist/slovnik.db` | Wikipedia article titles and redirects in the bot's languages, for the subjects known in at least `MIN_LANGS` of them | [interslavic/wiki-titles](https://huggingface.co/datasets/interslavic/wiki-titles) at the tag pinned in `src/wiki-dataset.ts`: `titles.tsv` (CC0) and `redirects.tsv` (CC BY-SA 4.0) |
 
 The sheet keeps no history, so two builds of one commit can carry different dictionaries; `dist/SOURCE.tsv` in the image says which. Reading a dated dataset from Hugging Face instead is [#24](https://github.com/medzuslovjansky/duhi/issues/24).
 

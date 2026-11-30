@@ -1,11 +1,11 @@
-// Downloads the Wikipedia titles of the tag in src/build-wiki.ts for src/build-wiki.ts, checks each
+// Downloads the Wikipedia titles of the tag in src/wiki-dataset.ts for src/build-wiki.ts, checks each
 // file's sha256 against the one pinned there, and adds URL, tag, sha256 and licence to dist/SOURCE.tsv.
 // Files already downloaded with the right sha256 are not downloaded again.
 
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { WIKI } from '../src/build-wiki.ts';
+import { WIKI } from '../src/wiki-dataset.ts';
 import { download } from './fetch-words.ts';
 
 const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex');

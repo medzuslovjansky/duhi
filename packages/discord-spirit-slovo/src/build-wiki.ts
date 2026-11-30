@@ -4,25 +4,13 @@
 // Usage: node src/build-wiki.ts <slovnik.db> [<titles.tsv> <redirects.tsv>]
 
 import { createReadStream } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { bare, fold, isLang, letters, standard, type Lang } from './lang.ts';
 import { stemKey } from './stems.ts';
 import { lemmaKey } from './vendor/migrate.cjs';
-
-/** The publication the image reads: a tag of the dataset, never `main`. A new tag: its URL and the sha256 from its data/MANIFEST.tsv. */
-export const WIKI = {
-  base: 'https://huggingface.co/datasets/interslavic/wiki-titles/resolve/2026-11-01/data',
-  tag: '2026-11-01',
-  files: {
-    titles: { name: 'titles.tsv', licence: 'CC0-1.0', sha256: '77c104e1810d80c5730cf2f278cb72060723812f16c6b8452c50db05b290b1e8' },
-    redirects: { name: 'redirects.tsv', licence: 'CC-BY-SA-4.0', sha256: '0e3bf6dd9086ff250dfa142996db4c1df5c40f7a6441353feeb376acdee8d4fb' },
-  },
-  /** Downloads are kept out of dist/, so they do not end up in the image. */
-  dir: join(tmpdir(), 'slovo-wiki-titles', '2026-11-01'),
-} as const;
+import { WIKI } from './wiki-dataset.ts';
 
 export const TITLES_HEADER = 'qid isv en ru be be-tarask uk rue pl csb szl cs sk hsb dsb sl hr bs sr sh mk bg cu rsk'.split(' ');
 
