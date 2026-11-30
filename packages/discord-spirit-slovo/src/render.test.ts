@@ -85,6 +85,8 @@ test('a link to the isv article: a row on a Wikipedia item, a button on a noun o
   assert.match(krakow.embeds[1].description!, /`isv` \[Krakov\]\(https:\/\/isv\.wikipedia\.org\/wiki\/Krakov\)/);
   assert.deepEqual(links(wordPayload((await search.word('kniga|NOUN'))!)), ['Vikipedija https://isv.wikipedia.org/wiki/Kniga']);
   assert.deepEqual(links(resultsPayload(await search.find('kniga', 'isv'), { query: 'kniga' })), ['Vikipedija https://isv.wikipedia.org/wiki/Kniga']);
+  // named in the reader's language
+  assert.deepEqual(links(wordPayload((await search.word('kniga|NOUN'))!, { reader: 'ru' })), ['Википедия https://isv.wikipedia.org/wiki/Kniga']);
   assert.deepEqual(links(wordPayload((await search.word('kamenj|NOUN'))!)), []);
 });
 

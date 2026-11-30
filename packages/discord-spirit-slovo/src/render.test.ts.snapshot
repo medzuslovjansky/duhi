@@ -555,7 +555,7 @@ exports[`Wikipedia messages 1`] = `
             "type": 2,
             "style": 5,
             "url": "https://isv.wikipedia.org/wiki/Kniga",
-            "label": "Vikipedija"
+            "label": "Wikipedia"
           },
           {
             "type": 2,

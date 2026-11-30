@@ -35,7 +35,11 @@ export const UNREVIEWED = {
   /** Nothing found: where it was searched, how long it took, among how many entries of each source. */
   everywhere: { isv: 'Vsekde', en: 'Everywhere', ru: 'Везде', be: 'Усюды', uk: 'Скрізь', pl: 'Wszędzie', cs: 'Všude', sk: 'Všade', sl: 'Povsod', hr: 'Svugdje', sr: 'Свуда', mk: 'Насекаде', bg: 'Навсякъде' },
   took: { isv: 'Čas', en: 'Time', ru: 'Время', be: 'Час', uk: 'Час', pl: 'Czas', cs: 'Čas', sk: 'Čas', sl: 'Čas', hr: 'Vrijeme', sr: 'Време', mk: 'Време', bg: 'Време' },
+  /** Milliseconds, after how long a search that found nothing took. */
+  ms: { isv: 'ms', en: 'ms', ru: 'мс', be: 'мс', uk: 'мс', pl: 'ms', cs: 'ms', sk: 'ms', sl: 'ms', hr: 'ms', sr: 'мс', mk: 'мс', bg: 'мс' },
   entries: { isv: 'Člankov', en: 'Entries', ru: 'Статей', be: 'Артыкулаў', uk: 'Статей', pl: 'Haseł', cs: 'Hesel', sk: 'Hesiel', sl: 'Gesel', hr: 'Natuknica', sr: 'Одредница', mk: 'Одредници', bg: 'Статии' },
+  /** Button to the article of the Interslavic Wikipedia: Wikipedia's own name in each language. */
+  wikipedia: { isv: 'Vikipedija', en: 'Wikipedia', ru: 'Википедия', be: 'Вікіпедыя', uk: 'Вікіпедія', pl: 'Wikipedia', cs: 'Wikipedie', sk: 'Wikipédia', sl: 'Wikipedija', hr: 'Wikipedija', sr: 'Википедија', mk: 'Википедија', bg: 'Уикипедия' },
   /** A name Wikipedia redirects to the article. */
   redirect: { isv: 'redirekt', en: 'redirect', ru: 'перенаправление', be: 'перанакіраванне', uk: 'перенаправлення', pl: 'przekierowanie', cs: 'přesměrování', sk: 'presmerovanie', sl: 'preusmeritev', hr: 'preusmjeravanje', sr: 'преусмерење', mk: 'пренасочување', bg: 'пренасочване' },
   /** What the bot does, at the top of the /duh-slova panel. */
@@ -61,12 +65,10 @@ export const UNREVIEWED = {
   langOption: { isv: 'jezyk', en: 'language', ru: 'язык', be: 'мова', uk: 'мова', pl: 'język', cs: 'jazyk', sk: 'jazyk', sl: 'jezik', hr: 'jezik', sr: 'језик', mk: 'јазик', bg: 'език' },
 } as const;
 
-/** Names, neither translated nor transliterated: the sources an answer comes from, and the Interslavic Wikipedia, which the bot links to. */
+/** Names, neither translated nor transliterated: the sources an answer comes from. */
 export const NAMES = {
   inDictionary: 'Dictionary',
   inWikipedia: 'Wikipedia',
-  /** Marks what comes from Wikipedia, not the dictionary: the name of isv.wikipedia.org. */
-  wikipedia: 'Vikipedija',
   dictionary: 'Interslavic Dictionary',
   titles: 'Wiki Titles',
   redirects: 'Wiki Redirects',
