@@ -6,12 +6,12 @@ Dictionary lookup bot. Commands: [repository README](../../README.md#discord-spi
 
 | File | What | Source |
 | --- | --- | --- |
-| `dist/words.tsv` | The dictionary's `words` sheet, downloaded at build time by `scripts/fetch-words.ts` | The sheet behind [interslavic-dictionary.com](https://interslavic-dictionary.com); URL, time and sha256 in `dist/SOURCE.tsv` and the build log |
+| `sense`, `lemma`, `label`, `term` in `dist/slovnik.db` | The dictionary's `words` sheet | `words.tsv` of [interslavic/dictionary-raw](https://huggingface.co/datasets/interslavic/dictionary-raw), a dated copy of the sheet behind [interslavic-dictionary.com](https://interslavic-dictionary.com) |
 | `src/vendor/migrate.cjs` | Splits `words` rows into senses and lemmas | `words-lemmas-migration/migrate.js`, unchanged |
 | `src/site-labels.json` | Interslavic labels the bot shows, with translations | `src/translations/data.json` of [sonic16x/interslavic](https://github.com/sonic16x/interslavic) (MIT, © Sergey Cherebedov) |
-| `wiki`, `wiki_key`, `wiki_stem`, `lemma_wiki` in `dist/slovnik.db` | Wikipedia article titles and redirects in the bot's languages, for the subjects known in at least `MIN_LANGS` of them | [interslavic/wiki-titles](https://huggingface.co/datasets/interslavic/wiki-titles) at the tag pinned in `src/wiki-dataset.ts`: `titles.tsv` (CC0) and `redirects.tsv` (CC BY-SA 4.0) |
+| `wiki`, `wiki_key`, `wiki_stem`, `lemma_wiki` in `dist/slovnik.db` | Wikipedia article titles and redirects in the bot's languages, for the subjects known in at least `MIN_LANGS` of them | [interslavic/wiki-titles](https://huggingface.co/datasets/interslavic/wiki-titles): `titles.tsv` (CC0) and `redirects.tsv` (CC BY-SA 4.0) |
 
-The sheet keeps no history, so two builds of one commit can carry different dictionaries; `dist/SOURCE.tsv` in the image says which. Reading a dated dataset from Hugging Face instead is [#24](https://github.com/medzuslovjansky/duhi/issues/24).
+Both datasets are read at the tag pinned in `datasets.json`, with the sha256 of each file: `scripts/fetch-datasets.ts` downloads them and checks it, and records URL, tag, sha256 and licence in `dist/SOURCE.tsv`; the build writes the tags into the database, for the bot's links. Every morning the Datasets workflow moves the pins to the latest tags, commits that to main and deploys it.
 
 `src/__fixtures__/wiki-redirects-sample.tsv` is under CC BY-SA 4.0, `wiki-titles-sample.tsv` under CC0.
 
@@ -19,7 +19,7 @@ The sheet keeps no history, so two builds of one commit can carry different dict
 
 ## How a lookup works
 
-1. `yarn build` runs `src/build-db.ts`: the snapshot goes through `migrate`, then into `dist/slovnik.db` (SQLite). Every Interslavic lemma is inflected with [@interslavic/morphology](https://www.npmjs.com/package/@interslavic/morphology) and its forms are indexed, so `pisal` finds `pisati`. Then `src/build-wiki.ts` adds the Wikipedia titles under the same folding (`Mars (planeta)` is found as `mars`).
+1. `yarn build` runs `src/build-db.ts`: the sheet goes through `migrate`, then into `dist/slovnik.db` (SQLite). Every Interslavic lemma is inflected with [@interslavic/morphology](https://www.npmjs.com/package/@interslavic/morphology) and its forms are indexed, so `pisal` finds `pisati`. Then `src/build-wiki.ts` adds the Wikipedia titles under the same folding (`Mars (planeta)` is found as `mars`).
 2. Wikipedia is asked only when the dictionary has no word, form or stem matching the query:
 
    | The dictionary finds | The reply |

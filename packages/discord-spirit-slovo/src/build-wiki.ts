@@ -1,5 +1,5 @@
 // Adds Wikipedia titles to the lookup database, at image build time, from the dataset
-// interslavic/wiki-titles on Hugging Face (scripts/fetch-wiki.ts downloads it).
+// interslavic/wiki-titles on Hugging Face at the tag in datasets.json (scripts/fetch-datasets.ts downloads it).
 //
 // Usage: node src/build-wiki.ts <slovnik.db> [<titles.tsv> <redirects.tsv>]
 
@@ -10,7 +10,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { bare, fold, isLang, letters, standard, type Lang } from './lang.ts';
 import { stemKey } from './stems.ts';
 import { lemmaKey } from './vendor/migrate.cjs';
-import { WIKI } from './wiki-dataset.ts';
+import { DATASETS, downloads } from './datasets.ts';
 
 export const TITLES_HEADER = 'qid isv en ru be be-tarask uk rue pl csb szl cs sk hsb dsb sl hr bs sr sh mk bg cu rsk'.split(' ');
 
@@ -220,9 +220,10 @@ if (import.meta.main) {
   const db = new DatabaseSync(target);
   const counts = await buildWiki(
     db,
-    lines(titles ?? join(WIKI.dir, WIKI.files.titles.name)),
-    lines(redirects ?? join(WIKI.dir, WIKI.files.redirects.name)),
+    lines(titles ?? join(downloads('wiki-titles'), 'titles.tsv')),
+    lines(redirects ?? join(downloads('wiki-titles'), 'redirects.tsv')),
   );
+  db.prepare("INSERT INTO meta VALUES ('wiki-titles', ?)").run(DATASETS['wiki-titles'].tag);
   db.exec('VACUUM');
   db.close();
   const links = Object.entries(counts.links).map(([pos, n]) => `${pos} ${n}`).join(', ');

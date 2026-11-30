@@ -1,18 +1,22 @@
-// Builds the lookup database from a snapshot of the dictionary's `words` sheet, at image build time.
+// Builds the lookup database from a snapshot of the dictionary's `words` sheet, at image build time:
+// words.tsv of interslavic/dictionary-raw at the tag in datasets.json (scripts/fetch-datasets.ts downloads it).
 //
-// Usage: node src/build-db.ts <words.tsv> <out.db>
+// Usage: node src/build-db.ts <out.db> [<words.tsv>]
 
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { stem } from '@interslavic/stemmer';
 import { LANGS, fold, standard, type Lang } from './lang.ts';
 import { paradigm } from './paradigm.ts';
 import { stemKey } from './stems.ts';
+import { DATASETS, downloads } from './datasets.ts';
 import type { Lemma } from './search.types.ts';
 import { migrate, lemmaKey, splitTop } from './vendor/migrate.cjs';
 
 export const SCHEMA = `
+  -- the tag of each dataset the database is built from (datasets.json), for the bot's links
+  CREATE TABLE meta (dataset TEXT PRIMARY KEY, tag TEXT NOT NULL) WITHOUT ROWID;
   CREATE TABLE sense (id INTEGER PRIMARY KEY, xpos TEXT NOT NULL, upos TEXT NOT NULL);
   CREATE TABLE lemma (
     key TEXT PRIMARY KEY, isv TEXT NOT NULL, upos TEXT NOT NULL, xpos TEXT NOT NULL,
@@ -135,12 +139,13 @@ export function buildDb(rows: string[][], db: DatabaseSync): { issues: number } 
 }
 
 if (import.meta.main) {
-  const [, , source, target] = process.argv;
-  if (!source || !target) throw new Error('usage: node src/build-db.ts <words.tsv> <out.db>');
+  const [, , target, source = join(downloads('dictionary-raw'), 'words.tsv')] = process.argv;
+  if (!target) throw new Error('usage: node src/build-db.ts <out.db> [<words.tsv>]');
   rmSync(target, { force: true });
   mkdirSync(dirname(target), { recursive: true });
   const db = new DatabaseSync(target);
   const { issues } = buildDb(parseTsv(readFileSync(source, 'utf8')), db);
+  db.prepare("INSERT INTO meta VALUES ('dictionary-raw', ?)").run(DATASETS['dictionary-raw'].tag);
   const count = (table: string) => (db.prepare(`SELECT count(*) AS n FROM ${table}`).get() as { n: number }).n;
   console.log(`${target}: ${count('sense')} senses, ${count('lemma')} lemmas, ${count('term')} terms; migrate reported ${issues} issues in the sheet`);
   db.close();

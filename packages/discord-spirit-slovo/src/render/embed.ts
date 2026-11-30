@@ -1,10 +1,9 @@
 import { label, partOfSpeech, UNREVIEWED } from '../labels.ts';
 import type { Script } from '@interslavic/discord-lib-prefs';
 import { inScript, LANGS, standard, type Lang } from '../lang.ts';
-import { parseQuery, WIKI_RESULTS, type Lemma, type Result, type Size, type WordCard } from '../search.types.ts';
+import { parseQuery, WIKI_RESULTS, type Lemma, type Result, type Sources, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
-import { WIKI } from '../wiki-dataset.ts';
 
 /** Discord message limits (discord.com/developers/docs/resources/message). */
 export const LIMITS = {
@@ -59,8 +58,10 @@ export interface ResultsContext {
   reader?: Lang;
   /** A public copy: who shared it, by their name on the server; it has no share button. */
   sharedBy?: string;
-  /** Nothing found: milliseconds the search took, and how much there was to search. */
-  stats?: { took: number; size: Size };
+  /** What there is to search: the tags its links name. */
+  sources?: Sources;
+  /** Only when nothing was found: milliseconds the search took; the card then gives the entries searched. */
+  took?: number;
   /** Script of the Interslavic words: the reader's or the channel's; standard Latin by default. */
   script?: Script;
 }
@@ -200,27 +201,43 @@ function shareButton(customId: string) {
   return { type: 2, style: 2, custom_id: customId, label: UNREVIEWED.showAll };
 }
 
-/** Where an answer comes from: the dictionary, or the Wikipedia dataset at its tag. */
-const DICTIONARY_URL = 'https://interslavic-dictionary.com';
-const DATASET_URL = `https://huggingface.co/datasets/interslavic/wiki-titles/tree/${WIKI.tag}`;
-const DICTIONARY = `[${UNREVIEWED.dictionary}](${DICTIONARY_URL})`;
-const dataset = (name: string) => `[${name} (${WIKI.tag})](${DATASET_URL})`;
+/**
+ * Where an answer comes from: a dataset on Hugging Face at the tag the database was built from;
+ * without a tag, the dictionary's site and the Wikipedia dataset as it is now.
+ */
+function sourceLinks(sources?: Sources) {
+  const dataset = (name: string, tag?: string) => `https://huggingface.co/datasets/interslavic/${name}${tag ? `/tree/${tag}` : ''}`;
+  const dictionaryTag = sources?.dictionary.tag;
+  const wikiTag = sources?.wikipedia.tag;
+  const dictionaryUrl = dictionaryTag ? dataset('dictionary-raw', dictionaryTag) : 'https://interslavic-dictionary.com';
+  const wikiUrl = dataset('wiki-titles', wikiTag);
+  const named = (name: string, url: string, tag?: string) => `[${name}${tag ? ` (${tag})` : ''}](${url})`;
+  return {
+    dictionaryUrl,
+    wikiUrl,
+    dictionary: named(UNREVIEWED.dictionary, dictionaryUrl, dictionaryTag),
+    titles: named(UNREVIEWED.titles, wikiUrl, wikiTag),
+    redirects: named(UNREVIEWED.redirects, wikiUrl, wikiTag),
+  };
+}
 
 /** The sources of results: the dictionary, Wikipedia titles, Wikipedia redirects. */
-function sources(results: Result[]): string[] {
+function sourcesOf(results: Result[], sources?: Sources): string[] {
+  const link = sourceLinks(sources);
   const matches = results.filter((r) => r.source === 'wikipedia').flatMap((r) => r.matched);
   return [
-    results.some((r) => r.source === 'dictionary') ? DICTIONARY : undefined,
-    matches.some((m) => m.how !== 'redirect') ? dataset(UNREVIEWED.titles) : undefined,
-    matches.some((m) => m.how === 'redirect') ? dataset(UNREVIEWED.redirects) : undefined,
+    results.some((r) => r.source === 'dictionary') ? link.dictionary : undefined,
+    matches.some((m) => m.how !== 'redirect') ? link.titles : undefined,
+    matches.some((m) => m.how === 'redirect') ? link.redirects : undefined,
   ].filter((s) => s !== undefined);
 }
 
 /** Where a query that found nothing was searched: the source its kde: names, else everywhere. */
-function searchedIn(query: string): string[] {
+function searchedIn(query: string, sources?: Sources): string[] {
   const { where } = parseQuery(query);
-  if (where === 'slovnik') return [DICTIONARY];
-  return where === 'viki' ? [dataset(UNREVIEWED.titles), dataset(UNREVIEWED.redirects)] : [UNREVIEWED.everywhere];
+  const link = sourceLinks(sources);
+  if (where === 'slovnik') return [link.dictionary];
+  return where === 'viki' ? [link.titles, link.redirects] : [UNREVIEWED.everywhere];
 }
 
 /**
@@ -232,12 +249,16 @@ const asCode = (text: string) => `\`${text.replace(/`/g, 'ˋ')}\``;
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /** The first card of an answer: what was searched, where the answer comes from, who shared it; nothing found, how long it took. */
-function aboutEmbed(title: string, { query: text, from, by, stats }: { query?: string; from: string[]; by?: string; stats?: ResultsContext['stats'] }): Embed {
+function aboutEmbed(
+  title: string,
+  { query: text, from, by, took, sources }: { query?: string; from: string[]; by?: string; took?: number; sources?: Sources },
+): Embed {
   const { words: query, where } = parseQuery(text ?? '');
-  // the entries of the sources searched
-  const entries = stats && [
-    where !== 'viki' ? `[${thousands(stats.size.dictionary)}](${DICTIONARY_URL}) (${UNREVIEWED.inDictionary})` : undefined,
-    where !== 'slovnik' ? `[${thousands(stats.size.wikipedia)}](${DATASET_URL}) (${UNREVIEWED.inWikipedia})` : undefined,
+  const link = sourceLinks(sources);
+  // nothing found: the entries of the sources searched
+  const entries = took !== undefined && sources && [
+    where !== 'viki' ? `[${thousands(sources.dictionary.entries)}](${link.dictionaryUrl}) (${UNREVIEWED.inDictionary})` : undefined,
+    where !== 'slovnik' ? `[${thousands(sources.wikipedia.entries)}](${link.wikiUrl}) (${UNREVIEWED.inWikipedia})` : undefined,
   ];
   const rows = [
     // the words only, kde: is the row below
@@ -245,8 +266,8 @@ function aboutEmbed(title: string, { query: text, from, by, stats }: { query?: s
     `📖 ${UNREVIEWED.where}: ${from.join(' · ')}`,
     by ? `🕵️ ${UNREVIEWED.who}: ${asCode(by)}` : undefined,
     // only the numbers are links: a footer would take none
-    stats && `⏱️ ${UNREVIEWED.took}: ${Math.max(1, Math.round(stats.took))} ms`,
-    entries && `🗃️ ${UNREVIEWED.entries}: ${entries.filter((e) => e !== undefined).join(' + ')}`,
+    took !== undefined ? `⏱️ ${UNREVIEWED.took}: ${Math.max(1, Math.round(took))} ms` : undefined,
+    entries ? `🗃️ ${UNREVIEWED.entries}: ${entries.filter((e) => e !== undefined).join(' + ')}` : undefined,
   ];
   return { color: ABOUT_COLOR, title, description: rows.filter((r) => r !== undefined).join('\n') };
 }
@@ -261,7 +282,7 @@ export function resultsPayload(results: Result[], ctx: ResultsContext): Payload 
 function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean): Payload {
   const share = ctx.sharedBy !== undefined ? undefined : shareButton(`slovo:share:${ctx.lang ?? ''}:${ctx.query}`);
   if (results.length === 0) {
-    const about = aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: searchedIn(ctx.query), by: ctx.sharedBy, stats: ctx.stats });
+    const about = aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: searchedIn(ctx.query, ctx.sources), by: ctx.sharedBy, took: ctx.took, sources: ctx.sources });
     return {
       embeds: [about, notFound(ctx.reader)],
       // a word the dictionary lacks can be shown to everyone too
@@ -272,7 +293,7 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   const dictionary = results.filter((r) => r.source === 'dictionary');
   const shown = dictionary.slice(0, RESULTS_SHOWN);
   // the card above first, so Wikipedia takes only the room it leaves
-  const embeds = [aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: sources(results), by: ctx.sharedBy }), ...shown.map((r) => resultEmbed(r, ctx, links))];
+  const embeds = [aboutEmbed(UNREVIEWED.results, { query: ctx.query, from: sourcesOf(results, ctx.sources), by: ctx.sharedBy, sources: ctx.sources }), ...shown.map((r) => resultEmbed(r, ctx, links))];
   // Wikipedia after the dictionary, as far as the message limits allow
   for (const item of results.filter((r) => r.source === 'wikipedia').slice(0, WIKI_RESULTS)) {
     const embed = wikiEmbed(item, ctx, links);
@@ -299,6 +320,8 @@ export interface WordContext {
   script?: Script;
   /** A public copy: who shared it; a card above says so, as above results. */
   sharedBy?: string;
+  /** What there is to search: the tag the dictionary link names. */
+  sources?: Sources;
 }
 
 /** Word card: one lemma, all its senses, its forms. */
@@ -306,7 +329,7 @@ export function wordPayload(card: WordCard, ctx: WordContext = {}): Payload {
   return linkedOrPlain((links) => wordMessage(card, ctx, links));
 }
 
-function wordMessage(card: WordCard, { reader, script, sharedBy }: WordContext, links: boolean): Payload {
+function wordMessage(card: WordCard, { reader, script, sharedBy, sources }: WordContext, links: boolean): Payload {
   const pos = partOfSpeech(card.lemma, reader);
   const langs = order(['en', reader]);
   const senses = card.senses
@@ -337,7 +360,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy }: WordContext, 
   const share = sharedBy !== undefined ? undefined : shareButton(`slovo:share-word:${card.lemma.key}`);
   const article = card.lemma.wiki ? wikiButton(card.lemma.wiki, UNREVIEWED.wikipedia) : undefined;
   const buttons = [article, share].filter((b) => b !== undefined);
-  const about = sharedBy !== undefined ? [aboutEmbed(UNREVIEWED.wordCard, { from: [DICTIONARY], by: sharedBy })] : [];
+  const about = sharedBy !== undefined ? [aboutEmbed(UNREVIEWED.wordCard, { from: [sourceLinks(sources).dictionary], by: sharedBy })] : [];
   return {
     embeds: [
       ...about,

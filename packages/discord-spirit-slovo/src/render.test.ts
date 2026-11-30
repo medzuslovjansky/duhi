@@ -169,12 +169,15 @@ test('a result card: the Interslavic names as a row of their own, then the dicti
   assert.deepEqual(rows.slice(0, 3), ['isv', 'en', 'ru']);
 });
 
-test('the card above the results: what was searched, where the answer comes from', async () => {
-  const about = async (query: string) => resultsPayload(await search.find(query), { query }).embeds[0].description!;
-  assert.match(await about('voda'), /^🔍 Čto: `voda`\n📖 Kde: \[Interslavic Dictionary\]\(https:\/\/interslavic-dictionary\.com\)$/);
+test('the card above the results: what was searched, where the answer comes from, at the tag the database was built from', async () => {
+  const about = async (query: string) => resultsPayload(await search.find(query), { query, sources: search.sources }).embeds[0].description!;
+  assert.match(await about('voda'), /^🔍 Čto: `voda`\n📖 Kde: \[Interslavic Dictionary \(2026-11-24\)\]\(https:\/\/huggingface\.co\/datasets\/interslavic\/dictionary-raw\/tree\/2026-11-24\)$/);
   assert.match(await about('Gdańsk'), /📖 Kde: \[Wiki Titles \(2026-11-01\)\]\(https:\/\/huggingface\.co\/datasets\/interslavic\/wiki-titles\/tree\/2026-11-01\)$/);
   assert.match(await about('Данциг'), /📖 Kde: \[Wiki Redirects \(2026-11-01\)\]/);
   assert.match(await about('kde:viki Mars'), /^🔍 Čto: `Mars`\n📖 Kde: \[Wiki Titles/, 'the words only; kde: is where');
+  // a database built without tags: the dictionary's site, the dataset as it is now
+  const untagged = resultsPayload(await search.find('voda'), { query: 'voda' }).embeds[0].description!;
+  assert.match(untagged, /📖 Kde: \[Interslavic Dictionary\]\(https:\/\/interslavic-dictionary\.com\)$/);
   const typed = async (query: string) => resultsPayload(await search.find('voda'), { query }).embeds[0].description!;
   assert.match(await typed('*a* https://x.y'), /^🔍 Čto: `\*a\* https:\/\/x\.y`\n/, 'as typed: neither Markdown nor a link');
   assert.match(await typed('a`b'), /^🔍 Čto: `aˋb`\n/, 'a backquote does not end the code');
@@ -189,9 +192,9 @@ test('nothing found: where, as kde: names it', () => {
   const where = (query: string) => resultsPayload([], { query }).embeds[0].description!.split('\n').find((row) => row.startsWith('📖'));
   assert.equal(where('xqzw'), '📖 Kde: Vsekde');
   assert.equal(where('xqzw kde:slovnik'), '📖 Kde: [Interslavic Dictionary](https://interslavic-dictionary.com)');
-  assert.match(where('xqzw kde:viki')!, /^📖 Kde: \[Wiki Titles .+ · \[Wiki Redirects /);
+  assert.equal(where('xqzw kde:viki'), '📖 Kde: [Wiki Titles](https://huggingface.co/datasets/interslavic/wiki-titles) · [Wiki Redirects](https://huggingface.co/datasets/interslavic/wiki-titles)');
   // the entries of the sources searched only
-  const entries = (query: string) => resultsPayload([], { query, stats: { took: 1, size: { dictionary: 19100, wikipedia: 143186 } } }).embeds[0].description!.split('\n').at(-1);
+  const entries = (query: string) => resultsPayload([], { query, took: 1, sources: { dictionary: { entries: 19100 }, wikipedia: { entries: 143186 } } }).embeds[0].description!.split('\n').at(-1);
   assert.match(entries('xqzw')!, /^🗃️ Člankov: \[19 100\]\(.+\) \(Dictionary\) \+ \[143 186\]\(.+\) \(Wikipedia\)$/);
   assert.match(entries('xqzw kde:slovnik')!, /^🗃️ Člankov: \[19 100\]\(.+\) \(Dictionary\)$/);
   assert.match(entries('xqzw kde:viki')!, /^🗃️ Člankov: \[143 186\]\(.+\) \(Wikipedia\)$/);

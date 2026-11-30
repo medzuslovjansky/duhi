@@ -18,11 +18,13 @@ export interface Search {
   find(query: string, lang?: Lang): Promise<Result[]>;
   suggest(prefix: string, lang?: Lang): Promise<string[]>;
   word(lemmaKey: string): Promise<WordCard | undefined>;
-  /** How many dictionary senses and Wikipedia items there are to search. */
-  readonly size: Size;
+  /** What there is to search: the dataset tags the database was built from, and how many entries each gave. */
+  readonly sources: Sources;
 }
 
-export type Size = { dictionary: number; wikipedia: number };
+/** A source of the database: its dataset's tag (none in a database built without one), its entries. */
+export type Source = { tag?: string; entries: number };
+export type Sources = { dictionary: Source; wikipedia: Source };
 
 /** Wikipedia items find() adds after the dictionary results, at most. */
 export const WIKI_RESULTS = 3;

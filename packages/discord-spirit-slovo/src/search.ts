@@ -3,7 +3,7 @@ import { stem } from '@interslavic/stemmer';
 import { bare, fold, LANGS, letters, type Lang } from './lang.ts';
 import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
-import { parseQuery, WIKI_RESULTS, type Labels, type Lemma, type Match, type Result, type Search, type Size, type WordCard } from './search.types.ts';
+import { parseQuery, WIKI_RESULTS, type Labels, type Lemma, type Match, type Result, type Search, type Sources, type WordCard } from './search.types.ts';
 
 /** The living languages written in Cyrillic. */
 const CYRILLIC = new Set<Lang>(['ru', 'be', 'uk', 'mk', 'bg', 'sr']);
@@ -22,12 +22,17 @@ export class SqliteSearch implements Search {
   /** Every SQL text this instance has run, so a test can check each one's query plan. */
   readonly statements = new Set<string>();
 
-  /** How much there is to search: counted once, at start (about 70 ms over the whole wiki table), not per lookup. */
-  readonly size: Size;
+  /** Counted once, at start (about 70 ms over the whole wiki table), not per lookup. */
+  readonly sources: Sources;
 
   constructor(db: string | DatabaseSync) {
     this.db = typeof db === 'string' ? new DatabaseSync(db, { readOnly: true }) : db;
-    this.size = this.db.prepare('SELECT (SELECT COUNT(*) FROM sense) AS dictionary, (SELECT COUNT(DISTINCT qid) FROM wiki) AS wikipedia').get() as Size;
+    const one = (sql: string) => this.db.prepare(sql).get() as { value?: string | number } | undefined;
+    const tag = (dataset: string) => one(`SELECT tag AS value FROM meta WHERE dataset = '${dataset}'`)?.value as string | undefined;
+    this.sources = {
+      dictionary: { tag: tag('dictionary-raw'), entries: one('SELECT COUNT(*) AS value FROM sense')!.value as number },
+      wikipedia: { tag: tag('wiki-titles'), entries: one('SELECT COUNT(DISTINCT qid) AS value FROM wiki')!.value as number },
+    };
   }
 
   private prepare(sql: string) {
