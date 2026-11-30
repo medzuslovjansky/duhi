@@ -4,12 +4,16 @@ import * as DiscordJs from 'discord.js';
 import {
   cut,
   isScript,
+  localizations,
   onPanel,
   panel,
   PrefsStore,
+  readerLang,
   revisionEmbed,
   SCRIPT_NAMES,
   SCRIPTS,
+  speak,
+  TRANSLIT_ABOUT,
   withRevision,
   type PanelOptions,
   type Script,
@@ -36,16 +40,20 @@ const client = new Client({
 /** Guild installs and guild contexts only. */
 const SCOPE = { integration_types: [0], contexts: [0] };
 
+/** A description in English, for a client the bot has no language for, and in each locale's; an option's name the same way, the bot reading it by its Interslavic. */
+const described = (text: string) => ({ description: localizations(text)['en-US'], description_localizations: localizations(text) });
+const named = (name: string) => ({ name, name_localizations: localizations(name) });
+
 const COMMANDS = [
-  { type: 1, name: 'duh-transliteracije', description: 'Nastrojky i versija Duha Transliteracije', ...SCOPE },
+  { type: 1, name: 'duh-transliteracije', ...described('Parametry i versija Duha Transliteracije'), ...SCOPE },
   {
     type: 1,
     name: 'translit',
-    description: 'Tekst v drugom pismu; vidite jedino vy',
+    ...described('Tekst v drugom pismu; vidno jedino vam'),
     ...SCOPE,
     options: [
-      { type: 3, name: 'tekst', description: 'Tekst', required: true, max_length: 2000 },
-      { type: 3, name: 'pismo', description: 'V kakom pismu', required: false, choices: SCRIPTS.map((s) => ({ name: SCRIPT_NAMES[s], value: s })) },
+      { type: 3, ...named('tekst'), ...described('Tekst'), required: true, max_length: 2000 },
+      { type: 3, ...named('pismo'), ...described('V kakom pismu'), required: false, choices: SCRIPTS.map((s) => ({ name: SCRIPT_NAMES[s], value: s })) },
     ],
   },
   // in a message's menu, under Apps: someone else's message in your script
@@ -54,11 +62,7 @@ const COMMANDS = [
 
 const PANEL: PanelOptions = {
   name: 'Duh Transliteracije',
-  about: [
-    'V kanalah, kde je aktivovana avtomatična transliteracija, bot povtarja poslanja v izbranom pismu kanala (latinica, kirilica, glagolica, etimologično), od imena avtora.',
-    '`/translit` — podgled teksta v drugom pismu, jedino dlja vas.',
-    '«Transliterovati» v menu poslanja (Apps) — podgled čudžego poslanja v izbranom pismu.',
-  ].join('\n'),
+  about: TRANSLIT_ABOUT,
   revision: revisionEmbed(process.env.GIT_SHA, process.env.GIT_COMMIT_TIME, process.env.CI_RUN_URL),
   links: { terms: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-translit/TERMS.md', privacy: 'https://github.com/medzuslovjansky/duhi/blob/main/packages/discord-spirit-translit/PRIVACY.md' },
   translit: true,
@@ -105,6 +109,7 @@ client.on('interactionCreate', async (interaction) => {
     guildId: interaction.guildId,
     userId: interaction.user.id,
     channelId: settingsChannel(interaction.channel, interaction.channelId ?? interaction.guildId),
+    locale: interaction.locale,
     canManage: canManageIn(interaction),
     canWebhook: (channelId: string) => {
       if (!interaction.inCachedGuild()) return false;
@@ -126,7 +131,8 @@ client.on('interactionCreate', async (interaction) => {
     } else if (interaction.isMessageContextMenuCommand()) {
       const text = interaction.targetMessage.content;
       if (!text) {
-        await interaction.reply({ content: 'V tom poslanju ne jest teksta.', flags: MessageFlags.Ephemeral });
+        const w = speak(readerLang(store, who.userId, interaction.locale), mine() ?? 'latn');
+        await interaction.reply({ content: w('V tutom poslanju nema teksta.'), flags: MessageFlags.Ephemeral });
         return;
       }
       await interaction.reply({ ...(await translitPayload(text, mine() ?? 'latn', interaction.targetId)), flags: MessageFlags.Ephemeral });

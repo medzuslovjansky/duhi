@@ -1,7 +1,14 @@
-// The panel's text in the readers' languages, by its Interslavic; `{n}` is a number. Machine translations,
-// pending review. Only what Duh Slova shows: Duh Transliteracije speaks Interslavic.
+// The panel's text in the readers' languages, by its Interslavic, and the rest of what Duh Transliteracije says;
+// `{n}` is a number. Machine translations, pending review.
 
 export type Translations = Record<string, Partial<Record<string, string>>>;
+
+/** What Duh Transliteracije does, at the top of its panel. */
+export const TRANSLIT_ABOUT = [
+  'V kanalah, kde je aktivovana avtomatična transliteracija, bot povtarja poslanja v izbranom pismu kanala (latinica, kirilica, glagolica, etimologično), od imena avtora.',
+  '`/translit` — podgled teksta v drugom pismu, jedino dlja vas.',
+  '«Transliterovati» v menu poslanja (Apps) — podgled čudžego poslanja v izbranom pismu.',
+].join('\n');
 
 export const TRANSLATIONS: Translations = {
   'Konfiguracije kanalov': { en: 'Channel settings', ru: 'Настройки каналов', be: 'Налады каналаў', uk: 'Налаштування каналів', pl: 'Ustawienia kanałów', cs: 'Nastavení kanálů', sk: 'Nastavenia kanálov', sl: 'Nastavitve kanalov', hr: 'Postavke kanala', sr: 'Подешавања канала', mk: 'Поставки на каналите', bg: 'Настройки на каналите' },
@@ -23,4 +30,52 @@ export const TRANSLATIONS: Translations = {
   lokalna: { en: 'local', ru: 'локальная', be: 'лакальная', uk: 'локальна', pl: 'lokalna', cs: 'lokální', sk: 'lokálna', sl: 'lokalna', hr: 'lokalna', sr: 'локална', mk: 'локална', bg: 'локална' },
   Data: { en: 'Date', ru: 'Дата', be: 'Дата', uk: 'Дата', pl: 'Data', cs: 'Datum', sk: 'Dátum', sl: 'Datum', hr: 'Datum', sr: 'Датум', mk: 'Датум', bg: 'Дата' },
   Sostavjenje: { en: 'Build', ru: 'Сборка', be: 'Зборка', uk: 'Збірка', pl: 'Kompilacja', cs: 'Sestavení', sk: 'Zostavenie', sl: 'Gradnja', hr: 'Izgradnja', sr: 'Изградња', mk: 'Изградба', bg: 'Компилация' },
+  // Duh Transliteracije: its panel, commands and replies
+  [TRANSLIT_ABOUT]: {
+    en: 'In channels where automatic transliteration is on, the bot repeats messages in the channel\'s chosen script (Latin, Cyrillic, Glagolitic, etymological), under the author\'s name.\n`/translit` — a preview of a text in another script, for you only.\n«Transliterovati» in a message\'s menu (Apps) — a preview of someone else\'s message in the chosen script.',
+    ru: 'В каналах, где включена автоматическая транслитерация, бот повторяет сообщения выбранным алфавитом канала (латиница, кириллица, глаголица, этимологическое письмо) от имени автора.\n`/translit` — просмотр текста другим алфавитом, только для вас.\n«Transliterovati» в меню сообщения (Apps) — просмотр чужого сообщения выбранным алфавитом.',
+    be: 'У каналах, дзе ўключана аўтаматычная транслітарацыя, бот паўтарае паведамленні выбраным алфавітам канала (лацінка, кірыліца, глаголіца, этымалагічнае пісьмо) ад імя аўтара.\n`/translit` — прагляд тэксту іншым алфавітам, толькі для вас.\n«Transliterovati» у меню паведамлення (Apps) — прагляд чужога паведамлення выбраным алфавітам.',
+    uk: 'У каналах, де ввімкнено автоматичну транслітерацію, бот повторює повідомлення обраною абеткою каналу (латиниця, кирилиця, глаголиця, етимологічне письмо) від імені автора.\n`/translit` — перегляд тексту іншою абеткою, лише для вас.\n«Transliterovati» в меню повідомлення (Apps) — перегляд чужого повідомлення обраною абеткою.',
+    pl: 'Na kanałach z włączoną automatyczną transliteracją bot powtarza wiadomości w wybranym alfabecie kanału (łacinka, cyrylica, głagolica, zapis etymologiczny) w imieniu autora.\n`/translit` — podgląd tekstu w innym alfabecie, tylko dla ciebie.\n«Transliterovati» w menu wiadomości (Apps) — podgląd cudzej wiadomości w wybranym alfabecie.',
+    cs: 'V kanálech se zapnutou automatickou transliterací bot opakuje zprávy ve zvoleném písmu kanálu (latinka, cyrilice, hlaholice, etymologický zápis) pod jménem autora.\n`/translit` — náhled textu v jiném písmu, jen pro vás.\n«Transliterovati» v nabídce zprávy (Apps) — náhled cizí zprávy ve zvoleném písmu.',
+    sk: 'V kanáloch so zapnutou automatickou transliteráciou bot opakuje správy vo zvolenom písme kanála (latinka, cyrilika, hlaholika, etymologický zápis) pod menom autora.\n`/translit` — náhľad textu v inom písme, len pre vás.\n«Transliterovati» v ponuke správy (Apps) — náhľad cudzej správy vo zvolenom písme.',
+    sl: 'V kanalih z vklopljeno samodejno transliteracijo bot ponovi sporočila v izbrani pisavi kanala (latinica, cirilica, glagolica, etimološki zapis) v imenu avtorja.\n`/translit` — predogled besedila v drugi pisavi, samo za vas.\n«Transliterovati» v meniju sporočila (Apps) — predogled tujega sporočila v izbrani pisavi.',
+    hr: 'U kanalima s uključenom automatskom transliteracijom bot ponavlja poruke odabranim pismom kanala (latinica, ćirilica, glagoljica, etimološki zapis) u ime autora.\n`/translit` — pregled teksta drugim pismom, samo za vas.\n«Transliterovati» u izborniku poruke (Apps) — pregled tuđe poruke odabranim pismom.',
+    sr: 'У каналима са укљученом аутоматском транслитерацијом бот понавља поруке изабраним писмом канала (латиница, ћирилица, глагољица, етимолошки запис) у име аутора.\n`/translit` — преглед текста другим писмом, само за вас.\n«Transliterovati» у менију поруке (Apps) — преглед туђе поруке изабраним писмом.',
+    mk: 'Во каналите со вклучена автоматска транслитерација ботот ги повторува пораките на избраното писмо на каналот (латиница, кирилица, глаголица, етимолошки запис) во име на авторот.\n`/translit` — преглед на текст на друго писмо, само за вас.\n«Transliterovati» во менито на пораката (Apps) — преглед на туѓа порака на избраното писмо.',
+    bg: 'В каналите с включена автоматична транслитерация ботът повтаря съобщенията на избраната азбука на канала (латиница, кирилица, глаголица, етимологичен запис) от името на автора.\n`/translit` — преглед на текст на друга азбука, само за вас.\n«Transliterovati» в менюто на съобщението (Apps) — преглед на чуждо съобщение на избраната азбука.',
+  },
+  'avtomatična transliteracija': { en: 'automatic transliteration', ru: 'автоматическая транслитерация', be: 'аўтаматычная транслітарацыя', uk: 'автоматична транслітерація', pl: 'automatyczna transliteracja', cs: 'automatická transliterace', sk: 'automatická transliterácia', sl: 'samodejna transliteracija', hr: 'automatska transliteracija', sr: 'аутоматска транслитерација', mk: 'автоматска транслитерација', bg: 'автоматична транслитерация' },
+  'Transliteruj moje teksty': { en: 'Transliterate my messages', ru: 'Транслитерировать мои сообщения', be: 'Транслітараваць мае паведамленні', uk: 'Транслітерувати мої повідомлення', pl: 'Transliteruj moje wiadomości', cs: 'Transliterovat mé zprávy', sk: 'Transliterovať moje správy', sl: 'Transliteriraj moja sporočila', hr: 'Transliteriraj moje poruke', sr: 'Транслитерируј моје поруке', mk: 'Транслитерирај ги моите пораки', bg: 'Транслитерирай моите съобщения' },
+  'Ne transliteruj moje teksty': { en: "Don't transliterate my messages", ru: 'Не транслитерировать мои сообщения', be: 'Не транслітараваць мае паведамленні', uk: 'Не транслітерувати мої повідомлення', pl: 'Nie transliteruj moich wiadomości', cs: 'Netransliterovat mé zprávy', sk: 'Netransliterovať moje správy', sl: 'Ne transliteriraj mojih sporočil', hr: 'Ne transliteriraj moje poruke', sr: 'Не транслитерируј моје поруке', mk: 'Не ги транслитерирај моите пораки', bg: 'Не транслитерирай моите съобщения' },
+  'Avtomatična transliteracija: da': { en: 'Automatic transliteration: on', ru: 'Автоматическая транслитерация: включена', be: 'Аўтаматычная транслітарацыя: уключана', uk: 'Автоматична транслітерація: увімкнено', pl: 'Automatyczna transliteracja: włączona', cs: 'Automatická transliterace: zapnuta', sk: 'Automatická transliterácia: zapnutá', sl: 'Samodejna transliteracija: vklopljena', hr: 'Automatska transliteracija: uključena', sr: 'Аутоматска транслитерација: укључена', mk: 'Автоматска транслитерација: вклучена', bg: 'Автоматична транслитерация: включена' },
+  'Avtomatična transliteracija: ne': { en: 'Automatic transliteration: off', ru: 'Автоматическая транслитерация: выключена', be: 'Аўтаматычная транслітарацыя: выключана', uk: 'Автоматична транслітерація: вимкнено', pl: 'Automatyczna transliteracja: wyłączona', cs: 'Automatická transliterace: vypnuta', sk: 'Automatická transliterácia: vypnutá', sl: 'Samodejna transliteracija: izklopljena', hr: 'Automatska transliteracija: isključena', sr: 'Аутоматска транслитерација: искључена', mk: 'Автоматска транслитерација: исклучена', bg: 'Автоматична транслитерация: изключена' },
+  'Dajte botu pravo «Manage Webhooks» v tom kanalu, inače on bude odgovarjati na poslanja zaměsto duplikovati jih so značkom APP.': {
+    en: 'Give the bot the «Manage Webhooks» permission in this channel, otherwise it will reply to messages instead of duplicating them with the APP tag.',
+    ru: 'Дайте боту право «Manage Webhooks» в этом канале, иначе он будет отвечать на сообщения вместо того, чтобы дублировать их с меткой APP.',
+    be: 'Дайце боту права «Manage Webhooks» у гэтым канале, інакш ён будзе адказваць на паведамленні замест таго, каб дубляваць іх з меткай APP.',
+    uk: 'Надайте ботові право «Manage Webhooks» у цьому каналі, інакше він відповідатиме на повідомлення замість того, щоб дублювати їх із позначкою APP.',
+    pl: 'Daj botowi uprawnienie «Manage Webhooks» na tym kanale, inaczej będzie odpowiadał na wiadomości zamiast powielać je z oznaczeniem APP.',
+    cs: 'Dejte botovi oprávnění «Manage Webhooks» v tomto kanálu, jinak bude na zprávy odpovídat, místo aby je duplikoval se štítkem APP.',
+    sk: 'Dajte botovi oprávnenie «Manage Webhooks» v tomto kanáli, inak bude na správy odpovedať, namiesto aby ich duplikoval so štítkom APP.',
+    sl: 'Dajte botu dovoljenje «Manage Webhooks» v tem kanalu, sicer bo na sporočila odgovarjal, namesto da bi jih podvojil z oznako APP.',
+    hr: 'Dajte botu dopuštenje «Manage Webhooks» u ovom kanalu, inače će odgovarati na poruke umjesto da ih udvostruči s oznakom APP.',
+    sr: 'Дајте боту дозволу «Manage Webhooks» у овом каналу, иначе ће одговарати на поруке уместо да их удвостручи са ознаком APP.',
+    mk: 'Дајте му на ботот дозвола «Manage Webhooks» во овој канал, инаку ќе одговара на пораките наместо да ги дуплира со ознаката APP.',
+    bg: 'Дайте на бота правото «Manage Webhooks» в този канал, иначе той ще отговаря на съобщенията, вместо да ги дублира с етикета APP.',
+  },
+  'V tutom poslanju nema teksta.': { en: 'This message has no text.', ru: 'В этом сообщении нет текста.', be: 'У гэтым паведамленні няма тэксту.', uk: 'У цьому повідомленні немає тексту.', pl: 'Ta wiadomość nie zawiera tekstu.', cs: 'Tato zpráva neobsahuje text.', sk: 'Táto správa neobsahuje text.', sl: 'To sporočilo nima besedila.', hr: 'Ova poruka nema teksta.', sr: 'Ова порука нема текста.', mk: 'Оваа порака нема текст.', bg: 'Това съобщение няма текст.' },
+  // commands; option names lowercase, no spaces (Discord's rule)
+  'Parametry i versija Duha Transliteracije': { en: 'Settings and version of Duh Transliteracije', ru: 'Настройки и версия Duh Transliteracije', be: 'Налады і версія Duh Transliteracije', uk: 'Налаштування і версія Duh Transliteracije', pl: 'Ustawienia i wersja Duh Transliteracije', cs: 'Nastavení a verze Duh Transliteracije', sk: 'Nastavenia a verzia Duh Transliteracije', sl: 'Nastavitve in različica Duh Transliteracije', hr: 'Postavke i verzija Duh Transliteracije', sr: 'Подешавања и верзија Duh Transliteracije', mk: 'Поставки и верзија на Duh Transliteracije', bg: 'Настройки и версия на Duh Transliteracije' },
+  'Tekst v drugom pismu; vidno jedino vam': { en: 'Text in another script; only you see it', ru: 'Текст другим алфавитом; видите только вы', be: 'Тэкст іншым алфавітам; бачыце толькі вы', uk: 'Текст іншою абеткою; бачите лише ви', pl: 'Tekst w innym alfabecie; widzisz go tylko ty', cs: 'Text v jiném písmu; vidíte ho jen vy', sk: 'Text v inom písme; vidíte ho len vy', sl: 'Besedilo v drugi pisavi; vidite ga le vi', hr: 'Tekst drugim pismom; vidite ga samo vi', sr: 'Текст другим писмом; видите га само ви', mk: 'Текст на друго писмо; го гледате само вие', bg: 'Текст на друга азбука; виждате го само вие' },
+  tekst: { en: 'text', ru: 'текст', be: 'тэкст', uk: 'текст', pl: 'tekst', cs: 'text', sk: 'text', sl: 'besedilo', hr: 'tekst', sr: 'текст', mk: 'текст', bg: 'текст' },
+  Tekst: { en: 'Text', ru: 'Текст', be: 'Тэкст', uk: 'Текст', pl: 'Tekst', cs: 'Text', sk: 'Text', sl: 'Besedilo', hr: 'Tekst', sr: 'Текст', mk: 'Текст', bg: 'Текст' },
+  pismo: { en: 'script', ru: 'алфавит', be: 'алфавіт', uk: 'абетка', pl: 'alfabet', cs: 'písmo', sk: 'písmo', sl: 'pisava', hr: 'pismo', sr: 'писмо', mk: 'писмо', bg: 'азбука' },
+  'V kakom pismu': { en: 'In which script', ru: 'Каким алфавитом', be: 'Якім алфавітам', uk: 'Якою абеткою', pl: 'W jakim alfabecie', cs: 'V jakém písmu', sk: 'V akom písme', sl: 'V kateri pisavi', hr: 'Kojim pismom', sr: 'Којим писмом', mk: 'На кое писмо', bg: 'На каква азбука' },
 };
+
+/** Discord locales (discord.com/developers/docs/reference#locales) of the readers' languages; Discord has no other of them. */
+const LOCALES: Record<string, string> = { 'en-US': 'en', 'en-GB': 'en', ru: 'ru', uk: 'uk', pl: 'pl', cs: 'cs', hr: 'hr', bg: 'bg' };
+
+/** A command's text by Discord locale, for its `*_localizations`. */
+export const localizations = (text: string) => Object.fromEntries(Object.entries(LOCALES).map(([locale, lang]) => [locale, TRANSLATIONS[text]![lang]!]));

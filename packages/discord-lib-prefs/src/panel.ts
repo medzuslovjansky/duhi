@@ -16,10 +16,7 @@ export interface PanelOptions {
   revision: ReturnType<typeof revisionEmbed>;
   /** Duh Transliteracije: switches for automatic transliteration. */
   translit?: boolean;
-  /**
-   * Duh Slova: the reader's languages to choose from. A bot that offers them speaks the reader's language in
-   * the panel too (their choice, else their Discord client's, else English); one that does not, Interslavic.
-   */
+  /** Duh Slova: the reader's languages to choose from, a menu in the panel. */
   langs?: { value: string; label: string }[];
   /** The bot's own text (`about`) in other languages, by its Interslavic. */
   translations?: Translations;
@@ -38,6 +35,23 @@ export function inScript(text: string, script: Script): string {
     .split(KEEP)
     .map((part, i) => (i % 2 ? part : transliterate(part, TAGS[script])))
     .join('');
+}
+
+const LANGS = ['isv', 'en', 'ru', 'be', 'uk', 'pl', 'cs', 'sk', 'sl', 'hr', 'sr', 'mk', 'bg'];
+const known = (code?: string) => (code && LANGS.includes(code) ? code : undefined);
+
+/** The language the bots speak to a person: their pick in Duh Slova, else their Discord client's, else English. */
+export function readerLang(store: PrefsStore, userId: string, locale?: string): string {
+  return known(store.user(userId).slovo?.lang) ?? known(locale?.split('-')[0]) ?? 'en';
+}
+
+/** The bots' Interslavic text in a language, else (Interslavic, or no translation) in the reader's script; with the number for {n}. */
+export function speak(lang: string, script: Script, translations?: Translations) {
+  return (text: string, n?: number) => {
+    const fill = (t: string) => (n === undefined ? t : t.replace('{n}', String(n)));
+    const translated = lang !== 'isv' ? (translations?.[text] ?? TRANSLATIONS[text])?.[lang] : undefined;
+    return translated ? fill(translated) : inScript(fill(text), script);
+  };
 }
 
 /** Who opened the panel, where, and in which channels they may change settings (Manage Channels there). */
@@ -93,14 +107,7 @@ export function panel(store: PrefsStore, opts: PanelOptions, who: PanelUser, pic
   const configured = store.channels(who.guildId);
   // the reader's script, else that of the channel they opened the panel in
   const script = mine.common?.script ?? store.channel(who.guildId, who.channelId).common?.script ?? 'latn';
-  const known = (code?: string) => (opts.langs?.some((l) => l.value === code) ? code : undefined);
-  const lang = opts.langs ? (known(mine.slovo?.lang) ?? known(who.locale?.split('-')[0]) ?? 'en') : 'isv';
-  /** Interslavic text in the reader's language, else in their script; with the number for {n}. */
-  const w = (text: string, n?: number) => {
-    const fill = (t: string) => (n === undefined ? t : t.replace('{n}', String(n)));
-    const translated = lang !== 'isv' ? (opts.translations?.[text] ?? TRANSLATIONS[text])?.[lang] : undefined;
-    return translated ? fill(translated) : inScript(fill(text), script);
-  };
+  const w = speak(readerLang(store, who.userId, who.locale), script, opts.translations);
   const documents = `[${w('Politika servisa')}](${opts.links.terms}) · [${w('Politika privatnosti')}](${opts.links.privacy})`;
   const embeds = [
     {

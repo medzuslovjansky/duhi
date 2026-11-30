@@ -59,7 +59,8 @@ test('settings: set, merge, inherit, forget', async () => {
 
 test('panel: own settings for everyone, channels only with Manage Channels', () => {
   const store = new PrefsStore(':memory:');
-  const member = { guildId: 'g', userId: 'u', channelId: 'c', canManage: () => false };
+  // an Interslavic reader (no Discord client has the language; the pick in Duh Slova gives it)
+  const member = { guildId: 'g', userId: 'u', channelId: 'c', canManage: () => false, locale: 'isv' };
   const admin = { ...member, userId: 'a', canManage: () => true };
   // Manage Channels only in their own channel, not in the one picked
   const local = { ...member, userId: 'l', canManage: (id: string) => id === 'c' };
@@ -124,6 +125,9 @@ test('panel: in the reader\'s language when the bot offers one, redrawn as soon 
   // Interslavic, in the reader's script
   onPanel(store, slovo, who, 'prefs:script:c', ['cyrl']);
   assert.match(text(onPanel(store, slovo, who, 'prefs:lang:c', ['isv'])!), /\nКонфигурације каналов\n/);
-  // a bot without languages (Duh Transliteracije) stays Interslavic, whatever the client
+  // a bot without the menu (Duh Transliteracije) speaks the same language: the pick, else the client's
   assert.match(text(panel(store, opts, who)), /\nКонфигурације каналов\n/);
+  const pl = panel(store, opts, { ...who, userId: 'p', locale: 'pl' });
+  assert.match(text(pl), /^test\n\n\[Warunki korzystania\]/);
+  assert.deepEqual(pl.components.at(-1)!.components.map((c) => c.label), ['Transliteruj moje wiadomości', 'Wyczyść moje ustawienia']);
 });
