@@ -1,4 +1,5 @@
-# Whatever is on main is what runs on the server:
+# Whatever is on main is what runs on the server, but for the files under paths-ignore, which change
+# nothing the bots do: a commit of only those is not built, and the bots show the last commit that was.
 # commit → image (type checks and tests run inside the build) → GHCR, attested to the commit
 # → the server runs that exact digest → the bot shows the commit in its Discord profile.
 name: Deploy
@@ -6,7 +7,19 @@ name: Deploy
 on:
   push:
     branches: [main]
+    paths-ignore: &inert
+      - '**.md'
+      - LICENSE
+      - .editorconfig
+      - cloud-init.yml
+      - .github/workflows/datasets.yml
+      - .github/workflows/status.yml
+      - scripts/status*
+      - packages/*/visual/**
+      - packages/*/playwright.config.ts
+      - packages/*/env.example
   pull_request:
+    paths-ignore: *inert
   # the datasets workflow, after it moved a tag: its push to main starts no workflow itself
   workflow_dispatch:
 
