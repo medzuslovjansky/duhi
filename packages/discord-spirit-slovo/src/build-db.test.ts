@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { SCHEMA } from './build-db.ts';
-import { buildWiki, TITLES_HEADER } from './build-wiki.ts';
+import { buildWiki, TITLES_HEADER, VIEWS_HEADER } from './build-wiki.ts';
 import { migrate } from './vendor/migrate.cjs';
 import { db, dump, rows } from './__fixtures__/sample.ts';
 
@@ -68,8 +68,22 @@ test('a changed dataset fails the build', async () => {
     db.exec(SCHEMA);
     return db;
   };
-  await assert.rejects(buildWiki(fresh(), ['qid\tisv\ten'], []), /header changed/);
-  await assert.rejects(buildWiki(fresh(), [header], ['<html>']), /not qid, lang, title/);
+  await assert.rejects(buildWiki(fresh(), ['qid\tisv\ten'], [], []), /header changed/);
+  await assert.rejects(buildWiki(fresh(), [header], ['<html>'], []), /not qid, lang, title/);
+  const views = VIEWS_HEADER.join('\t');
+  await assert.rejects(buildWiki(fresh(), [header], [], [header]), /views.tsv header changed/);
+  await assert.rejects(buildWiki(fresh(), [header], [], [views, 'Q1\t1,5']), /not qid and counts/);
+  const q1 = TITLES_HEADER.map((c) => (c === 'qid' ? 'Q1' : c === 'pl' ? 'Kraków' : '')).join('\t');
+  await assert.rejects(buildWiki(fresh(), [header, q1], [], [views]), /views of 0 of 1 items/);
+});
+
+test('the views of each kept item, as popularity()', async () => {
+  const wiki = new DatabaseSync(':memory:');
+  wiki.exec(SCHEMA);
+  const row = (qid: string, column: string, value: string) => [qid, ...VIEWS_HEADER.slice(1).map((c) => (c === column ? value : ''))].join('\t');
+  const kraków = TITLES_HEADER.map((c) => (c === 'qid' ? 'Q1' : c === 'pl' ? 'Kraków' : '')).join('\t');
+  await buildWiki(wiki, [TITLES_HEADER.join('\t'), kraków], [], [VIEWS_HEADER.join('\t'), row('Q1', 'pl', '300'), row('Q2', 'pl', '300')]);
+  assert.deepEqual(wiki.prepare('SELECT qid, read FROM wiki_views').all().map((r) => [r.qid, r.read]), [[1, 2]], 'Q2 is not kept');
 });
 
 test('a translation links to the one article of its name in its language, unless the sense agrees on another', async () => {
@@ -91,7 +105,7 @@ test('a translation links to the one article of its name in its language, unless
     row('Q1', { isv: 'Stalj', en: 'Steel', ru: 'Сталь', uk: 'Сталь', cs: 'Ocel' }),
     row('Q2', { isv: 'Stal (film)', pl: 'Stal' }),
     row('Q3', { isv: 'Ocel (film)', cs: 'Ocel (film)' }),
-  ], []);
+  ], [], []);
   const links = db.prepare('SELECT sense, lang, title FROM label_wiki ORDER BY sense, lang').all().map((r) => `${r.sense} ${r.lang} ${r.title}`);
   // pl stal is only the film: dropped, three languages agree on Steel; cs ocel names two articles: no link; a verb: no link
   assert.deepEqual(links, ['1 en Steel', '1 ru Сталь', '1 uk Сталь']);

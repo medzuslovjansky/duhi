@@ -130,7 +130,7 @@ export class SqliteSearch implements Search {
         const titles = labels.get(qid) ?? this.titles(qid);
         labels.set(qid, titles);
         matched = matched.map((m) => ({ ...m, word: m.how === 'exact' ? titles.find((l) => l.lang === m.lang)!.words[0] : m.word }));
-        return { qid, known: titles.length, titles: Object.fromEntries(titles.map((l) => [l.lang, l.words[0]])), matched };
+        return { qid, known: titles.length, read: this.read(qid), titles: Object.fromEntries(titles.map((l) => [l.lang, l.words[0]])), matched };
       });
     // only redirects of lesser-known items are named so: the stems too, which may name a better-known one (Казани); also on the named path of find()
     if (needsStems(candidates())) {
@@ -141,6 +141,11 @@ export class SqliteSearch implements Search {
       }
     }
     return rank(query, candidates()).map(({ qid, matched }) => ({ id: `wd:Q${qid}`, source: 'wikipedia', labels: labels.get(qid)!, matched, lemmas: [] }));
+  }
+
+  /** How much people read an item; 0 when nobody did. */
+  private read(qid: number): number {
+    return (this.prepare('SELECT read FROM wiki_views WHERE qid = ?').get(qid) as { read: number } | undefined)?.read ?? 0;
   }
 
   /** An item's titles in the bot's languages, each its own article. */

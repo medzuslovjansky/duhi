@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Lang } from './lang.ts';
 import type { Match } from './search.types.ts';
-import { declines, needsStems, rank, stemKeys, titled, whole, type Candidate } from './wiki-rank.ts';
+import { declines, needsStems, popularity, rank, stemKeys, titled, whole, type Candidate } from './wiki-rank.ts';
 
 const m = (how: Match['how'], lang: Lang, word: string): Match => ({ lang, word, how });
-const c = (qid: number, known: number, ...matched: Match[]): Candidate => ({ qid, known, matched, titles: {} });
+const c = (qid: number, known: number, ...matched: Match[]): Candidate => ({ qid, known, read: 0, matched, titles: {} });
 const titles = (candidate: Candidate, titles: Candidate['titles']): Candidate => ({ ...candidate, titles });
 const qids = (query: string, candidates: Candidate[]) => rank(query, candidates).map((x) => x.qid);
 
@@ -14,6 +14,18 @@ test('the item known in more languages first: Albert Einstein, not einsteinium',
   const einsteinium = c(1, 12, m('exact', 'pl', 'Einstein'));
   const einstein = c(2, 13, m('redirect', 'pl', 'Einstein'));
   assert.deepEqual(qids('Einstein', [einsteinium, einstein]), [2, 1]);
+});
+
+test('the item people read more first, before the one known in more languages', () => {
+  const known = { ...c(1, 13, m('exact', 'pl', 'Crvenka')), read: 4 };
+  const read = { ...c(2, 9, m('exact', 'pl', 'Crvenka')), read: 12 };
+  assert.deepEqual(qids('Crvenka', [known, read]), [2, 1]);
+});
+
+test('popularity: read in many Wikipedias beats read a lot in one', () => {
+  assert.equal(popularity([3, 2, 0]), 0, 'three views a month or fewer say nothing');
+  assert.equal(popularity([30, 300]), 3);
+  assert.ok(popularity([300, 300, 300]) > popularity([300_000]), 'three Wikipedias over one, a thousand times as read');
 });
 
 test('a whole title above one matched only without its bracket: the cup before its season', () => {

@@ -10,11 +10,25 @@ export type Candidate = {
   qid: number;
   /** languages with a title */
   known: number;
+  /** how much people read it: popularity() of its monthly views */
+  read: number;
   /** its title in each of those languages */
   titles: Partial<Record<Lang, string>>;
   /** exact: `word` is that language's title; redirect and stem: `word` is the query */
   matched: Match[];
 };
+
+/** Monthly views in one Wikipedia that count for nothing. */
+export const VIEWS_FLOOR = 3;
+
+/**
+ * How much people read an item, from its monthly views in each Slavic Wikipedia: the sum of their
+ * logarithms, so an item read in many languages beats one read a lot in one: the Russian Wikipedia
+ * has most of the views.
+ */
+export function popularity(views: number[]): number {
+  return views.reduce((sum, v) => sum + Math.max(0, Math.log10(v / VIEWS_FLOOR)), 0);
+}
 
 /** The living languages written in Cyrillic. */
 const CYRILLIC = new Set<Lang>(['ru', 'be', 'uk', 'mk', 'bg', 'sr']);
@@ -102,9 +116,9 @@ export function titled(matched: Match[]): Match[] {
 }
 
 /**
- * The items to show, at most WIKI_RESULTS, each with its best match first. The item known in more
- * languages first: Albert Einstein, not einsteinium. Then a whole title (the cup before its seasons),
- * then a title before a redirect.
+ * The items to show, at most WIKI_RESULTS, each with its best match first. The item people read more
+ * first: Albert Einstein, not einsteinium; then the one known in more languages. Then a whole title
+ * (the cup before its seasons), then a title before a redirect.
  */
 export function rank(query: string, candidates: Candidate[]): Candidate[] {
   return betterKnownStems(query, candidates)
@@ -112,7 +126,7 @@ export function rank(query: string, candidates: Candidate[]): Candidate[] {
       const matched = [...c.matched].sort((a, b) => how(a) - how(b));
       return { c: { ...c, matched: titled(matched) }, whole: whole(matched, query) };
     })
-    .sort((a, b) => b.c.known - a.c.known || Number(b.whole) - Number(a.whole) || how(a.c.matched[0]) - how(b.c.matched[0]) || a.c.qid - b.c.qid)
+    .sort((a, b) => b.c.read - a.c.read || b.c.known - a.c.known || Number(b.whole) - Number(a.whole) || how(a.c.matched[0]) - how(b.c.matched[0]) || a.c.qid - b.c.qid)
     .slice(0, WIKI_RESULTS)
     .map(({ c }) => c);
 }

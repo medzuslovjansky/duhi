@@ -11,7 +11,7 @@ export const rows = parseTsv(readFileSync(new URL('./words-sample.tsv', import.m
 export const db = new DatabaseSync(':memory:');
 buildDb(rows, db);
 const lines = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8').split('\n');
-await buildWiki(db, lines('./wiki-titles-sample.tsv'), lines('./wiki-redirects-sample.tsv'));
+await buildWiki(db, lines('./wiki-titles-sample.tsv'), lines('./wiki-redirects-sample.tsv'), []);
 db.exec("INSERT INTO meta VALUES ('dictionary-raw', '2026-11-24'), ('wiki-titles', '2026-11-01')");
 export const search = new SqliteSearch(db);
 
