@@ -12,6 +12,7 @@ const LICENCES: Record<string, string> = {
   'words.tsv': 'unknown (see the dataset LICENSE.md)',
   'titles.tsv': 'CC0-1.0',
   'redirects.tsv': 'CC-BY-SA-4.0',
+  'views.tsv': 'CC0-1.0',
 };
 
 /** The body of a URL, with three tries. */
