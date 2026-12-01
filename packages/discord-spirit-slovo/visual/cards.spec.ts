@@ -15,7 +15,7 @@ import { html } from './html.ts';
 const db = new DatabaseSync(':memory:');
 buildDb(parseTsv(readFileSync(new URL('../src/__fixtures__/words-sample.tsv', import.meta.url), 'utf8')), db);
 const lines = (name: string) => readFileSync(new URL(`../src/__fixtures__/${name}`, import.meta.url), 'utf8').split('\n');
-await buildWiki(db, lines('wiki-titles-sample.tsv'), lines('wiki-redirects-sample.tsv'));
+await buildWiki(db, lines('wiki-titles-sample.tsv'), lines('wiki-redirects-sample.tsv'), lines('wiki-views-sample.tsv'));
 db.exec("INSERT INTO meta VALUES ('dictionary-raw', '2026-11-24'), ('wiki-titles', '2026-11-01')");
 const search = new SqliteSearch(db);
 /** The longest title of the data (en, 211 characters with soft hyphens) and the longest isv one. */
