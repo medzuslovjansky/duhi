@@ -35,6 +35,8 @@ const CASES: [string, () => Promise<Payload>, boolean?][] = [
   // Etimologičny, picked on the card: the dictionary's own spelling
   ['results-gledati-en-etym', async () => resultsPayload(await search.find('gledati'), { query: 'gledati', reader: 'en', script: 'etym', sources: search.sources })],
   ['word-gledati-en-etym', async () => wordPayload((await search.word('ględati|VERB'))!, { reader: 'en', script: 'etym', sources: search.sources })],
+  // the gear pressed, a language picked that is not the reader's: the menus and the button that saves it
+  ['results-spasti-cs-menus', async () => resultsPayload(await search.find('spasti'), { query: 'spasti', reader: 'cs', sources: search.sources, menus: 'unsaved' })],
   // public copies, in the language and script their card was shown in: the card above names who shared them
   ['shared-results-voda-uk', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
   ['shared-wiki-kyjiv-uk', async () => resultsPayload(await search.find('Київ kde:viki'), { query: 'Київ kde:viki', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
