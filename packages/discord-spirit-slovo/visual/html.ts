@@ -61,7 +61,7 @@ export function html(payload: Payload, script: string, ephemeral = true): string
             c.type === 2 && c.style === 5
               ? `<discord-button url="${escape(String(c.url))}">${escape(String(c.label))}</discord-button>`
               : c.type === 2
-              ? `<discord-button type="secondary">${escape(String(c.label))}</discord-button>`
+              ? `<discord-button type="${c.style === 1 ? 'primary' : 'secondary'}">${escape(String(c.label ?? (c.emoji as { name: string }).name))}</discord-button>`
               : `<discord-string-select-menu${selected(c.options as Option[])}>${(c.options as Option[])
                   .map((o) => `<discord-string-select-menu-option label="${escape(o.label)}"></discord-string-select-menu-option>`)
                   .join('')}</discord-string-select-menu>`,

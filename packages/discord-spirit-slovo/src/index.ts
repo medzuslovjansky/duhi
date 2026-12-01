@@ -118,6 +118,11 @@ client.on('interactionCreate', async (interaction) => {
     if (!interaction.isMessageComponent()) return;
     if (reaction.kind === 'acknowledge') await interaction.deferUpdate();
     if (reaction.kind === 'update') await interaction.update(reaction.payload);
+    if (reaction.kind === 'remember' && who) {
+      if (reaction.reader) prefs.setUser(who.userId, 'slovo', { lang: reaction.reader });
+      if (reaction.script) prefs.setUser(who.userId, 'common', { script: reaction.script });
+      await interaction.update(reaction.payload);
+    }
     if (reaction.kind === 'post') {
       const channel = interaction.channel;
       // a channel the bot cannot send to: a public reply to the button
