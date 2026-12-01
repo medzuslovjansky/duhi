@@ -1,7 +1,7 @@
 // Adds Wikipedia titles to the lookup database, at image build time, from the dataset
 // interslavic/wiki-titles on Hugging Face at the tag in datasets.json (scripts/fetch-datasets.ts downloads it).
 //
-// Usage: node src/build-wiki.ts <slovnik.db> [<titles.tsv> <redirects.tsv>]
+// Usage: node src/build-wiki.ts <slovnik.db> [<titles.tsv> <redirects.tsv> <views.tsv>]
 
 import { createReadStream } from 'node:fs';
 import { join } from 'node:path';
@@ -9,10 +9,13 @@ import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { bare, fold, isLang, letters, standard, type Lang } from './lang.ts';
 import { stemKey } from './stems.ts';
+import { popularity } from './wiki-rank.ts';
 import { lemmaKey } from './vendor/migrate.cjs';
 import { DATASETS, downloads } from './datasets.ts';
 
 export const TITLES_HEADER = 'qid isv en ru be be-tarask uk rue pl csb szl cs sk hsb dsb sl hr bs sr sh mk bg cu rsk'.split(' ');
+/** views.tsv: monthly views of the article in each Slavic Wikipedia; English is not counted. */
+export const VIEWS_HEADER = TITLES_HEADER.filter((column) => column !== 'en');
 
 /** The bracket each Wikipedia gives its disambiguation pages; an item with one is not kept. */
 const DISAMBIGUATION = /\((disambiguation|значения|значэнні|значення|ujednoznacznienie|rozcestník|rozlišovacia stránka|razločitev|razdvojba|вишезначна одредница|појаснување|пояснение)\)$/;
@@ -27,12 +30,13 @@ export function wikiKey(title: string, lang: Lang): string | undefined {
  * Fills wiki, wiki_key and lemma_wiki (created empty by buildDb). Only the bot's languages
  * are kept; the Serbo-Croatian and the other Wikipedias are dropped. A redirect is dropped when
  * its key is already a key of the same item in any language, and so are the Latin redirects of
- * the Serbian Wikipedia, which mirror its Cyrillic ones.
+ * the Serbian Wikipedia, which mirror its Cyrillic ones. Fills wiki_views from the views of the kept items.
  */
 export async function buildWiki(
   db: DatabaseSync,
   titles: Iterable<string> | AsyncIterable<string>,
   redirects: Iterable<string> | AsyncIterable<string>,
+  views: Iterable<string> | AsyncIterable<string>,
 ): Promise<{
   items: number;
   disambiguation: number;
@@ -107,6 +111,26 @@ export async function buildWiki(
     const key = wikiKey(title, lang);
     if (key && !knownKey.get(key, item) && insertKey.run(key, lang, item, 1).changes) redirectKept++;
   }
+
+  const insertViews = db.prepare('INSERT INTO wiki_views VALUES (?, ?)');
+  let viewsHeader = false;
+  let viewRows = 0;
+  let viewed = 0;
+  for await (const line of views) {
+    if (!viewsHeader) {
+      if (line !== VIEWS_HEADER.join('\t')) throw new Error(`views.tsv header changed: ${line.slice(0, 200)}`);
+      viewsHeader = true;
+      continue;
+    }
+    if (!line) continue;
+    viewRows++;
+    const [qid, ...cells] = line.split('\t');
+    if (cells.length !== VIEWS_HEADER.length - 1 || cells.some((cell) => !/^\d*$/.test(cell))) throw new Error(`views.tsv line ${viewRows + 1}: not qid and counts`);
+    const item = qidOf(qid, viewRows + 1);
+    if (items.has(item)) viewed += insertViews.run(item, popularity(cells.filter(Boolean).map(Number))).changes as number;
+  }
+  // views.tsv has a row for each item anyone read, which is nearly every item
+  if (viewsHeader && viewed < items.size * 0.9) throw new Error(`views.tsv: views of ${viewed} of ${items.size} items`);
 
   // A dictionary noun whose name is an isv article title, exactly, after folding. A proper noun
   // needs nothing more; when a proper and a common noun share the name, only the proper one is
@@ -209,13 +233,14 @@ async function* lines(path: string) {
 }
 
 if (import.meta.main) {
-  const [, , target, titles, redirects] = process.argv;
-  if (!target) throw new Error('usage: node src/build-wiki.ts <slovnik.db> [<titles.tsv> <redirects.tsv>]');
+  const [, , target, titles, redirects, views] = process.argv;
+  if (!target) throw new Error('usage: node src/build-wiki.ts <slovnik.db> [<titles.tsv> <redirects.tsv> <views.tsv>]');
   const db = new DatabaseSync(target);
   const counts = await buildWiki(
     db,
     lines(titles ?? join(downloads('wiki-titles'), 'titles.tsv')),
     lines(redirects ?? join(downloads('wiki-titles'), 'redirects.tsv')),
+    lines(views ?? join(downloads('wiki-titles'), 'views.tsv')),
   );
   db.prepare("INSERT INTO meta VALUES ('wiki-titles', ?)").run(DATASETS['wiki-titles'].tag);
   db.exec('VACUUM');
