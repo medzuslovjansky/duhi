@@ -15,7 +15,7 @@ import { html } from './html.ts';
 const db = new DatabaseSync(':memory:');
 buildDb(parseTsv(readFileSync(new URL('../src/__fixtures__/words-sample.tsv', import.meta.url), 'utf8')), db);
 const lines = (name: string) => readFileSync(new URL(`../src/__fixtures__/${name}`, import.meta.url), 'utf8').split('\n');
-await buildWiki(db, lines('wiki-titles-sample.tsv'), lines('wiki-redirects-sample.tsv'));
+await buildWiki(db, lines('wiki-titles-sample.tsv'), lines('wiki-redirects-sample.tsv'), lines('wiki-views-sample.tsv'));
 db.exec("INSERT INTO meta VALUES ('dictionary-raw', '2026-11-24'), ('wiki-titles', '2026-11-01')");
 const search = new SqliteSearch(db);
 /** The longest title of the data (en, 211 characters with soft hyphens) and the longest isv one. */
@@ -42,6 +42,8 @@ const CASES: [string, () => Promise<Payload>, boolean?][] = [
   // Wikipedia
   ['wiki-isv-krakow-pl', async () => resultsPayload(await search.find('Kraków'), { query: 'Kraków', reader: 'pl', sources: search.sources })],
   ['wiki-titles-gdansk-pl', async () => resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk', reader: 'pl', sources: search.sources })],
+  // a minor Wikipedia's title found it; each minor title next to its kin
+  ['wiki-minor-janko-sk', async () => resultsPayload(await search.find('Янко Чеман'), { query: 'Янко Чеман', reader: 'sk', sources: search.sources })],
   ['wiki-redirect-dancig-ru', async () => resultsPayload(await search.find('Данциг'), { query: 'Данциг', reader: 'ru', sources: search.sources })],
   ['word-kniga-wiki-pl', async () => wordPayload((await search.word('kniga|NOUN'))!, { reader: 'pl', sources: search.sources })],
   ['results-kniga-wiki-pl', async () => resultsPayload(await search.find('kniga', 'isv'), { query: 'kniga', lang: 'isv', reader: 'pl', sources: search.sources })],

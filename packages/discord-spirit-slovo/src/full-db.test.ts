@@ -5,14 +5,22 @@ import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { isvWikiUrl, limitProblems, resultsPayload, wordPayload, type Payload } from './render/embed.ts';
+import { WIKI_ORDER } from './lang.ts';
 import { SqliteSearch } from './search.ts';
 
 const path = new URL('../dist/slovnik.db', import.meta.url);
 const skip = existsSync(path) ? false : 'dist/slovnik.db is not built: run `yarn build`';
 const PREFIX = 'https://isv.wikipedia.org/wiki/';
+// a masked link to an article: Unicode as it is, space as _, ( ) ? # % " encoded
+const LINK = /\]\((https:\/\/[a-z-]+\.wikipedia\.org\/wiki\/[^)]*)\)/g;
+const RULE = new RegExp(`^https://(${WIKI_ORDER.join('|')})\\.wikipedia\\.org/wiki/(?:[^\\s()?#%"]|%(?:28|29|3F|23|25|22))+$`, 'u');
+
+/** Links in the messages' descriptions. */
+const descriptionLinks = (payload: Payload) => [...payload.embeds.map((e) => e.description ?? '').join('\n').matchAll(LINK)].map((m) => m[1]);
 
 function problems(payload: Payload): string[] {
   const found = limitProblems(payload);
+  for (const url of descriptionLinks(payload)) if (!RULE.test(url)) found.push(`malformed ${url}`);
   for (const c of payload.components.flatMap((row) => row.components)) {
     if (c.style !== 5) continue;
     const url = String(c.url ?? '');
@@ -74,15 +82,9 @@ test('every card with translations linked to Wikipedia fits Discord, and every l
   const broken: string[] = [];
   let linked = 0;
   let plain = 0;
-  // a masked link to an article: Unicode as it is, space as _, ( ) ? # % encoded
-  const LINK = /\]\((https:\/\/[a-z]{2}\.wikipedia\.org\/wiki\/[^)]*)\)/g;
-  const RULE = /^https:\/\/(en|ru|be|uk|pl|cs|sk|sl|hr|sr|mk|bg)\.wikipedia\.org\/wiki\/(?:[^\s()?#%]|%(?:28|29|3F|23|25))+$/u;
   const check = (what: string, payload: Payload) => {
     const found = problems(payload);
-    const text = payload.embeds.map((e) => e.description ?? '').join('\n');
-    const urls = [...text.matchAll(LINK)].map((m) => m[1]);
-    for (const url of urls) if (!RULE.test(url)) found.push(`malformed ${url}`);
-    if (urls.length) linked++;
+    if (descriptionLinks(payload).length) linked++;
     else plain++;
     if (found.length) broken.push(`${what}: ${found.join(', ')}`);
   };
@@ -93,4 +95,9 @@ test('every card with translations linked to Wikipedia fits Discord, and every l
   for (const { word } of senses) check(word, resultsPayload(await search.find(word, 'isv'), { query: word, lang: 'isv', reader: 'ru' }));
   console.log(`cards with links to Wikipedia: ${linked}; without (no linked word in the languages shown, or over a limit): ${plain}`);
   assert.deepEqual(broken, []);
+});
+
+test('no title keeps the CSV quoting of titles.tsv (""" … "")', { skip }, () => {
+  const db = new DatabaseSync(path, { readOnly: true });
+  assert.deepEqual(db.prepare(`SELECT lang, title FROM wiki WHERE title LIKE '%""%'`).all(), []);
 });

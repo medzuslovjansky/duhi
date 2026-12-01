@@ -114,6 +114,17 @@ test('a toponym through a redirect, with and without an isv article', async () =
   assert.deepEqual(kyjiv.matched, [{ lang: 'uk', word: 'Київ', how: 'exact' }]);
 });
 
+test('the minor Wikipedias: their titles and redirects find an item, which they do not make better known', async () => {
+  // the Rusyn title: the Serbian Јанко is not Янко
+  const [janko] = search.wikipedia('Янко Чеман');
+  assert.deepEqual([janko.id, janko.matched], ['wd:Q12767823', [{ lang: 'rue', word: 'Янко Чеман', how: 'exact' }]]);
+  assert.deepEqual(janko.labels.map((l) => l.lang), ['rue', 'sk', 'sr'], 'in WIKI_ORDER: rue next to uk');
+  // a be-tarask redirect, also with a language named, like any redirect
+  for (const lang of [undefined, 'ru'] as const) assert.deepEqual((await search.find('Данцыг', lang)).map((r) => [r.id, r.matched[0].how]), [['wd:Q1792', 'redirect']]);
+  // a minor title named like a bot one adds nothing: Gdańsk is the pl title, not also the hsb, dsb, szl and sh one
+  assert.deepEqual(search.wikipedia('Gdańsk')[0].matched.map((m) => m.lang), ['cs', 'en', 'pl', 'sk', 'sl']);
+});
+
 test('kde: searches one source; the words are the rest of the query', async () => {
   assert.ok((await search.find('Mars kde:slovnik')).every((r) => r.source === 'dictionary'));
   const viki = await search.find('kde:viki Mars');
@@ -127,10 +138,10 @@ test('kde: searches one source; the words are the rest of the query', async () =
 
 test('Wikipedia edge cases', async () => {
   for (const q of ['', '   ', '?!', 'x', 'Ѯ']) assert.deepEqual(await wiki(q), [], `'${q}'`);
-  // a name that is a title of one item and a redirect to another: both, the one known in more languages first (the poet, not the town)
+  // a name that is a title of one item and a redirect to another: both, the one read more first (the poet, not the town)
   assert.deepEqual(await ids('Пушкин'), ['wd:Q7200', 'wd:Q7947']);
-  // the cup before its seasons, though the cup is found only through a redirect
-  assert.deepEqual(await wiki('Puchar UEFA', 'pl'), ['wd:Q18760', 'wd:Q164020', 'wd:Q239660']);
+  // the cup before its seasons, though the cup is found only through a redirect; the season read more first
+  assert.deepEqual(await wiki('Puchar UEFA', 'pl'), ['wd:Q18760', 'wd:Q239660', 'wd:Q164020']);
   // a disambiguation page is not kept
   assert.deepEqual(await wiki('Kopernik'), ['wd:Q619']);
   // brackets are stripped for the key only: Mars and Mars (mitologia) stay two items

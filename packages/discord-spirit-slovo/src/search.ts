@@ -1,10 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
 import { stem } from '@interslavic/stemmer';
-import { bare, fold, LANGS, letters, type Lang } from './lang.ts';
+import { bare, fold, isLang, letters, MINOR, WIKI_ORDER, type Lang, type Wiki } from './lang.ts';
 import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
 import { parseQuery, type Labels, type Lemma, type Match, type Result, type Search, type Sources, type WordCard } from './search.types.ts';
-import { needsStems, rank, stemKeys, type Candidate } from './wiki-rank.ts';
+import { beatsGuess, needsStems, rank, stemKeys, type Candidate } from './wiki-rank.ts';
 
 const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4, redirect: 5 };
 const MAX_RESULTS = 25;
@@ -57,17 +57,15 @@ export class SqliteSearch implements Search {
       if (isv) add(this.terms('form', '=', key, ['isv']), 'form');
       if (isv && !key.includes(' ')) add(this.terms('stem', '=', stem(key), ['isv']), 'stem');
     }
-    // nothing named so: a Wikipedia title named so comes first (Mars)
-    if (wiki && matches.size === 0) {
-      const named = this.wikipedia(query, lang, false);
-      if (named.length) return named;
-    }
+    const named = wiki && matches.size === 0 ? this.wikipedia(query, lang, false) : [];
     // words that only start like the query, when it names no word, form or stem: вода is voda, not also водач
     if (matches.size === 0) {
       for (const [key, langs] of this.keys(query, lang)) {
         if (key.length >= 2) add(this.terms('exact', 'prefix', key, langs), 'prefix');
       }
     }
+    // no word starts so either: a Wikipedia title named so comes before the stems (Mars); a redirect does not
+    if (matches.size === 0 && named.some((r) => r.matched.some((m) => m.how === 'exact'))) return named;
     // then the stems of a translation in a living language (книгами, pisał in pl, Києві)
     if (matches.size === 0) {
       for (const [key, l] of stemKeys(query, lang)) add(this.terms('stem', '=', key, [l]), 'stem');
@@ -95,10 +93,12 @@ export class SqliteSearch implements Search {
     const results = order.map(({ sense, list }) => this.result(sense, list));
     // Wikipedia only when the dictionary has no word of that name, form or stem: a prefix or a guess is not an answer.
     if (!wiki || results.some((r) => RANK[r.matched[0].how] <= RANK.stem)) return results;
-    // a name Wikipedia knows beats the dictionary's guesses: Krakow is the city, not krajowy or kratko
-    // ...but a title found only by its stem does not beat words that start like the query
-    const titles = this.wikipedia(query, lang, results[0]?.matched[0].how !== 'prefix');
-    return titles.length ? titles : results;
+    // a name Wikipedia knows beats a misspelling (Krakow is the city, not krajowy), and words that start
+    // like the query when it is read enough; a title found only by its stem does not beat those words
+    const guess = results[0]?.matched[0];
+    const titles = this.wikipedia(query, lang, guess?.how !== 'prefix');
+    const found = titles.map((r) => ({ read: this.read(Number(r.id.slice(4))), matched: r.matched }));
+    return titles.length && (guess?.how !== 'prefix' || beatsGuess(found, guess.lang, this.weights())) ? titles : results;
   }
 
   /** Wikidata items whose article title (without its bracket) or a redirect folds to the query; wiki-rank.ts orders them. */
@@ -108,11 +108,12 @@ export class SqliteSearch implements Search {
     if (letters(bare(query)) < 2) return [];
     // a bracket is not part of a title's key (Avgust (měsec) is found as avgust)
     for (const [key, langs] of this.keys(bare(query), lang)) {
-      // with a language: titles in it, redirects in any (a redirect is kept in one language only)
-      const langClause = langs.length ? ` AND (lang IN (${langs.map(() => '?').join(', ')}) OR redirect = 1)` : '';
+      // with a language: titles in it, redirects and minor titles in any (each kept in one language only)
+      const named = langs.length ? [...langs, ...MINOR] : [];
+      const langClause = named.length ? ` AND (lang IN (${named.map(() => '?').join(', ')}) OR redirect = 1)` : '';
       const rows = this
         .prepare(`SELECT qid, lang, redirect FROM wiki_key WHERE key = ?${langClause} LIMIT ${ROWS}`)
-        .all(key, ...langs) as { qid: number; lang: Lang; redirect: number }[];
+        .all(key, ...named) as { qid: number; lang: Wiki; redirect: number }[];
       for (const { qid, lang, redirect } of rows) add(qid, { lang, word: query.trim(), how: redirect ? 'redirect' : 'exact' });
     }
     // no title or redirect folds to the query: one whose stems are the query's (Krakowie is Kraków)
@@ -130,7 +131,7 @@ export class SqliteSearch implements Search {
         const titles = labels.get(qid) ?? this.titles(qid);
         labels.set(qid, titles);
         matched = matched.map((m) => ({ ...m, word: m.how === 'exact' ? titles.find((l) => l.lang === m.lang)!.words[0] : m.word }));
-        return { qid, known: titles.length, read: this.read(qid), titles: Object.fromEntries(titles.map((l) => [l.lang, l.words[0]])), matched };
+        return { qid, known: titles.filter((l) => isLang(l.lang)).length, read: this.read(qid), titles: Object.fromEntries(titles.map((l) => [l.lang, l.words[0]])), matched };
       });
     // only redirects of lesser-known items are named so: the stems too, which may name a better-known one (Казани); also on the named path of find()
     if (needsStems(candidates())) {
@@ -140,18 +141,24 @@ export class SqliteSearch implements Search {
         for (const { qid } of rows) if (!named.has(qid)) add(qid, { lang: l, word: query.trim(), how: 'stem' });
       }
     }
-    return rank(query, candidates()).map(({ qid, matched }) => ({ id: `wd:Q${qid}`, source: 'wikipedia', labels: labels.get(qid)!, matched, lemmas: [] }));
+    return rank(query, candidates(), this.weights()).map(({ qid, matched }) => ({ id: `wd:Q${qid}`, source: 'wikipedia', labels: labels.get(qid)!, matched, lemmas: [] }));
   }
+
+  /** languageWeights() of the Wikipedias, read once */
+  private weights = (): Partial<Record<Wiki, number>> =>
+    (this.languageWeights ??= Object.fromEntries((this.prepare('SELECT lang, weight FROM wiki_lang').all() as { lang: Wiki; weight: number }[]).map((r) => [r.lang, r.weight])));
+  private languageWeights?: Partial<Record<Wiki, number>>;
 
   /** How much people read an item; 0 when nobody did. */
   private read(qid: number): number {
     return (this.prepare('SELECT read FROM wiki_views WHERE qid = ?').get(qid) as { read: number } | undefined)?.read ?? 0;
   }
 
-  /** An item's titles in the bot's languages, each its own article. */
+  /** An item's titles in WIKI_ORDER, each its own article. */
   private titles(qid: number): Labels {
-    const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Lang; title: string }[];
-    return rows.sort((a, b) => LANGS.indexOf(a.lang) - LANGS.indexOf(b.lang)).map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
+    const rows = this.prepare('SELECT lang, title FROM wiki WHERE qid = ?').all(qid) as { lang: Wiki; title: string }[];
+    const at = (lang: Wiki) => WIKI_ORDER.indexOf(lang);
+    return rows.sort((a, b) => at(a.lang) - at(b.lang)).map(({ lang, title }) => ({ lang, words: [title], articles: [title] }));
   }
 
   async suggest(prefix: string, lang?: Lang): Promise<string[]> {

@@ -1,5 +1,5 @@
 import type { Token } from '@interslavic/conllu';
-import type { Lang } from './lang.ts';
+import type { Lang, Wiki } from './lang.ts';
 
 /** The operator kde:viki / kde:slovnik, a word of the query of its own. */
 const KDE = /^kde:(viki|slovnik)$/iu;
@@ -29,9 +29,9 @@ export type Sources = { dictionary: Source; wikipedia: Source };
 /** Wikipedia items find() adds after the dictionary results, at most. */
 export const WIKI_RESULTS = 3;
 
-/** Names of one concept per language, Interslavic included. */
+/** Names of one concept per language, Interslavic included; a Wikipedia item's also in the minor Wikipedias. */
 export type Labels = {
-  lang: Lang;
+  lang: Wiki;
   words: string[];
   /** a machine translation nobody has checked */
   unchecked?: boolean;
@@ -41,7 +41,8 @@ export type Labels = {
 
 /** Where the query matched a concept; one concept can match in several words and languages. */
 export interface Match {
-  lang: Lang;
+  /** a minor Wikipedia's only for a Wikipedia item */
+  lang: Wiki;
   word: string;
   /**
    * exact: the word itself; form: an inflected form of an Interslavic word; stem: same stem; then prefix and fuzzy.
