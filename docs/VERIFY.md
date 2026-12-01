@@ -12,9 +12,9 @@ Check the ID first: the code is public, so a copy of a bot can show the same com
 
 ## What code it runs
 
-All bots are built and deployed together: whatever is on `main` is what runs on the server.
+All bots are built and deployed together: whatever is on `main` is what runs on the server, but for the files the bots do not run, such as documentation (`paths-ignore` in the deploy workflow). A commit of only those is not deployed, and the bots keep showing the last commit that was.
 
-1. Every push to `main` starts the [deploy workflow](../.github/workflows/deploy.yml).
+1. Every other push to `main` starts the [deploy workflow](../.github/workflows/deploy.yml).
 2. It builds one [Docker image](../Dockerfile) for all bots from that commit. Type checks and tests run inside the build, so a failing test means no image.
 3. The image goes to [ghcr.io/medzuslovjansky/duhi](https://github.com/medzuslovjansky/duhi/pkgs/container/duhi), and GitHub attests that its digest was built by this workflow from this commit.
 4. The server pulls the image by that digest and runs one container per bot, as [compose.yml](../compose.yml) lists.
