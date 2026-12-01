@@ -1,6 +1,7 @@
 # Every day, after interslavic/datasets publishes (dictionary-raw daily at 04:00 UTC, wiki-titles at
 # 06:00 on the 3rd and the 22nd): moves packages/discord-spirit-slovo/datasets.json to the latest tags,
-# commits that to main and deploys it. Nothing new: no commit, no deploy.
+# builds the image with them (its tests run on the new data), and only then commits that to main and
+# deploys it. Nothing new: no commit, no deploy; a failed build: neither.
 name: Datasets
 
 on:
@@ -24,6 +25,9 @@ jobs:
 
       - name: Move the pins to the latest tags
         run: node packages/discord-spirit-slovo/scripts/update-datasets.ts
+
+      - name: Build the image with them
+        run: git diff --quiet || docker build .
 
       - name: Commit and deploy
         env:

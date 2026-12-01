@@ -1,6 +1,6 @@
 // Moves each dataset in datasets.json to its latest tag on Hugging Face, with the sha256 of its files
 // from that tag's data/MANIFEST.tsv (name, lines, sha256). Prints what moved; writes nothing when
-// nothing did. Run by .github/workflows/datasets.yml, which commits the change and deploys it.
+// nothing did. Run by .github/workflows/datasets.yml, which builds with the change, then commits and deploys it.
 
 import { writeFileSync } from 'node:fs';
 import { DATASETS, DATASETS_JSON, dataUrl, type Dataset } from '../src/datasets.ts';
