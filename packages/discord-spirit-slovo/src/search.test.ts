@@ -138,10 +138,10 @@ test('kde: searches one source; the words are the rest of the query', async () =
 
 test('Wikipedia edge cases', async () => {
   for (const q of ['', '   ', '?!', 'x', 'Ѯ']) assert.deepEqual(await wiki(q), [], `'${q}'`);
-  // a name that is a title of one item and a redirect to another: both, the one known in more languages first (the poet, not the town)
+  // a name that is a title of one item and a redirect to another: both, the one read more first (the poet, not the town)
   assert.deepEqual(await ids('Пушкин'), ['wd:Q7200', 'wd:Q7947']);
-  // the cup before its seasons, though the cup is found only through a redirect
-  assert.deepEqual(await wiki('Puchar UEFA', 'pl'), ['wd:Q18760', 'wd:Q164020', 'wd:Q239660']);
+  // the cup before its seasons, though the cup is found only through a redirect; the season read more first
+  assert.deepEqual(await wiki('Puchar UEFA', 'pl'), ['wd:Q18760', 'wd:Q239660', 'wd:Q164020']);
   // a disambiguation page is not kept
   assert.deepEqual(await wiki('Kopernik'), ['wd:Q619']);
   // brackets are stripped for the key only: Mars and Mars (mitologia) stay two items

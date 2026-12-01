@@ -1,19 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Lang } from './lang.ts';
+import type { Wiki } from './lang.ts';
 import type { Match } from './search.types.ts';
-import { declines, needsStems, popularity, rank, stemKeys, titled, whole, type Candidate } from './wiki-rank.ts';
+import { beatsGuess, declines, languageWeights, needsStems, popularity, rank, strength, stemKeys, titled, whole, type Candidate } from './wiki-rank.ts';
 
-const m = (how: Match['how'], lang: Lang, word: string): Match => ({ lang, word, how });
+const m = (how: Match['how'], lang: Wiki, word: string): Match => ({ lang, word, how });
 const c = (qid: number, known: number, ...matched: Match[]): Candidate => ({ qid, known, read: 0, matched, titles: {} });
 const titles = (candidate: Candidate, titles: Candidate['titles']): Candidate => ({ ...candidate, titles });
 const qids = (query: string, candidates: Candidate[]) => rank(query, candidates).map((x) => x.qid);
 
-test('the item known in more languages first: Albert Einstein, not einsteinium', () => {
-  // einstein is the Polish title of einsteinium (12 languages); Albert Einstein (13) is a cs redirect
-  const einsteinium = c(1, 12, m('exact', 'pl', 'Einstein'));
-  const einstein = c(2, 13, m('redirect', 'pl', 'Einstein'));
+test('the item read more first, though a redirect: Albert Einstein, not einsteinium', () => {
+  // einstein is the Polish title of einsteinium; Albert Einstein, read far more, is a redirect
+  const einsteinium = { ...c(1, 12, m('exact', 'pl', 'Einstein')), read: 11.5 };
+  const einstein = { ...c(2, 13, m('redirect', 'pl', 'Einstein')), read: 37 };
   assert.deepEqual(qids('Einstein', [einsteinium, einstein]), [2, 1]);
+});
+
+test('a title in a language people type before a redirect of one few type in, as well read: November 8, not October 8', () => {
+  const weights = languageWeights({ ru: 1000, cs: 100, bs: 1 });
+  const november = { ...c(1, 12, m('exact', 'cs', '8. listopad')), read: 20 };
+  const october = { ...c(2, 12, m('redirect', 'bs', '8. listopad')), read: 21 };
+  assert.deepEqual(rank('8. listopad', [october, november], weights).map((x) => x.qid), [1, 2]);
 });
 
 test('the item people read more first, before the one known in more languages', () => {
@@ -81,4 +88,20 @@ test('a stem hit beside items named so: only better known and the query declined
   assert.deepEqual(qids('Казани', [pit, kazan, station]), [2, 1], 'Kazan before the pit; the station is no better known');
   assert.deepEqual(qids('алабаи', [c(1, 6, m('redirect', 'ru', 'алабаи')), alabama]), [1]);
   assert.deepEqual(qids('Krakowie', [titles(c(5, 3, m('stem', 'pl', 'Krakowie')), {})]), [5], 'nothing named so: every stem hit stays');
+});
+
+test('languageWeights: the most read language 0, the others below by the log10 of their readers', () => {
+  const weights = languageWeights({ ru: 1000, pl: 100, hsb: 1 });
+  assert.deepEqual({ ru: weights.ru, pl: weights.pl, hsb: weights.hsb, en: weights.en }, { ru: 0, pl: -1, hsb: -3, en: 0 });
+  assert.ok(weights.isv! > 0, 'Interslavic: the readers of all of them');
+});
+
+test('a Wikipedia match beats words that start like the query when read enough, in a language people type', () => {
+  const weights = languageWeights({ ru: 1000, pl: 100, sh: 1 });
+  const village = { read: 0.5, matched: [m('redirect', 'sh', 'Blu')] };
+  const krakow = { read: 30, matched: [m('exact', 'pl', 'Krakow')] };
+  assert.equal(beatsGuess([village], 'cs', weights), false, 'Blu: a village nobody reads, in a Wikipedia few read');
+  assert.equal(beatsGuess([krakow], 'pl', weights), true);
+  assert.equal(beatsGuess([village, krakow], 'pl', weights), true, 'the strongest item counts');
+  assert.ok(strength({ read: 5, matched: [m('exact', 'pl', 'x')] }, weights) > strength({ read: 5, matched: [m('redirect', 'pl', 'x')] }, weights), 'a title before a redirect');
 });

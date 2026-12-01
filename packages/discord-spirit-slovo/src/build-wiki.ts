@@ -9,7 +9,7 @@ import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { bare, fold, isLang, isMinor, LANGS, letters, standard, type Lang, type Wiki } from './lang.ts';
 import { stemKey } from './stems.ts';
-import { popularity } from './wiki-rank.ts';
+import { languageWeights, popularity } from './wiki-rank.ts';
 import { lemmaKey } from './vendor/migrate.cjs';
 import { DATASETS, downloads } from './datasets.ts';
 
@@ -36,7 +36,7 @@ export function wikiKey(title: string, lang: Wiki): string | undefined {
  * in one of the bot's languages for theirs, so the minor Wikipedias change nothing of theirs; in any
  * language for a minor one, and so is a minor title named like one of the bot's. The Latin redirects
  * of the Serbian Wikipedia are dropped too, as they mirror its Cyrillic ones, and the Cyrillic ones of
- * the Serbo-Croatian, which mirror its Latin ones. Fills wiki_views from the views of the kept items.
+ * the Serbo-Croatian, which mirror its Latin ones. Fills wiki_views from the views of the kept items, and wiki_lang from those of every item.
  */
 export async function buildWiki(
   db: DatabaseSync,
@@ -145,6 +145,7 @@ export async function buildWiki(
   let viewsHeader = false;
   let viewRows = 0;
   let viewed = 0;
+  const readers: Partial<Record<Wiki, number>> = {};
   for await (const line of views) {
     if (!viewsHeader) {
       if (line !== VIEWS_HEADER.join('\t')) throw new Error(`views.tsv header changed: ${line.slice(0, 200)}`);
@@ -156,10 +157,15 @@ export async function buildWiki(
     const [qid, ...cells] = line.split('\t');
     if (cells.length !== VIEWS_HEADER.length - 1 || cells.some((cell) => !/^\d*$/.test(cell))) throw new Error(`views.tsv line ${viewRows + 1}: not qid and counts`);
     const item = qidOf(qid, viewRows + 1);
+    cells.forEach((cell, i) => {
+      if (cell) readers[VIEWS_HEADER[i + 1] as Wiki] = (readers[VIEWS_HEADER[i + 1] as Wiki] ?? 0) + Number(cell);
+    });
     if (items.has(item)) viewed += insertViews.run(item, popularity(cells.filter(Boolean).map(Number))).changes as number;
   }
   // views.tsv has a row for each item anyone read, which is nearly every item
   if (viewsHeader && viewed < items.size * 0.9) throw new Error(`views.tsv: views of ${viewed} of ${items.size} items`);
+  const insertLang = db.prepare('INSERT INTO wiki_lang VALUES (?, ?)');
+  if (viewsHeader) for (const [lang, weight] of Object.entries(languageWeights(readers))) insertLang.run(lang, weight!);
 
   // A dictionary noun whose name is an isv article title, exactly, after folding. A proper noun
   // needs nothing more; when a proper and a common noun share the name, only the proper one is

@@ -4,7 +4,7 @@ import { bare, fold, isLang, letters, MINOR, WIKI_ORDER, type Lang, type Wiki } 
 import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
 import { parseQuery, type Labels, type Lemma, type Match, type Result, type Search, type Sources, type WordCard } from './search.types.ts';
-import { needsStems, rank, stemKeys, type Candidate } from './wiki-rank.ts';
+import { beatsGuess, needsStems, rank, stemKeys, type Candidate } from './wiki-rank.ts';
 
 const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4, redirect: 5 };
 const MAX_RESULTS = 25;
@@ -57,17 +57,15 @@ export class SqliteSearch implements Search {
       if (isv) add(this.terms('form', '=', key, ['isv']), 'form');
       if (isv && !key.includes(' ')) add(this.terms('stem', '=', stem(key), ['isv']), 'stem');
     }
-    // nothing named so: a Wikipedia title named so comes first (Mars)
-    if (wiki && matches.size === 0) {
-      const named = this.wikipedia(query, lang, false);
-      if (named.length) return named;
-    }
+    const named = wiki && matches.size === 0 ? this.wikipedia(query, lang, false) : [];
     // words that only start like the query, when it names no word, form or stem: вода is voda, not also водач
     if (matches.size === 0) {
       for (const [key, langs] of this.keys(query, lang)) {
         if (key.length >= 2) add(this.terms('exact', 'prefix', key, langs), 'prefix');
       }
     }
+    // no word starts so either: a Wikipedia title named so comes before the stems (Mars); a redirect does not
+    if (matches.size === 0 && named.some((r) => r.matched.some((m) => m.how === 'exact'))) return named;
     // then the stems of a translation in a living language (книгами, pisał in pl, Києві)
     if (matches.size === 0) {
       for (const [key, l] of stemKeys(query, lang)) add(this.terms('stem', '=', key, [l]), 'stem');
@@ -95,10 +93,12 @@ export class SqliteSearch implements Search {
     const results = order.map(({ sense, list }) => this.result(sense, list));
     // Wikipedia only when the dictionary has no word of that name, form or stem: a prefix or a guess is not an answer.
     if (!wiki || results.some((r) => RANK[r.matched[0].how] <= RANK.stem)) return results;
-    // a name Wikipedia knows beats the dictionary's guesses: Krakow is the city, not krajowy or kratko
-    // ...but a title found only by its stem does not beat words that start like the query
-    const titles = this.wikipedia(query, lang, results[0]?.matched[0].how !== 'prefix');
-    return titles.length ? titles : results;
+    // a name Wikipedia knows beats a misspelling (Krakow is the city, not krajowy), and words that start
+    // like the query when it is read enough; a title found only by its stem does not beat those words
+    const guess = results[0]?.matched[0];
+    const titles = this.wikipedia(query, lang, guess?.how !== 'prefix');
+    const found = titles.map((r) => ({ read: this.read(Number(r.id.slice(4))), matched: r.matched }));
+    return titles.length && (guess?.how !== 'prefix' || beatsGuess(found, guess.lang, this.weights())) ? titles : results;
   }
 
   /** Wikidata items whose article title (without its bracket) or a redirect folds to the query; wiki-rank.ts orders them. */
@@ -141,8 +141,13 @@ export class SqliteSearch implements Search {
         for (const { qid } of rows) if (!named.has(qid)) add(qid, { lang: l, word: query.trim(), how: 'stem' });
       }
     }
-    return rank(query, candidates()).map(({ qid, matched }) => ({ id: `wd:Q${qid}`, source: 'wikipedia', labels: labels.get(qid)!, matched, lemmas: [] }));
+    return rank(query, candidates(), this.weights()).map(({ qid, matched }) => ({ id: `wd:Q${qid}`, source: 'wikipedia', labels: labels.get(qid)!, matched, lemmas: [] }));
   }
+
+  /** languageWeights() of the Wikipedias, read once */
+  private weights = (): Partial<Record<Wiki, number>> =>
+    (this.languageWeights ??= Object.fromEntries((this.prepare('SELECT lang, weight FROM wiki_lang').all() as { lang: Wiki; weight: number }[]).map((r) => [r.lang, r.weight])));
+  private languageWeights?: Partial<Record<Wiki, number>>;
 
   /** How much people read an item; 0 when nobody did. */
   private read(qid: number): number {

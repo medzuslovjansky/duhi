@@ -98,8 +98,8 @@ exports[`what Wikipedia adds 1`] = `
   ],
   "Puchar UEFA (pl)": [
     "wd:Q18760 wikipedia - [pl:Puchar UEFA:redirect]",
-    "wd:Q164020 wikipedia - [pl:Puchar UEFA (1977/1978):exact]",
-    "wd:Q239660 wikipedia - [pl:Puchar UEFA (2003/2004):exact]"
+    "wd:Q239660 wikipedia - [pl:Puchar UEFA (2003/2004):exact]",
+    "wd:Q164020 wikipedia - [pl:Puchar UEFA (1977/1978):exact]"
   ],
   "Kopernik": [
     "wd:Q619 wikipedia Mikołaj Kopernik [cs:Kopernik:redirect]"
