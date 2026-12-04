@@ -6,11 +6,11 @@
     }
   },
   "wiki-titles": {
-    "tag": "2026-11-01.2",
+    "tag": "2026-11-01.3",
     "files": {
       "titles.tsv": "77c104e1810d80c5730cf2f278cb72060723812f16c6b8452c50db05b290b1e8",
-      "redirects.tsv": "0e3bf6dd9086ff250dfa142996db4c1df5c40f7a6441353feeb376acdee8d4fb",
-      "views.tsv": "4687bdcb959d5c258c253cedfa9291bb14476fb7fb09895b56e06f44960dc3f0"
+      "redirects.tsv": "c08358f56481230d300125598de29d15e8a617816bedd076f2d0f8592303b12a",
+      "views.tsv": "05746809ad5a1d4cbf959bd522b7aad420ece14431305abb811f574f6abbbab8"
     }
   }
 }
