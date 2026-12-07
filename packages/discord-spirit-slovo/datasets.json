@@ -1,16 +1,16 @@
 {
   "dictionary-raw": {
-    "tag": "2026-11-29",
+    "tag": "2026-12-07",
     "files": {
-      "words.tsv": "b58c4198b9230cc5f9817da5980059c4adf2e447c3255dc77066650c039c71df"
+      "words.tsv": "66edd7a4b60e0c0042f77f24aca93f4d49b2b9e0e85cb8e112a547c5c6db74d1"
     }
   },
   "wiki-titles": {
-    "tag": "2026-11-01.3",
+    "tag": "2026-12-01",
     "files": {
-      "titles.tsv": "77c104e1810d80c5730cf2f278cb72060723812f16c6b8452c50db05b290b1e8",
-      "redirects.tsv": "c08358f56481230d300125598de29d15e8a617816bedd076f2d0f8592303b12a",
-      "views.tsv": "05746809ad5a1d4cbf959bd522b7aad420ece14431305abb811f574f6abbbab8"
+      "titles.tsv": "0bd8c94d4af8673247e0a6634eaae3e71b6ac941cbb70b6df15f7f93c97a014d",
+      "redirects.tsv": "dff8bb0260edf6ddb3a338eb10c2129b7f002149ae33c837f53b9c7edd02ce55",
+      "views.tsv": "69fa976eb5b044a963edeb97e797d5727c09c360c6b47cdf236283c4ac80abb8"
     }
   }
 }
