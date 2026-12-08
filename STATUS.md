@@ -1,16 +1,16 @@
 # Status
 
-Checked 2026-12-08 07:42 UTC by [this run](https://github.com/medzuslovjansky/duhi/actions/runs/48012954620). Updated every hour.
+Checked 2026-12-08 20:26 UTC by [this run](https://github.com/medzuslovjansky/duhi/actions/runs/48153761633). Updated every hour.
 
 | Bot | Now | Running since (UTC) | Uptime, 30 days | Restarts, 24 h | Errors, 24 h |
 | --- | --- | --- | --- | --- | --- |
-| translit | 🟩 up | 2026-12-07 20:32 | 100.0% | 0 | 0 |
-| slovo | 🟩 up | 2026-12-07 20:32 | 100.0% | 0 | 0 |
+| translit | 🟩 up | 2026-12-08 19:22 | 100.0% | 0 | 0 |
+| slovo | 🟩 up | 2026-12-08 19:22 | 100.0% | 0 | 0 |
 
 ```mermaid
 xychart-beta
   title "translit: errors per hour, last 24 h (UTC)"
-  x-axis ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "00", "01", "02", "03", "04", "05", "06", "07"]
+  x-axis ["21", "22", "23", "00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
   y-axis "errors" 0 --> 5
   bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ```
@@ -18,7 +18,7 @@ xychart-beta
 ```mermaid
 xychart-beta
   title "slovo: errors per hour, last 24 h (UTC)"
-  x-axis ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "00", "01", "02", "03", "04", "05", "06", "07"]
+  x-axis ["21", "22", "23", "00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
   y-axis "errors" 0 --> 5
   bar [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ```
