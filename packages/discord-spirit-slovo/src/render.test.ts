@@ -201,19 +201,19 @@ test('cases come in the order of the reader\'s grammar', async () => {
 test('a result card: the Interslavic names as a row of their own, then the dictionary\'s column order', async () => {
   const payload = resultsPayload(await search.find('voda'), { query: 'voda', lang: 'pl', reader: 'pl' });
   assert.equal(payload.embeds[0].title, 'Wyniki wyszukiwania');
-  const rows = payload.embeds[1].description!.split('\n').slice(2).map((row) => row.match(/^`(\w+)`/)?.[1]);
+  const rows = payload.embeds[1].description!.split('\n\n')[1].split('\n').map((row) => row.match(/^`(\w+)`/)?.[1]);
   assert.deepEqual(rows.slice(0, 3), ['isv', 'en', 'ru']);
 });
 
 test('the card above the results: what was searched, where the answer comes from, at the tag the database was built from', async () => {
   const about = async (query: string) => resultsPayload(await search.find(query), { query, sources: search.sources }).embeds[0].description!;
-  assert.match(await about('voda'), /^🔍 Čto: `voda`\n📖 Kde: \[Interslavic Dictionary \(2026-11-24\)\]\(https:\/\/huggingface\.co\/datasets\/interslavic\/dictionary-raw\/tree\/2026-11-24\)$/);
+  assert.match(await about('voda'), /^🔍 Čto: `voda`\n📖 Kde: \[Interslavic Dictionary \(2026-11-24\)\]\(https:\/\/huggingface\.co\/datasets\/interslavic\/dictionary-raw\/tree\/2026-11-24\) · \[🌸 Slovosbor\]\(https:\/\/huggingface\.co\/datasets\/interslavic\/intelligibility\) \(CC BY 4\.0\)$/);
   assert.match(await about('Gdańsk'), /📖 Kde: \[Wiki Titles \(2026-11-01\)\]\(https:\/\/huggingface\.co\/datasets\/interslavic\/wiki-titles\/tree\/2026-11-01\)$/);
   assert.match(await about('Данциг'), /📖 Kde: \[Wiki Redirects \(2026-11-01\)\]/);
   assert.match(await about('kde:viki Mars'), /^🔍 Čto: `Mars`\n📖 Kde: \[Wiki Titles/, 'the words only; kde: is where');
   // a database built without tags: the dictionary's site, the dataset as it is now
   const untagged = resultsPayload(await search.find('voda'), { query: 'voda' }).embeds[0].description!;
-  assert.match(untagged, /📖 Kde: \[Interslavic Dictionary\]\(https:\/\/interslavic-dictionary\.com\)$/);
+  assert.match(untagged, /📖 Kde: \[Interslavic Dictionary\]\(https:\/\/interslavic-dictionary\.com\) · \[🌸 Slovosbor\]/);
   const typed = async (query: string) => resultsPayload(await search.find('voda'), { query }).embeds[0].description!;
   assert.match(await typed('*a* https://x.y'), /^🔍 Čto: `\*a\* https:\/\/x\.y`\n/, 'as typed: neither Markdown nor a link');
   assert.match(await typed('a`b'), /^🔍 Čto: `aˋb`\n/, 'a backquote does not end the code');

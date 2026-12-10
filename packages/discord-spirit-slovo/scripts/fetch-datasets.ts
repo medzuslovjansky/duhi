@@ -13,6 +13,7 @@ const LICENCES: Record<string, string> = {
   'titles.tsv': 'CC0-1.0',
   'redirects.tsv': 'CC-BY-SA-4.0',
   'views.tsv': 'CC0-1.0',
+  'intelligibility.tsv': 'CC-BY-4.0',
 };
 
 /** The body of a URL, with three tries. */
