@@ -4,9 +4,17 @@ import type { Lang, Wiki } from './lang.ts';
 /** The operator kde:viki / kde:slovnik, a word of the query of its own. */
 const KDE = /^kde:(viki|slovnik)$/iu;
 
-/** A query's words and the source its kde: names; with none, or both named, everywhere. A misspelt kde:wiki stays a word. */
-export function parseQuery(text: string): { words: string; where?: 'viki' | 'slovnik' } {
+/** The operator id:474, a word of the query of its own: the dictionary entry with that id. */
+const ID = /^id:(\d+)$/iu;
+
+/**
+ * A query's words and the source its kde: names; with none, or both named, everywhere. A misspelt kde:wiki stays a word.
+ * With id: the source is the dictionary, whatever kde: says, and the id: stays in the words.
+ */
+export function parseQuery(text: string): { words: string; where?: 'viki' | 'slovnik'; id?: number } {
   const tokens = text.trim().split(/\s+/);
+  const id = tokens.map((t) => ID.exec(t)?.[1]).find((n) => n !== undefined);
+  if (id !== undefined) return { words: tokens.filter((t) => !KDE.test(t)).join(' '), where: 'slovnik', id: Number(id) };
   const named = new Set(tokens.map((t) => KDE.exec(t)?.[1].toLowerCase() as 'viki' | 'slovnik' | undefined).filter((w) => w !== undefined));
   if (!named.size) return { words: text };
   return { words: tokens.filter((t) => !KDE.test(t)).join(' '), where: named.size === 1 ? [...named][0] : undefined };
@@ -14,7 +22,7 @@ export function parseQuery(text: string): { words: string; where?: 'viki' | 'slo
 
 /** Lookups the bot depends on. Implemented over a SQLite file in the image (src/search.ts). */
 export interface Search {
-  /** Results of a query, which may name its source with kde: (parseQuery). */
+  /** Results of a query, which may name its source with kde: or an entry with id: (parseQuery). */
   find(query: string, lang?: Lang): Promise<Result[]>;
   suggest(prefix: string, lang?: Lang): Promise<string[]>;
   word(lemmaKey: string): Promise<WordCard | undefined>;

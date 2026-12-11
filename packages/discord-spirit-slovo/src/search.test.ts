@@ -136,6 +136,14 @@ test('kde: searches one source; the words are the rest of the query', async () =
   assert.deepEqual(parseQuery('kde:wiki Mars'), { words: 'kde:wiki Mars' }, 'misspelt: a word like any other');
 });
 
+test('id: finds the dictionary entry of that id', async () => {
+  assert.deepEqual(await ids('id:1313'), ['steen:1313']);
+  assert.deepEqual(await ids('ID:1313 voda kde:viki', 'ru'), ['steen:1313'], 'whatever else the query says');
+  for (const q of ['id:999999999', 'id:0', `id:${'9'.repeat(30)}`]) assert.deepEqual(await ids(q), [], q);
+  assert.deepEqual(parseQuery('id:1313 kde:viki'), { words: 'id:1313', where: 'slovnik', id: 1313 });
+  for (const q of ['id:abc', 'id:', 'id:13x']) assert.deepEqual(parseQuery(q), { words: q }, 'not a number: a word like any other');
+});
+
 test('Wikipedia edge cases', async () => {
   for (const q of ['', '   ', '?!', 'x', 'Ѯ']) assert.deepEqual(await wiki(q), [], `'${q}'`);
   // a name that is a title of one item and a redirect to another: both, the one read more first (the poet, not the town)
