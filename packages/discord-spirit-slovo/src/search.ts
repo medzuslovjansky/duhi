@@ -4,7 +4,7 @@ import { bare, fold, isLang, letters, MINOR, WIKI_ORDER, type Lang, type Wiki } 
 import { paradigm } from './paradigm.ts';
 import { STEMMED, stemKey } from './stems.ts';
 import { parseQuery, type Labels, type Lemma, type Match, type Result, type Search, type Sources, type WordCard } from './search.types.ts';
-import { score, type Answers } from './intelligibility.ts';
+import { score, type Answers } from './score.ts';
 import { beatsGuess, needsStems, rank, stemKeys, type Candidate } from './wiki-rank.ts';
 
 const RANK: Record<Match['how'], number> = { exact: 0, form: 1, stem: 2, prefix: 3, fuzzy: 4, redirect: 5 };
