@@ -142,8 +142,19 @@ export function entryUrl(result: Result, reader?: Lang): string {
 /** A sense's id in the dictionary (1313 of steen:1313). */
 const senseId = (result: Result) => result.id.replace(/^steen:/, '');
 
-/** A sense's intelligibility, ' · 🌸 5.8/6'; a card that shows one credits Slovosbor (CC BY asks for it), once. */
-const flower = (result: Result) => (result.intelligibility === undefined ? '' : ` · 🌸 ${result.intelligibility.toFixed(1)}/6`);
+/** The word's page on slovosbor.online, in the reader's language when the site has it (it has every one of the bot's but Interslavic). */
+const slovosborUrl = (result: Result, reader?: Lang) => {
+  const word = isvNames(result)[0]?.replace(/\s*\(\d+\)$/, '');
+  return word && `https://slovosbor.online/${reader && reader !== 'isv' ? reader : 'en'}/lexicon/isv/${encodeURIComponent(word.replaceAll(' ', '_'))}`;
+};
+
+/** A sense's intelligibility, '🌸 5.8/6', a link to the word on Slovosbor; a card that shows one credits Slovosbor (CC BY asks for it), once. */
+const score = (result: Result, reader: Lang | undefined, links: boolean) => {
+  if (result.intelligibility === undefined) return '';
+  const text = `🌸 ${result.intelligibility.toFixed(1)}/6`;
+  const url = links ? slovosborUrl(result, reader) : undefined;
+  return url ? `[${text}](${url})` : text;
+};
 const SLOVOSBOR = { text: '🌸 Slovosbor (CC BY 4.0)' };
 const SLOVOSBOR_LINK = '[🌸 Slovosbor](https://huggingface.co/datasets/interslavic/intelligibility) (CC BY 4.0)';
 
@@ -153,7 +164,8 @@ function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed
   const body = translations(result, order(), DESCRIPTION_BUDGET, links, ctx.script);
   const url = entryUrl(result, ctx.reader);
   // a blank line between the part of speech and the translations
-  const description = `*${pos}*${result.intelligibility === undefined ? '' : `\n🌸 ${result.intelligibility.toFixed(1)}/6`}\n\n${body}`;
+  const rating = score(result, ctx.reader, links);
+  const description = `*${pos}*${rating && `\n${rating}`}\n\n${body}`;
   return {
     title: cut(standard(isvNames(result)[0] ?? '—', ctx.script) + (result.lemmas[0] ? homonym(result.lemmas[0]) : ''), LIMITS.title),
     url,
@@ -413,7 +425,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources, menus 
       const shownLangs = isvNames(sense).length > 1 ? order(['isv', ...langs]) : langs;
       const words = translations(sense, shownLangs, LINE_BUDGET * 2, links, script).replace(/\n/g, ' · ');
       // the sense's id in the dictionary, linked to its entry, whose search takes it (id1313)
-      return `\`id\` [${senseId(sense)}](${entryUrl(sense, reader)})${flower(sense)} · ${words}`;
+      return `\`id\` [${senseId(sense)}](${entryUrl(sense, reader)})${score(sense, reader, links) && ` · ${score(sense, reader, links)}`} · ${words}`;
     })
     .join('\n');
   const addition = card.lemma.addition ? ` ${standard(card.lemma.addition, script)}` : '';
