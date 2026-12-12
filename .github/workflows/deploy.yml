@@ -111,4 +111,8 @@ jobs:
             echo '```'
             docker compose ps --all
             echo '```'
+            echo 'Recent logs:'
+            echo '```'
+            docker compose logs --tail 30 --no-color
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
