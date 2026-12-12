@@ -48,6 +48,9 @@ export const SCHEMA = `
   -- translations (label rows) named exactly like one article of their language's Wikipedia: its title
   CREATE TABLE label_wiki (sense INTEGER NOT NULL, lang TEXT NOT NULL, ord INTEGER NOT NULL, title TEXT NOT NULL,
     PRIMARY KEY (sense, lang, ord)) WITHOUT ROWID;
+  -- Slovosbor's answers to each sense, by the language of who answered; filled by src/intelligibility.ts
+  CREATE TABLE vote (sense INTEGER NOT NULL, lang TEXT NOT NULL, yes INTEGER NOT NULL, dunno INTEGER NOT NULL, no INTEGER NOT NULL,
+    PRIMARY KEY (sense, lang)) WITHOUT ROWID;
 `;
 
 /** A leading `!` or `#` (`!вода`) marks an unchecked machine translation. */

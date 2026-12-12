@@ -10,10 +10,11 @@ Dictionary lookup bot. Commands: [repository README](../../README.md#discord-spi
 | `src/vendor/migrate.cjs` | Splits `words` rows into senses and lemmas | `words-lemmas-migration/migrate.js`, unchanged |
 | `src/site-labels.json` | Interslavic labels the bot shows, with translations | `src/translations/data.json` of [sonic16x/interslavic](https://github.com/sonic16x/interslavic) (MIT, © Sergey Cherebedov) |
 | `wiki`, `wiki_key`, `wiki_stem`, `lemma_wiki`, `wiki_views`, `wiki_lang` in `dist/slovnik.db` | Wikipedia article titles and redirects in the bot's languages and in the other Slavic Wikipedias of the dataset (`be-tarask` `rue` `rsk` `csb` `szl` `hsb` `dsb` `bs` `sh` `cu`), for every subject of the dataset with an article in one of the bot's languages; how much each item and each Wikipedia is read, which orders the answers | [interslavic/wiki-titles](https://huggingface.co/datasets/interslavic/wiki-titles): `titles.tsv` (CC0), `redirects.tsv` (CC BY-SA 4.0) and `views.tsv` (CC0) |
+| `vote` in `dist/slovnik.db` | How well the speakers of each Slavic language understand each row, as answered on [Slovosbor](https://slovosbor.online); the cards show it as Slovosbor's 0–6 score (`src/intelligibility.ts`) | `intelligibility.tsv` of [interslavic/intelligibility](https://huggingface.co/datasets/interslavic/intelligibility) (CC BY 4.0) |
 
 Both datasets are read at the tag pinned in `datasets.json`, with the sha256 of each file: `scripts/fetch-datasets.ts` downloads them and checks it, and records URL, tag, sha256 and licence in `dist/SOURCE.tsv`; the build writes the tags into the database, for the bot's links. Every day the Datasets workflow moves the pins to the latest tags, commits that to main and deploys it.
 
-`src/__fixtures__/wiki-redirects-sample.tsv` is under CC BY-SA 4.0, `wiki-titles-sample.tsv` under CC0.
+`src/__fixtures__/wiki-redirects-sample.tsv` is under CC BY-SA 4.0, `wiki-titles-sample.tsv` under CC0, `intelligibility-sample.tsv` under CC BY 4.0 (Slovosbor).
 
 `node scripts/vendor-site-labels.ts <data.json>` refreshes the labels. The few the site lacks are in `UNREVIEWED` in `src/labels.ts`: the bot's own Interslavic wording and machine translations of it, all awaiting review. A leading `!` or `#` in a translation cell marks an unchecked machine translation; the bot shows it in italics.
 

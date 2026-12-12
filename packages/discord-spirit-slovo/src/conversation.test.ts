@@ -218,7 +218,7 @@ test('a Ukrainian reader who writes Cyrillic: the whole answer in Ukrainian, Int
   const isv = reply(await ask({ kind: 'command', query: 'kamen', locale: 'uk', reader: 'isv', script: 'cyrl' }));
   assert.equal(isv.payload.embeds[0].title, 'Резултаты гледања');
   // Latin only in the names of the sources and in what was typed
-  const latin = chrome(isv.payload).replace(/\[Interslavic Dictionary \([^)]*\)\]\([^)]*\)|`kamen`|https?:\S+/g, '');
+  const latin = chrome(isv.payload).replace(/\[Interslavic Dictionary \([^)]*\)\]\([^)]*\)|\[🌸 Slovosbor\]\([^)]*\) \(CC BY 4\.0\)|`kamen`|https?:\S+/g, '');
   assert.doesNotMatch(latin, /[a-z]/i, latin);
 });
 

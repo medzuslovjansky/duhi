@@ -12,5 +12,11 @@
       "redirects.tsv": "dff8bb0260edf6ddb3a338eb10c2129b7f002149ae33c837f53b9c7edd02ce55",
       "views.tsv": "69fa976eb5b044a963edeb97e797d5727c09c360c6b47cdf236283c4ac80abb8"
     }
+  },
+  "intelligibility": {
+    "tag": "2026-12-12",
+    "files": {
+      "intelligibility.tsv": "529364a262d67dfa19cf8c3fe561e895c01f7bd9cb439b0eb9aee130c1a8e979"
+    }
   }
 }

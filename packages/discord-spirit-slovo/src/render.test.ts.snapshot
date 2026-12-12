@@ -172,7 +172,7 @@ exports[`Wikipedia messages 1`] = `
       {
         "title": "kniga",
         "url": "https://interslavic-dictionary.com/?text=id1981&lang=isv-pl",
-        "description": "*rzeczownik, rodzaj żeński*\\n\\n\`id\` [1981](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) · \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
+        "description": "*rzeczownik, rodzaj żeński*\\n\\n\`id\` [1981](https://interslavic-dictionary.com/?text=id1981&lang=isv-pl) · 🌸 5.5/6 · \`en\` [book](https://en.wikipedia.org/wiki/Book) · \`pl\` [książka](https://pl.wikipedia.org/wiki/Książka)",
         "fields": [
           {
             "name": "liczba pojedyncza",
@@ -184,7 +184,10 @@ exports[`Wikipedia messages 1`] = `
             "value": "\`\`\`\\nMian.  knigy\\nDop.   knig\\nCel.   knigam\\nBier.  knigy\\nNarz.  knigami\\nMiej.  knigah\\nWoł.   knigy\\n\`\`\`",
             "inline": false
           }
-        ]
+        ],
+        "footer": {
+          "text": "🌸 Slovosbor (CC BY 4.0)"
+        }
       }
     ],
     "components": [
@@ -228,12 +231,12 @@ exports[`messages 1`] = `
       {
         "color": 5132376,
         "title": "Результаты поиска",
-        "description": "🔍 Что: \`вода\`\\n📖 Где: [Interslavic Dictionary](https://interslavic-dictionary.com)"
+        "description": "🔍 Что: \`вода\`\\n📖 Где: [Interslavic Dictionary](https://interslavic-dictionary.com) · [🌸 Slovosbor](https://huggingface.co/datasets/interslavic/intelligibility) (CC BY 4.0)"
       },
       {
         "title": "voda",
         "url": "https://interslavic-dictionary.com/?text=id2537&lang=isv-ru",
-        "description": "*существительное, женский род*\\n\\n\`isv\` voda\\n\`en\` water\\n\`ru\` вода\\n\`be\` вада\\n\`uk\` вода\\n\`pl\` woda\\n\`cs\` voda\\n\`sk\` voda\\n\`sl\` *voda*\\n\`hr\` voda\\n\`sr\` вода\\n\`mk\` вода\\n\`bg\` вода"
+        "description": "*существительное, женский род*\\n🌸 6.0/6\\n\\n\`isv\` voda\\n\`en\` water\\n\`ru\` вода\\n\`be\` вада\\n\`uk\` вода\\n\`pl\` woda\\n\`cs\` voda\\n\`sk\` voda\\n\`sl\` *voda*\\n\`hr\` voda\\n\`sr\` вода\\n\`mk\` вода\\n\`bg\` вода"
       }
     ],
     "components": [
@@ -272,17 +275,17 @@ exports[`messages 1`] = `
       {
         "color": 5132376,
         "title": "Результаты поиска",
-        "description": "🔍 Что: \`spasti\`\\n📖 Где: [Interslavic Dictionary](https://interslavic-dictionary.com)"
+        "description": "🔍 Что: \`spasti\`\\n📖 Где: [Interslavic Dictionary](https://interslavic-dictionary.com) · [🌸 Slovosbor](https://huggingface.co/datasets/interslavic/intelligibility) (CC BY 4.0)"
       },
       {
         "title": "spasti¹",
         "url": "https://interslavic-dictionary.com/?text=id5660&lang=isv-ru",
-        "description": "*глагол, совершенного вида*\\n\\n\`isv\` spasti\\n\`en\` fall down\\n\`ru\` спасть, упасть\\n\`be\` спасці, сысці, адлегчы, зваліцца, упасці, паваліцца\\n\`uk\` спасти, впасти\\n\`pl\` spaść\\n\`cs\` spadnout\\n\`sk\` spadnúť\\n\`sl\` *pasti*\\n\`hr\` pasti\\n\`sr\` пасти\\n\`mk\` падна, опадна\\n\`bg\` падна"
+        "description": "*глагол, совершенного вида*\\n🌸 4.3/6\\n\\n\`isv\` spasti\\n\`en\` fall down\\n\`ru\` спасть, упасть\\n\`be\` спасці, сысці, адлегчы, зваліцца, упасці, паваліцца\\n\`uk\` спасти, впасти\\n\`pl\` spaść\\n\`cs\` spadnout\\n\`sk\` spadnúť\\n\`sl\` *pasti*\\n\`hr\` pasti\\n\`sr\` пасти\\n\`mk\` падна, опадна\\n\`bg\` падна"
       },
       {
         "title": "spasti²",
         "url": "https://interslavic-dictionary.com/?text=id21150&lang=isv-ru",
-        "description": "*глагол, совершенного вида*\\n\\n\`isv\` spasti\\n\`en\` save, rescue\\n\`ru\` спасти\\n\`be\` выратаваць, уратаваць, паратаваць, адратаваць\\n\`uk\` врятувати\\n\`pl\` ocalić, wybawić\\n\`cs\` zachránit, spasit\\n\`sk\` zachrániť, spasiť\\n\`sl\` *rešiti*\\n\`hr\` spasiti\\n\`sr\` спасти\\n\`mk\` спаси, зачува\\n\`bg\` спася"
+        "description": "*глагол, совершенного вида*\\n🌸 3.9/6\\n\\n\`isv\` spasti\\n\`en\` save, rescue\\n\`ru\` спасти\\n\`be\` выратаваць, уратаваць, паратаваць, адратаваць\\n\`uk\` врятувати\\n\`pl\` ocalić, wybawić\\n\`cs\` zachránit, spasit\\n\`sk\` zachrániť, spasiť\\n\`sl\` *rešiti*\\n\`hr\` spasiti\\n\`sr\` спасти\\n\`mk\` спаси, зачува\\n\`bg\` спася"
       }
     ],
     "components": [
@@ -371,7 +374,7 @@ exports[`messages 1`] = `
       {
         "title": "kamenj",
         "url": "https://interslavic-dictionary.com/?text=id1313&lang=isv-pl",
-        "description": "*rzeczownik, rodzaj męski*\\n\\n\`id\` [1313](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) · \`en\` stone · \`pl\` kamień",
+        "description": "*rzeczownik, rodzaj męski*\\n\\n\`id\` [1313](https://interslavic-dictionary.com/?text=id1313&lang=isv-pl) · 🌸 5.8/6 · \`en\` stone · \`pl\` kamień",
         "fields": [
           {
             "name": "liczba pojedyncza",
@@ -388,7 +391,10 @@ exports[`messages 1`] = `
             "value": "\\\\* forma atematyczna",
             "inline": false
           }
-        ]
+        ],
+        "footer": {
+          "text": "🌸 Slovosbor (CC BY 4.0)"
+        }
       }
     ],
     "components": [
@@ -421,7 +427,7 @@ exports[`messages 1`] = `
       {
         "title": "pisati (piše)",
         "url": "https://interslavic-dictionary.com/?text=id141&lang=isv-pl",
-        "description": "*czasownik, niedokonany*\\n\\n\`id\` [141](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) · \`en\` write · \`pl\` pisać",
+        "description": "*czasownik, niedokonany*\\n\\n\`id\` [141](https://interslavic-dictionary.com/?text=id141&lang=isv-pl) · 🌸 5.3/6 · \`en\` write · \`pl\` pisać",
         "fields": [
           {
             "name": "bezokolicznik",
@@ -448,7 +454,10 @@ exports[`messages 1`] = `
             "value": "\\\\* forma atematyczna",
             "inline": false
           }
-        ]
+        ],
+        "footer": {
+          "text": "🌸 Slovosbor (CC BY 4.0)"
+        }
       }
     ],
     "components": [
@@ -481,7 +490,7 @@ exports[`messages 1`] = `
       {
         "title": "dobry",
         "url": "https://interslavic-dictionary.com/?text=id1144&lang=isv-pl",
-        "description": "*przymiotnik*\\n\\n\`id\` [1144](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) · \`en\` good · \`pl\` dobry",
+        "description": "*przymiotnik*\\n\\n\`id\` [1144](https://interslavic-dictionary.com/?text=id1144&lang=isv-pl) · 🌸 6.0/6 · \`en\` good · \`pl\` dobry",
         "fields": [
           {
             "name": "rodzaj męski",
@@ -508,7 +517,10 @@ exports[`messages 1`] = `
             "value": "\\\\* forma krótka\\n\\\\*\\\\* żywotny",
             "inline": false
           }
-        ]
+        ],
+        "footer": {
+          "text": "🌸 Slovosbor (CC BY 4.0)"
+        }
       }
     ],
     "components": [
@@ -541,7 +553,7 @@ exports[`messages 1`] = `
       {
         "title": "on (jego, jemu, njim)",
         "url": "https://interslavic-dictionary.com/?text=id2150&lang=isv-pl",
-        "description": "*zaimek*\\n\\n\`id\` [2150](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) · \`en\` he · \`pl\` on",
+        "description": "*zaimek*\\n\\n\`id\` [2150](https://interslavic-dictionary.com/?text=id2150&lang=isv-pl) · 🌸 5.8/6 · \`en\` he · \`pl\` on",
         "fields": [
           {
             "name": "rodzaj męski",
@@ -553,7 +565,10 @@ exports[`messages 1`] = `
             "value": "\\\\* forma krótka",
             "inline": false
           }
-        ]
+        ],
+        "footer": {
+          "text": "🌸 Slovosbor (CC BY 4.0)"
+        }
       }
     ],
     "components": [

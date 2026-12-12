@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-export type Dataset = 'dictionary-raw' | 'wiki-titles';
+export type Dataset = 'dictionary-raw' | 'wiki-titles' | 'intelligibility';
 export type Pin = { tag: string; files: Record<string, string> };
 
 export const DATASETS_JSON = new URL('../datasets.json', import.meta.url);

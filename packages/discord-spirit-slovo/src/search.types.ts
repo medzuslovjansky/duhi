@@ -66,6 +66,8 @@ export interface Result {
   matched: Match[];
   /** Grammar of the Interslavic names; phrases and Wikipedia items have none. */
   lemmas: Lemma[];
+  /** How well Slavs understand it, 0–6 as Slovosbor scores it (src/intelligibility.ts); none without answers. */
+  intelligibility?: number;
 }
 
 export interface Lemma {

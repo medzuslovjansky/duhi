@@ -142,13 +142,18 @@ export function entryUrl(result: Result, reader?: Lang): string {
 /** A sense's id in the dictionary (1313 of steen:1313). */
 const senseId = (result: Result) => result.id.replace(/^steen:/, '');
 
+/** A sense's intelligibility, ' · 🌸 5.8/6'; a card that shows one credits Slovosbor (CC BY asks for it), once. */
+const flower = (result: Result) => (result.intelligibility === undefined ? '' : ` · 🌸 ${result.intelligibility.toFixed(1)}/6`);
+const SLOVOSBOR = { text: '🌸 Slovosbor (CC BY 4.0)' };
+const SLOVOSBOR_LINK = '[🌸 Slovosbor](https://huggingface.co/datasets/interslavic/intelligibility) (CC BY 4.0)';
+
 /** With links the description is not cut: one too long breaks the limits, and the message goes without links. */
 function resultEmbed(result: Result, ctx: ResultsContext, links: boolean): Embed {
   const pos = result.lemmas[0] ? partOfSpeech(result.lemmas[0], ctx.reader, ctx.script) : label('phrase', ctx.reader, ctx.script);
   const body = translations(result, order(), DESCRIPTION_BUDGET, links, ctx.script);
   const url = entryUrl(result, ctx.reader);
   // a blank line between the part of speech and the translations
-  const description = `*${pos}*\n\n${body}`;
+  const description = `*${pos}*${result.intelligibility === undefined ? '' : `\n🌸 ${result.intelligibility.toFixed(1)}/6`}\n\n${body}`;
   return {
     title: cut(standard(isvNames(result)[0] ?? '—', ctx.script) + (result.lemmas[0] ? homonym(result.lemmas[0]) : ''), LIMITS.title),
     url,
@@ -272,6 +277,7 @@ function sourcesOf(results: Result[], sources?: Sources): string[] {
     results.some((r) => r.source === 'dictionary') ? link.dictionary : undefined,
     matches.some((m) => m.how !== 'redirect') ? link.titles : undefined,
     matches.some((m) => m.how === 'redirect') ? link.redirects : undefined,
+    results.some((r) => r.intelligibility !== undefined) ? SLOVOSBOR_LINK : undefined,
   ].filter((s) => s !== undefined);
 }
 
@@ -407,7 +413,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources, menus 
       const shownLangs = isvNames(sense).length > 1 ? order(['isv', ...langs]) : langs;
       const words = translations(sense, shownLangs, LINE_BUDGET * 2, links, script).replace(/\n/g, ' · ');
       // the sense's id in the dictionary, linked to its entry, whose search takes it (id1313)
-      return `\`id\` [${senseId(sense)}](${entryUrl(sense, reader)}) · ${words}`;
+      return `\`id\` [${senseId(sense)}](${entryUrl(sense, reader)})${flower(sense)} · ${words}`;
     })
     .join('\n');
   const addition = card.lemma.addition ? ` ${standard(card.lemma.addition, script)}` : '';
@@ -440,6 +446,7 @@ function wordMessage(card: WordCard, { reader, script, sharedBy, sources, menus 
         // the part of speech in italics on its own line, as on a result card
         description: links ? `${heading}${senses}` : cut(`${heading}${senses}`, LIMITS.description),
         fields,
+        ...(card.senses.some((s) => s.intelligibility !== undefined) ? { footer: SLOVOSBOR } : {}),
       },
     ],
     components: [{ type: 1 as const, components: buttons }, ...menuRows('-word', state, { reader, script, menus }, t)].filter((row) => row.components.length),
