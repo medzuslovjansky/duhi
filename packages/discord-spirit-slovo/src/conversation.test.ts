@@ -142,6 +142,17 @@ test('the where option of /gledaj and /lookup: as if kde: were typed', async () 
   assert.deepEqual(await where('vsekde'), reply(await ask(mars)).payload, 'everywhere: as without');
 });
 
+test('id: the entry, shared as it is; an unknown id, nothing found in the dictionary', async () => {
+  const results = reply(await ask({ kind: 'command', query: 'id:1313', where: 'viki', locale: 'en-US' }));
+  assert.match(results.payload.embeds[0].description!, /^🔍 What: `id:1313`\n📖 Where: \[Interslavic Dictionary/);
+  assert.match(results.payload.embeds[1].url!, /text=id1313&/);
+  const shown = posted(await press(controls(results.payload).share!.custom_id, { locale: 'en-US' }));
+  assert.deepEqual(shown.embeds.slice(1), results.payload.embeds.slice(1));
+  const none = reply(await ask({ kind: 'command', query: 'id:999999999', locale: 'en-US' }));
+  assert.match(none.payload.embeds[0].description!, /Where: \[Interslavic Dictionary.*\n.*\n.*Entries: \[[\d ]+\]\(.+\) \(Dictionary\)$/);
+  assert.deepEqual(await ask({ kind: 'autocomplete', prefix: 'id:13' }), { kind: 'choices', choices: [] });
+});
+
 test('nothing found', async () => {
   const results = reply(await ask({ kind: 'command', query: 'xqzw', locale: 'pl' }));
   // what was searched, where, how long it took and how much there was to search; then a card saying nothing was found

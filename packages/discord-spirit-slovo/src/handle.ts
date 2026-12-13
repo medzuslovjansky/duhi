@@ -65,8 +65,8 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
   switch (event.kind) {
     case 'autocomplete': {
       // dictionary words for the words typed; a picked one keeps the kde: typed with it
-      const { words: prefix, where } = parseQuery(event.prefix);
-      const words = where === 'viki' ? [] : await search.suggest(prefix, lang(event.lang));
+      const { words: prefix, where, id } = parseQuery(event.prefix);
+      const words = where === 'viki' || id !== undefined ? [] : await search.suggest(prefix, lang(event.lang));
       return { kind: 'choices', choices: words.map((word) => ({ name: word, value: where ? `${word} kde:${where}` : word })) };
     }
 

@@ -40,7 +40,8 @@ export class SqliteSearch implements Search {
   }
 
   async find(text: string, lang?: Lang): Promise<Result[]> {
-    const { words: query, where } = parseQuery(text);
+    const { words: query, where, id } = parseQuery(text);
+    if (id !== undefined) return this.prepare('SELECT id FROM sense WHERE id = ?').get(id) ? [this.result(id, [])] : [];
     if (where === 'viki') return this.wikipedia(query, lang);
     const wiki = where !== 'slovnik';
     const matches = new Map<number, Match[]>();
