@@ -9,7 +9,7 @@ import { build } from 'esbuild';
 import { buildDb, parseTsv } from '../src/build-db.ts';
 import { buildWiki } from '../src/build-wiki.ts';
 import { buildIntelligibility } from '../src/intelligibility.ts';
-import { resultsPayload, wordPayload, type Payload } from '../src/render/embed.ts';
+import { helpPayload, resultsPayload, wordPayload, type Payload } from '../src/render/embed.ts';
 import { SqliteSearch } from '../src/search.ts';
 import { html } from './html.ts';
 
@@ -43,6 +43,10 @@ const CASES: [string, () => Promise<Payload>, boolean?][] = [
   ['shared-results-voda-uk', async () => resultsPayload(await search.find('вода'), { query: 'вода', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
   ['shared-wiki-kyjiv-uk', async () => resultsPayload(await search.find('Київ kde:viki'), { query: 'Київ kde:viki', reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
   ['shared-word-kamenj-uk', async () => wordPayload((await search.word('kamenj|NOUN'))!, { reader: 'uk', sources: search.sources, sharedBy: 'Jaroslav' }), true],
+  // asked for nothing: how to ask, /gledaj in Interslavic, /lookup in the client's language
+  ['help-gledaj-isv', async () => helpPayload('gledaj', { reader: 'isv' })],
+  ['help-gledaj-isv-cyrl-menus', async () => helpPayload('gledaj', { reader: 'isv', script: 'cyrl', menus: 'open' })],
+  ['help-lookup-ru', async () => helpPayload('lookup', { reader: 'ru', locale: 'ru' })],
   // Wikipedia
   ['wiki-isv-krakow-pl', async () => resultsPayload(await search.find('Kraków'), { query: 'Kraków', reader: 'pl', sources: search.sources })],
   ['wiki-titles-gdansk-pl', async () => resultsPayload(await search.find('Gdańsk'), { query: 'Gdańsk', reader: 'pl', sources: search.sources })],

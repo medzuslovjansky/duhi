@@ -10,13 +10,17 @@ test("Discord's limits: names of lowercase letters, digits, - and _, at most 32;
   assert.ok(COMMANDS.length <= 100);
   const options = COMMANDS.flatMap((c) => ('options' in c ? c.options : []));
   for (const name of [...COMMANDS, ...options].map((o) => o.name)) assert.match(name, /^[-_\p{Ll}\p{Lo}\p{N}]{1,32}$/u, name);
-  const descriptions = [...COMMANDS, ...options].flatMap((o) => [o.description, ...Object.values(o.description_localizations)]);
+  const descriptions = [...COMMANDS, ...options].flatMap((o) => [o.description, ...Object.values(('description_localizations' in o && o.description_localizations) || {})]);
   type Choice = { name: string; name_localizations?: Record<string, string> };
   const choices = options.flatMap((o): Choice[] => ('choices' in o ? o.choices : [])).flatMap((c) => [c.name, ...Object.values(c.name_localizations ?? {})]);
   for (const text of [...descriptions, ...choices]) assert.ok(text.length >= 1 && text.length <= 100, text);
 });
 
-test('/gledaj and /lookup: the same command but for the names', () => {
-  const [gledaj, lookup] = ['gledaj', 'lookup'].map((name) => JSON.stringify(COMMANDS.find((c) => c.name === name)));
-  assert.equal(gledaj.replace(/"name":"(gledaj|tekst|jezyk|kde)"/g, ''), lookup.replace(/"name":"(lookup|text|lang|where)"/g, ''));
+test('/gledaj and /lookup: the same command but for the names and the names of the where choices', () => {
+  const strip = (name: string, ...options: string[]) =>
+    JSON.stringify(COMMANDS.find((c) => c.name === name))
+      .replace(new RegExp(`"name":"(${name}|${options.join('|')})"`, 'g'), '')
+      .replace(/\{"name":"[^"]*"(,"name_localizations":\{[^}]*\})?,"value":/g, '{"value":')
+      .replace(/"description":"[^"]*"(,"description_localizations":\{[^}]*\})?/g, '');
+  assert.equal(strip('gledaj', 'tekst', 'id', 'jezyk', 'kde'), strip('lookup', 'text', 'id', 'lang', 'where'));
 });

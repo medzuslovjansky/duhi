@@ -340,3 +340,40 @@ test('a client in a language the bot does not have reads English; language names
   assert.ok(buttonsOf(results.payload).includes('Wikipedia'), 'the Wikipedia button, in English');
   assert.equal(controls(await opened(results.payload, { locale: 'de', script: 'cyrl' })).langs?.options[0].label, 'Medžuslovjansky');
 });
+
+test('the id option alone shows that entry', async () => {
+  const text = (reaction: Reaction) => JSON.stringify(reply(reaction).payload);
+  const byId = text(await ask({ kind: 'command', query: '', id: 1313, locale: 'ru' }));
+  const byText = text(await ask({ kind: 'command', query: 'id:1313', locale: 'ru' }));
+  assert.equal(byId, byText);
+  assert.equal(reply(await ask({ kind: 'command', query: '', id: 999999999, locale: 'ru' })).ephemeral, true);
+});
+
+const hint = (payload: Payload) => payload.embeds[0].description ?? '';
+
+test('asked for nothing, /gledaj tells how to ask in Interslavic, with the language and script menus', async () => {
+  const first = reply(await ask({ kind: 'command', command: 'gledaj', query: ' ', locale: 'ru', channelScript: 'cyrl' }));
+  assert.equal(first.ephemeral, true);
+  // the script is the reader's; the commands are Discord's, in Latin
+  assert.match(hint(first.payload), /^[\u0400-\u04ff ]+ `\/gledaj` \([\u0400-\u04ff]+ `\/lookup`\):\n/u);
+  assert.match(hint(first.payload), /`\/gledaj tekst:medžuslovjansky kde:Vikipedija`/);
+  assert.deepEqual(limitProblems(first.payload), []);
+  const latin = reply(await ask({ kind: 'command', command: 'gledaj', query: '', locale: 'ru' }));
+  assert.match(hint(latin.payload), /^Kako koristati komandu `\/gledaj` \(sinonim `\/lookup`\):\n`\/gledaj tekst:voda`\n`\/gledaj id:1313`\n`\/gledaj tekst:woda jezyk:pl`/);
+  // a language picked on it: the same hint in that language
+  const gear = latin.payload.components.flatMap((r) => r.components).find((c) => String(c.custom_id).startsWith('slovo:gear')) as { custom_id: string };
+  const opened = (await ask({ kind: 'button', by: 'J', customId: gear.custom_id, locale: 'ru', ephemeral: true, canPost: true })) as Extract<Reaction, { kind: 'update' }>;
+  assert.equal(opened.kind, 'update');
+  const menu = controls(opened.payload).langs!;
+  const polish = (await pick(menu.custom_id, 'pl')) as Extract<Reaction, { kind: 'update' }>;
+  assert.equal(polish.kind, 'update');
+  assert.match(hint(polish.payload), /^Jak używać polecenia `\/gledaj` \(synonim `\/lookup`\):\n`\/gledaj tekst:voda`/);
+  assert.deepEqual(limitProblems(polish.payload), []);
+});
+
+test('asked for nothing, /lookup tells how to ask in the client\'s language, with the names its client shows', async () => {
+  const russian = reply(await ask({ kind: 'command', command: 'lookup', query: '', locale: 'ru' }));
+  assert.equal(hint(russian.payload), 'Как пользоваться командой `/lookup` (синоним `/gledaj`):\n`/lookup text:voda`\n`/lookup id:1313`\n`/lookup text:woda lang:pl`\n`/lookup text:medžuslovjansky where:Википедия`');
+  const unknown = reply(await ask({ kind: 'command', command: 'lookup', query: '', locale: 'ja' }));
+  assert.match(hint(unknown.payload), /^How to use the command `\/lookup`.*where:Wikipedia`$/su);
+});

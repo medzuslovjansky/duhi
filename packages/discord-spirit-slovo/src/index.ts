@@ -70,7 +70,7 @@ function eventOf(interaction: DiscordJs.Interaction, settings: Settings = {}): B
     if (!names) return undefined;
     const lang = interaction.options.getString(names.lang) ?? undefined;
     if (interaction.isAutocomplete()) return { kind: 'autocomplete', prefix: interaction.options.getFocused(), lang };
-    return { kind: 'command', query: interaction.options.getString(names.text, true), lang, where: interaction.options.getString(names.where) ?? undefined, locale, ...settings };
+    return { kind: 'command', command: interaction.commandName as 'gledaj' | 'lookup', query: interaction.options.getString(names.text) ?? '', id: interaction.options.getInteger(names.id) ?? undefined, lang, where: interaction.options.getString(names.where) ?? undefined, locale, ...settings };
   }
   if (!interaction.isMessageComponent()) return undefined;
   const ephemeral = interaction.message.flags.has(MessageFlags.Ephemeral);
