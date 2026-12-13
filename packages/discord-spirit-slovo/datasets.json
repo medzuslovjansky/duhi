@@ -1,8 +1,8 @@
 {
   "dictionary-raw": {
-    "tag": "2026-12-12",
+    "tag": "2026-12-13",
     "files": {
-      "words.tsv": "2acaab3ecba913ce92b4c8aeed96709f443c9d0111a4cbe04b26a9b033ed8fc0"
+      "words.tsv": "33b2623db6f9732bda2e198b0c9ccaed1f7ff22e2e31f8f9a94058c33e964fe9"
     }
   },
   "wiki-titles": {
@@ -14,9 +14,9 @@
     }
   },
   "intelligibility": {
-    "tag": "2026-12-12.2",
+    "tag": "2026-12-13",
     "files": {
-      "intelligibility.tsv": "a5fd3645c8a469dd670a364cc9ad63ae9d04aaf5d07ee73f3e1917939a99038e"
+      "intelligibility.tsv": "1c77e67301c6c6ec39c283bccb90dcbe18dbf45913f5c5a476d41050ac2de85f"
     }
   }
 }
