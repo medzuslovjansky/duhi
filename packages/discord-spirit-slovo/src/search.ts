@@ -80,13 +80,15 @@ export class SqliteSearch implements Search {
       .map(([sense, list]) => ({
         sense,
         list: list.sort((a, b) => RANK[a.how] - RANK[b.how]),
+        intelligibility: this.intelligibility(sense) ?? 0,
         frequency: this.frequency(sense),
       }))
-      // best kind of match, then the sense the query names in more languages, then the more frequent word
+      // best kind of match, then the sense the query names in more languages, then the more intelligible, then the more frequent word
       .sort(
         (a, b) =>
           RANK[a.list[0].how] - RANK[b.list[0].how] ||
           languages(b.list) - languages(a.list) ||
+          b.intelligibility - a.intelligibility ||
           b.frequency - a.frequency ||
           a.sense - b.sense,
       )
@@ -227,6 +229,10 @@ export class SqliteSearch implements Search {
     return candidates.filter((row) => Math.abs(row.key.length - key.length) <= limit && distance(row.key, key) <= limit).slice(0, ROWS);
   }
 
+  private intelligibility(sense: number): number | undefined {
+    return score(this.prepare('SELECT lang, yes, dunno, no FROM vote WHERE sense = ?').all(sense) as Answers[]);
+  }
+
   private frequency(sense: number): number {
     const row = this
       .prepare('SELECT max(l.frequency) AS f FROM sense_lemma s JOIN lemma l ON l.key = s.lemma WHERE s.sense = ?')
@@ -254,7 +260,7 @@ export class SqliteSearch implements Search {
           'LEFT JOIN lemma_wiki w ON w.lemma = l.key WHERE s.sense = ? ORDER BY s.ord',
       )
       .all(sense) as unknown as Lemma[];
-    const intelligibility = score(this.prepare('SELECT lang, yes, dunno, no FROM vote WHERE sense = ?').all(sense) as Answers[]);
+    const intelligibility = this.intelligibility(sense);
     return { id: `steen:${sense}`, source: 'dictionary', labels, matched, lemmas: lemmas.map(plain), ...(intelligibility === undefined ? {} : { intelligibility }) };
   }
 }
