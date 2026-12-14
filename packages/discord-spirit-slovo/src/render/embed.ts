@@ -3,6 +3,7 @@ import { ENDONYMS, inScript, LANGS, SCRIPT_NAMES, SCRIPTS, standard, WIKI_ORDER,
 import { parseQuery, WIKI_RESULTS, type Lemma, type Result, type Sources, type WordCard } from '../search.types.ts';
 import { footnote, formTables, tableText, type Marks } from './forms.ts';
 import { INFLECTED } from '../paradigm.ts';
+import { choiceName, OPTIONS } from '../commands.ts';
 
 /** Discord message limits (discord.com/developers/docs/resources/message). */
 export const LIMITS = {
@@ -397,6 +398,33 @@ function resultsMessage(results: Result[], ctx: ResultsContext, links: boolean):
   if (buttons.length) components.push({ type: 1, components: buttons });
   components.push(...menus);
   return { embeds, components, allowed_mentions: { parse: [] } };
+}
+
+/** The query a card for a command asked for nothing carries in its components' IDs: the command's name. */
+export const HELP_QUERY = /^\?:(gledaj|lookup)$/;
+
+/**
+ * How to ask, in the reader's language and script, for a command asked for nothing. The examples are the command's
+ * own, in Latin as Discord shows them; the name of the Wikipedia choice is as that command's client shows it.
+ */
+export function helpPayload(command: 'gledaj' | 'lookup', ctx: Omit<ResultsContext, 'query' | 'lang'> & { locale?: string }): Payload {
+  const t = labelsIn(ctx.reader, ctx.script);
+  const other = command === 'gledaj' ? 'lookup' : 'gledaj';
+  const names = OPTIONS[command];
+  const state = `${view(ctx.reader, ctx.script)}::?:${command}`;
+  const lines = [
+    `${t('howToAsk')} \`/${command}\` (${t('synonym')} \`/${other}\`):`,
+    `\`/${command} ${names.text}:voda\``,
+    `\`/${command} ${names.id}:1313\``,
+    `\`/${command} ${names.text}:woda ${names.lang}:pl\``,
+    `\`/${command} ${names.text}:medžuslovjansky ${names.where}:${choiceName('wikipedia', command, ctx.locale)}\``,
+  ];
+  const settings = gear('', state, ctx.menus);
+  return {
+    embeds: [{ description: lines.join('\n') }],
+    components: [{ type: 1 as const, components: [settings].filter((b) => b !== undefined) }, ...menuRows('', state, ctx, t)].filter((row) => row.components.length),
+    allowed_mentions: { parse: [] },
+  };
 }
 
 export interface WordContext {

@@ -24,17 +24,7 @@ exports[`command definitions 1`] = `
   {
     "type": 1,
     "name": "gledaj",
-    "description": "Dictionary of the Interslavic language",
-    "description_localizations": {
-      "en-US": "Dictionary of the Interslavic language",
-      "en-GB": "Dictionary of the Interslavic language",
-      "ru": "Словарь межславянского языка",
-      "uk": "Словник міжслов'янської мови",
-      "pl": "Słownik języka międzysłowiańskiego",
-      "cs": "Slovník mezislovanského jazyka",
-      "hr": "Rječnik međuslavenskoga jezika",
-      "bg": "Речник на междуславянския език"
-    },
+    "description": "Slovnik medžuslovjanskogo jezyka",
     "integration_types": [
       0
     ],
@@ -45,35 +35,22 @@ exports[`command definitions 1`] = `
       {
         "type": 3,
         "name": "tekst",
-        "description": "Type word here",
-        "description_localizations": {
-          "en-US": "Type word here",
-          "en-GB": "Type word here",
-          "ru": "Введите слово",
-          "uk": "Введіть слово",
-          "pl": "Tu wpisz słowo",
-          "cs": "Zadej slovo",
-          "hr": "Unesi riječ ovdje",
-          "bg": "Въведи дума"
-        },
-        "required": true,
+        "description": "Vpišite slovo",
+        "required": false,
         "autocomplete": true,
         "max_length": 100
       },
       {
+        "type": 4,
+        "name": "id",
+        "description": "ID v slovniku",
+        "required": false,
+        "min_value": 1
+      },
+      {
         "type": 3,
         "name": "jezyk",
-        "description": "Language",
-        "description_localizations": {
-          "en-US": "Language",
-          "en-GB": "Language",
-          "ru": "Язык",
-          "uk": "Мова",
-          "pl": "Język",
-          "cs": "Jazyk",
-          "hr": "Jezik",
-          "bg": "Език"
-        },
+        "description": "Jezyk",
         "required": false,
         "choices": [
           {
@@ -133,59 +110,19 @@ exports[`command definitions 1`] = `
       {
         "type": 3,
         "name": "kde",
-        "description": "Where",
-        "description_localizations": {
-          "en-US": "Where",
-          "en-GB": "Where",
-          "ru": "Где",
-          "uk": "Де",
-          "pl": "Gdzie",
-          "cs": "Kde",
-          "hr": "Gdje",
-          "bg": "Къде"
-        },
+        "description": "Kde",
         "required": false,
         "choices": [
           {
-            "name": "Everywhere",
-            "name_localizations": {
-              "en-US": "Everywhere",
-              "en-GB": "Everywhere",
-              "ru": "Везде",
-              "uk": "Скрізь",
-              "pl": "Wszędzie",
-              "cs": "Všude",
-              "hr": "Svugdje",
-              "bg": "Навсякъде"
-            },
+            "name": "Vsekde",
             "value": "vsekde"
           },
           {
-            "name": "Dictionary",
-            "name_localizations": {
-              "en-US": "Dictionary",
-              "en-GB": "Dictionary",
-              "ru": "Словарь",
-              "uk": "Словник",
-              "pl": "Słownik",
-              "cs": "Slovník",
-              "hr": "Rječnik",
-              "bg": "Речник"
-            },
+            "name": "Slovnik",
             "value": "slovnik"
           },
           {
-            "name": "Wikipedia",
-            "name_localizations": {
-              "en-US": "Wikipedia",
-              "en-GB": "Wikipedia",
-              "ru": "Википедия",
-              "uk": "Вікіпедія",
-              "pl": "Wikipedia",
-              "cs": "Wikipedie",
-              "hr": "Wikipedija",
-              "bg": "Уикипедия"
-            },
+            "name": "Vikipedija",
             "value": "viki"
           }
         ]
@@ -227,9 +164,26 @@ exports[`command definitions 1`] = `
           "hr": "Unesi riječ ovdje",
           "bg": "Въведи дума"
         },
-        "required": true,
+        "required": false,
         "autocomplete": true,
         "max_length": 100
+      },
+      {
+        "type": 4,
+        "name": "id",
+        "description": "Dictionary entry number",
+        "description_localizations": {
+          "en-US": "Dictionary entry number",
+          "en-GB": "Dictionary entry number",
+          "ru": "Номер статьи словаря",
+          "uk": "Номер статті словника",
+          "pl": "Numer hasła słownika",
+          "cs": "Číslo hesla slovníku",
+          "hr": "Broj natuknice rječnika",
+          "bg": "Номер на статията в речника"
+        },
+        "required": false,
+        "min_value": 1
       },
       {
         "type": 3,

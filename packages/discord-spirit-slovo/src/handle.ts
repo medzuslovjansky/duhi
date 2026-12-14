@@ -1,5 +1,5 @@
 import { isLang, isScript, langOfLocale, type Lang, type Script } from './lang.ts';
-import { resultsPayload, wordPayload, type Menus, type Payload, type ResultsContext, type WordContext } from './render/embed.ts';
+import { helpPayload, HELP_QUERY, resultsPayload, wordPayload, type Menus, type Payload, type ResultsContext, type WordContext } from './render/embed.ts';
 import { parseQuery, type Search } from './search.types.ts';
 
 /**
@@ -20,7 +20,7 @@ type Press = { customId: string; locale?: string; ephemeral: boolean } & Setting
 
 /** What a Discord interaction asks of the bot, without discord.js. */
 export type BotEvent =
-  | ({ kind: 'command'; query: string; lang?: string; where?: string; locale?: string } & Settings)
+  | ({ kind: 'command'; command?: 'gledaj' | 'lookup'; query: string; id?: number; lang?: string; where?: string; locale?: string } & Settings)
   | { kind: 'autocomplete'; prefix: string; lang?: string }
   | ({ kind: 'select'; values: string[] } & Press)
   | ({ kind: 'button'; by: string; canPost: boolean } & Press);
@@ -57,6 +57,7 @@ const cardOf = ([reader, script, ...what]: string[]) => (isLang(reader) && isScr
 export async function handle(event: BotEvent, search: Search): Promise<Reaction> {
   // a client in a language the bot does not have reads English
   const reader = 'locale' in event ? (lang(event.reader) ?? langOfLocale(event.locale) ?? 'en') : undefined;
+  const locale = 'locale' in event ? event.locale : undefined;
   // their script, else the channel's
   const script = 'locale' in event ? (event.script ?? event.channelScript) : undefined;
   // the opened menus of a card: a button to save what they show, unless that is so already
@@ -73,7 +74,15 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
     case 'command': {
       // the where option as if kde: were typed: with another kde: in the text, both named, so everywhere (parseQuery)
       const kde = event.where === 'slovnik' || event.where === 'viki' ? ` kde:${event.where}` : '';
-      return privately(await results(search, [event.lang ?? '', event.query + kde], { reader, script }));
+      // neither the words nor the id: how to ask, in Interslavic in /gledaj unless they chose a language, else as for any answer
+      const command = event.command ?? 'gledaj';
+      if (!event.query.trim() && event.id === undefined) {
+        const helper = command === 'gledaj' ? (lang(event.reader) ?? 'isv') : reader;
+        return privately(await results(search, ['', `?:${command}`], { reader: helper, script, locale: event.locale }));
+      }
+      // the id option as if id: were typed: it wins over the words (parseQuery)
+      const id = event.id === undefined ? '' : ` id:${event.id}`;
+      return privately(await results(search, [event.lang ?? '', (event.query + kde + id).trim()], { reader, script }));
     }
 
     case 'select': {
@@ -92,7 +101,7 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
         : /^script(-word)?$/.test(action) && isScript(value) && { ...card, script: value };
       if (!picked) return { kind: 'ignore' };
       const view = { ...picked, menus: menus(picked) };
-      const payload = action.endsWith('-word') ? await word(search, what, view) : await results(search, what, view);
+      const payload = action.endsWith('-word') ? await word(search, what, view) : await results(search, what, { ...view, locale });
       if (!payload) return { kind: 'ignore' };
       // redrawn in place when only the picker sees it; a public copy stays as it is for everyone, the picker gets their own
       return event.ephemeral ? { kind: 'update', payload } : privately(payload);
@@ -107,18 +116,18 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
         !payload ? { kind: 'ignore' } : !event.canPost ? { kind: 'acknowledge' } : event.ephemeral ? { kind: 'post', payload } : publicly(payload);
       // buttons drawn before the card was in their ID: the presser's language; a public copy in the channel's script
       const before = { reader, sharedBy: event.by, script: event.channelScript };
-      if (action === 'share') return share(await results(search, rest, before));
+      if (action === 'share') return share(await results(search, rest, { ...before, locale }));
       if (action === 'share-word') return share(await word(search, rest, before));
       if (action === 'word') return privately(await word(search, rest, { reader, script }));
       // a public copy, the forms: in the language and script the card was shown in
       const shown = cardOf(rest);
       if (!shown) return { kind: 'ignore' };
       const { card, what } = shown;
-      if (action === 'show') return share(await results(search, what, { ...card, sharedBy: event.by }));
+      if (action === 'show') return share(await results(search, what, { ...card, sharedBy: event.by, locale }));
       if (action === 'show-word') return share(await word(search, what, { ...card, sharedBy: event.by }));
       if (action === 'card') return privately(await word(search, what, card));
       // the gear: the menus open on the card; on a public copy, on the presser's own answer
-      const redraw = (view: View & { menus: Menus }) => (action.endsWith('-word') ? word(search, what, view) : results(search, what, view));
+      const redraw = (view: View & { menus: Menus }) => (action.endsWith('-word') ? word(search, what, view) : results(search, what, { ...view, locale }));
       if (/^gear(-word)?$/.test(action)) {
         const payload = event.ephemeral ? await redraw({ ...card, menus: menus(card) }) : await redraw({ reader: reader!, script: script ?? 'latn', menus: 'open' });
         return !payload ? { kind: 'ignore' } : event.ephemeral ? { kind: 'update', payload } : privately(payload);
@@ -134,8 +143,10 @@ export async function handle(event: BotEvent, search: Search): Promise<Reaction>
 }
 
 /** Results of a query, or of the rest of a component's ID after the card's language and script: the language filter, then the query. */
-async function results(search: Search, [filter, ...query]: string[], ctx: Omit<ResultsContext, 'query' | 'lang'>): Promise<Payload> {
+async function results(search: Search, [filter, ...query]: string[], ctx: Omit<ResultsContext, 'query' | 'lang'> & { locale?: string }): Promise<Payload> {
   const text = query.join(':');
+  const help = HELP_QUERY.exec(text);
+  if (help) return helpPayload(help[1] as 'gledaj' | 'lookup', ctx);
   const start = performance.now();
   const found = await search.find(text, lang(filter));
   // only when nothing is found, and not on a public copy: how long the search took (the card then gives how much there was to search)
