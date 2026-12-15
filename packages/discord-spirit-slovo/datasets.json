@@ -1,6 +1,6 @@
 {
   "dictionary-raw": {
-    "tag": "2026-12-13",
+    "tag": "2026-12-14",
     "files": {
       "words.tsv": "33b2623db6f9732bda2e198b0c9ccaed1f7ff22e2e31f8f9a94058c33e964fe9"
     }
@@ -14,9 +14,9 @@
     }
   },
   "intelligibility": {
-    "tag": "2026-12-13",
+    "tag": "2026-12-14",
     "files": {
-      "intelligibility.tsv": "1c77e67301c6c6ec39c283bccb90dcbe18dbf45913f5c5a476d41050ac2de85f"
+      "intelligibility.tsv": "2be4c4f92653b9aef1a8ef5814cc3ed0d876d296b13c18e69292ac32a0568800"
     }
   }
 }
