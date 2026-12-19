@@ -14,9 +14,9 @@
     }
   },
   "intelligibility": {
-    "tag": "2026-12-18",
+    "tag": "2026-12-19",
     "files": {
-      "intelligibility.tsv": "1165b1ae039d2c02cd64d7c0c151ed9b93d081e8c27f299c3c0feb12d83b3433"
+      "intelligibility.tsv": "2c328a4a75a564245a9ac478146afb5861280fc602006bcabd01990904403232"
     }
   }
 }
